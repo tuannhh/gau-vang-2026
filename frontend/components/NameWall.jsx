@@ -1,5 +1,6 @@
 'use client';
 // Bức tường vinh danh: tên các Gấu vàng lần lượt bừng sáng rồi lặng xuống, tên mới thay vào vị trí vừa tắt.
+// Rê chuột vào tên nào thì tên đó sáng ngay (CSS :hover) và được giữ nguyên, không bị thay tên khác.
 import { useEffect, useRef, useState } from 'react';
 import { nameKeep } from '@/lib/text';
 import { SecTitle } from '@/components/Sections';
@@ -10,6 +11,7 @@ export default function NameWall({ names }) {
   const pool = useRef(names);
   const [cells, setCells] = useState(() => names.slice(0, CELLS).map((n, i) => ({ ...n, key: i, lit: false })));
   const next = useRef(CELLS);
+  const hovered = useRef(-1);
 
   useEffect(() => {
     if (!names.length) return undefined;
@@ -21,7 +23,7 @@ export default function NameWall({ names }) {
     const timers = new Set();
     const light = () => {
       setCells((cs) => {
-        const off = cs.map((c, i) => (c.lit ? -1 : i)).filter((i) => i >= 0);
+        const off = cs.map((c, i) => (c.lit || i === hovered.current ? -1 : i)).filter((i) => i >= 0);
         if (!off.length) return cs;
         const idx = off[Math.floor(Math.random() * off.length)];
         const copy = cs.slice();
@@ -34,6 +36,8 @@ export default function NameWall({ names }) {
           });
           // Đổi tên mới vào ô vừa tắt sau khi mờ hẳn
           const t2 = setTimeout(() => {
+            timers.delete(t2);
+            if (hovered.current === idx) return; // đang được rê chuột: giữ nguyên tên
             setCells((cur) => {
               const c3 = cur.slice();
               const n = pool.current[next.current % pool.current.length];
@@ -41,7 +45,6 @@ export default function NameWall({ names }) {
               c3[idx] = { ...n, key: next.current, lit: false };
               return c3;
             });
-            timers.delete(t2);
           }, 1300);
           timers.add(t2);
           timers.delete(t);
@@ -66,8 +69,13 @@ export default function NameWall({ names }) {
           </div>
         </div>
         <div className="wall-grid" aria-hidden="true">
-          {cells.map((c) => (
-            <div key={c.key} className={`wall-name${c.lit ? ' lit' : ''}`}>
+          {cells.map((c, i) => (
+            <div
+              key={c.key}
+              className={`wall-name${c.lit ? ' lit' : ''}`}
+              onPointerEnter={() => { hovered.current = i; }}
+              onPointerLeave={() => { if (hovered.current === i) hovered.current = -1; }}
+            >
               {nameKeep(c.fullName)}
               <small>{c.awardName} {c.year}</small>
             </div>

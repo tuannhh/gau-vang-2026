@@ -1,5 +1,7 @@
 'use strict';
-const { rateLimit } = require('express-rate-limit');
+const crypto = require('crypto');
+const net = require('net');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const config = require('../config');
 const log = require('../common/logger');
 const auth = require('../services/auth.service');
@@ -78,8 +80,33 @@ const loginLimiter = rateLimit({
   message: { error: { message: 'Đăng nhập sai quá nhiều lần, vui lòng thử lại sau 15 phút' } },
 });
 
-const publicLimiter = rateLimit({ windowMs: 60 * 1000, limit: 300, standardHeaders: 'draft-8', legacyHeaders: false,
-  message: { error: { message: 'Quá nhiều yêu cầu, vui lòng thử lại sau' } } });
+/** Request đến từ server FE (có mã nội bộ đúng)? So sánh thời gian hằng để không lộ mã qua đo thời gian. */
+function isInternalCall(req) {
+  const expected = config.internalApiToken;
+  const got = req.get('x-internal-token');
+  if (!expected || !got) return false;
+  const a = crypto.createHash('sha256').update(got).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
+/** IP khách thật do FE chuyển tiếp (chỉ tin khi request đã qua isInternalCall). */
+function forwardedClientIp(req) {
+  const ip = String(req.get('x-client-ip') || '').trim();
+  return net.isIP(ip) ? ip : '';
+}
+
+const publicLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: 300,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  // FE render trang (có mã nội bộ, không kèm IP khách): không tính, vì mọi khách xem đều chung IP máy chủ FE.
+  skip: (req) => isInternalCall(req) && !forwardedClientIp(req),
+  // Trình duyệt gọi qua proxy của FE: tính theo IP thật của từng người.
+  keyGenerator: (req) => ipKeyGenerator((isInternalCall(req) && forwardedClientIp(req)) || req.ip),
+  message: { error: { message: 'Quá nhiều yêu cầu, vui lòng thử lại sau' } },
+});
 
 function notFoundHandler(req, res) {
   res.status(404).json({ error: { message: 'Không tìm thấy đường dẫn' } });

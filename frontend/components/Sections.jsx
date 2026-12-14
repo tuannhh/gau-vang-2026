@@ -33,7 +33,13 @@ export function AwardStrip({ awards }) {
 export function SecTitle({ id, children }) {
   return (
     <div className="sec-title">
-      <img className="mark" src={KV.shield.src} alt="" width="34" height="43" aria-hidden="true" />
+      {/* Khiên xoay chậm quanh trục đứng; ảnh thứ hai là mặt sau để logo không bị ngược chữ */}
+      <span className="mark" aria-hidden="true">
+        <span className="mark-spin">
+          <img src={KV.shield.src} alt="" width={KV.shield.w} height={KV.shield.h} />
+          <img src={KV.shield.src} alt="" width={KV.shield.w} height={KV.shield.h} />
+        </span>
+      </span>
       <h2 id={id}>{children}</h2>
     </div>
   );

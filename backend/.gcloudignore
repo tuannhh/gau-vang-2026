@@ -1,0 +1,6 @@
+# Cloud Build: bỏ các thư mục nặng/sinh ra lúc chạy, giống .dockerignore
+node_modules
+storage
+test
+.env
+*.log

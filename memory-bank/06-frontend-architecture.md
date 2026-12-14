@@ -28,6 +28,12 @@
 ## Màu
 Xanh hoàng gia royal-950 #01085E, 900 #000C8A, 800 #0016A8, 700 #0A2FC4; vàng #FFE7A3 / #E2B45A / #A8752A; chữ trên nền xanh #B9CBFF; nền sáng #F2F5FF, chữ #0A1A78.
 
+## Hiệu ứng chuyển động chính
+- Banner: 2 đèn spotlight (`.beam`) chiếu từ mép trên, quét ngược chiều nhau ±16–22°, mỗi chiều 5,2 giây; vệt sáng lướt chữ "GẤU VÀNG 2026" chu kỳ 11 giây (lướt ~6,5 giây rồi nghỉ).
+- Tiêu đề mỗi khối (`SecTitle`): khiên Gấu Vàng xoay quanh trục đứng 14 giây/vòng; có ảnh mặt sau lật lại để logo không bị ngược chữ.
+- Bức tường vinh danh: tên tự luân phiên sáng/tắt; rê chuột vào tên nào thì tên đó sáng ngay và không bị thay tên khác khi đang rê.
+- Mọi chuyển động tắt khi người dùng bật giảm chuyển động (prefers-reduced-motion).
+
 ## Danh sách Gấu vàng (`LaureateExplorer.jsx`)
 Dạng gọn: nhóm theo giải (xếp masonry), mỗi người một dòng tên. Rê chuột, focus bàn phím hoặc chạm để hiện thẻ nổi (mẫu thẻ "Đề cử": khung kính chân dung, chữ vàng tên giải, tên in hoa, chức danh, đơn vị). Esc hoặc chạm ra ngoài để đóng.
 

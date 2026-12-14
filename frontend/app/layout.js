@@ -9,7 +9,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Motion from '@/components/Motion';
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3140';
+// Đọc lúc chạy (không dùng NEXT_PUBLIC_ vì Next.js gắn cứng giá trị đó lúc build)
+const siteUrl = process.env.SITE_URL || 'http://localhost:3140';
 
 export const metadata = {
   metadataBase: new URL(siteUrl),

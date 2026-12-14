@@ -5,6 +5,9 @@
 | Logo/khiên bị méo | Ảnh có thuộc tính `height` cố định, CSS chỉ đổi `width` | Global `img { height: auto }`; luôn ghi đúng width/height gốc (lib/kv.js); ảnh bị khống chế cả 2 chiều thì dùng `object-fit: contain` |
 | Chữ vàng nhiều dòng: dòng 2 sẫm hơn dòng 1 | Gradient `background-clip: text` trải theo cả khối | `background-size: 100% 1.2em; repeat-y` + `line-height: 1.2` |
 | Kiểm tra animation trong tab trình duyệt ẩn: phần tử đứng ở trạng thái đầu | Trang ẩn không chạy requestAnimationFrame nên GSAP dừng | Khi QA bằng công cụ tự động, chèn CSS `!important` ép trạng thái cuối; không sửa code vì lý do này |
+| Trên Cloud Run, trang hiện trống khi đông khách | FE gọi API từ máy chủ nên mọi khách chung 1 IP, chạm giới hạn 300 request/phút của BE | `INTERNAL_API_TOKEN` (xem 07): lượt render trang không tính giới hạn, lượt qua proxy tính theo IP thật |
+| Link chia sẻ/ảnh OG trỏ về localhost trên Cloud | `NEXT_PUBLIC_*` bị Next.js gắn cứng lúc build | Dùng biến không có tiền tố (`SITE_URL`), đọc lúc chạy |
+| `gcloud builds submit` lỗi `lost gzip_file` hoặc tải lên rất lâu | Chạy 2 lệnh song song giẫm file nén tạm; thiếu `.gcloudignore` nên tải cả `node_modules`, `.next` | Build lần lượt; `.gcloudignore` giống `.dockerignore` nhưng KHÔNG loại `Dockerfile` |
 | Bài vừa đăng trả 404 trong <1 giây | Cột DATETIME làm tròn mili-giây **lên** giây kế tiếp → `published_at` lớn hơn `UTC_TIMESTAMP()` | `publishedAt.setMilliseconds(0)` trong `post.service.normalizeInput` |
 | Tiêu đề bài tràn ngang trên mobile | Quy tắc nối số với từ sau đã nối cả năm "2026 chính" thành khối dài | Chỉ nối số ≤3 chữ số (`lib/text.js`) |
 | Chữ "2026" ở hero bị cắt | `overflow: hidden` của dòng reveal | Dùng `clip-path: inset(...)` có biên âm |

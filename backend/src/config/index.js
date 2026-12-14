@@ -40,6 +40,12 @@ const config = Object.freeze({
   /** Origin FE được phép gọi API public (CORS) */
   corsOrigins: readList('CORS_ORIGINS', 'http://localhost:3000'),
   trustProxy: readInt('TRUST_PROXY', 1),
+  /**
+   * Mã dùng chung giữa FE (server Next.js) và BE. FE gọi API từ máy chủ nên mọi khách xem đều chung 1 IP;
+   * có mã này BE mới phân biệt được: lượt render trang không tính giới hạn, lượt qua proxy tính theo IP thật.
+   * Để trống = tắt (mọi request tính giới hạn theo IP như cũ).
+   */
+  internalApiToken: readEnv('INTERNAL_API_TOKEN', { fallback: '' }),
   db: {
     host: readEnv('DB_HOST', { fallback: '127.0.0.1' }),
     port: readInt('DB_PORT', 3306),
@@ -74,6 +80,9 @@ const config = Object.freeze({
 
 if (config.isProd && config.auth.jwtSecret.length < 32) {
   throw new Error('JWT_SECRET phải dài tối thiểu 32 ký tự ở môi trường production');
+}
+if (config.internalApiToken && config.internalApiToken.length < 32) {
+  throw new Error('INTERNAL_API_TOKEN phải dài tối thiểu 32 ký tự');
 }
 if (!['local', 'gcs'].includes(config.storage.driver)) {
   throw new Error('STORAGE_DRIVER chỉ nhận local | gcs');

@@ -17,6 +17,12 @@
 - Ngày và địa điểm lễ lấy từ KV: Hà Nội, 14/01/2027 (event_date, event_venue).
 - Nguyên nhân logo bị méo trước đây: ảnh có `height` cố định trong HTML (xem 09).
 
+## 2026-12-14 — Lên Cloud Run, GitHub
+- Code đưa lên repo riêng tư github.com/tuannhh/gau-vang-2026 (nhánh main).
+- Người dùng chọn lưu ảnh trên Cloud Storage (không lấy thẳng từ Drive). Triển khai bản thử lên Cloud Run, xem 07.
+- Thêm `INTERNAL_API_TOKEN` để giới hạn tốc độ không chặn nhầm cả website khi đông khách.
+- Theo phản hồi: spotlight quét qua lại, vệt sáng chữ chậm hơn, khiên tiêu đề xoay chậm, bức tường sáng ngay khi rê chuột.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

@@ -88,7 +88,8 @@ export default function Hero({ settings }) {
           .from('.hero-dock > *', { y: 26, opacity: 0, duration: 0.9, stagger: 0.12 }, 1.6);
 
         // Chuyển động liên tục
-        gsap.to('.beam', { rotate: (i) => (i % 2 ? 7 : -7), duration: 7, ease: 'sine.inOut', yoyo: true, repeat: -1, stagger: 0.9 });
+        // Spotlight quét qua lại chậm, 2 đèn ngược chiều nhau để chùm sáng giao nhau giữa sân khấu
+        gsap.fromTo('.beam', { rotate: (i) => (i % 2 ? 16 : -16) }, { rotate: (i) => (i % 2 ? -22 : 22), duration: 5.2, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 1.6 });
         gsap.to('.kv-shield .shield', { y: -12, duration: 3.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2.6 });
         gsap.to('.kv-shield .glow', { opacity: 0.55, scale: 1.08, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2.6 });
         gsap.to('.floor-ring', { scale: 1.12, opacity: 0.55, duration: 2.2, ease: 'sine.inOut', yoyo: true, repeat: -1, delay: 2.4 });
@@ -122,7 +123,7 @@ export default function Hero({ settings }) {
     <section className="hero" ref={root} aria-labelledby="hero-title">
       <div className="stage">
         <Img a={KV.stage} className="stage-bg" fetchPriority="high" aria-hidden="true" />
-        <div className="beams" aria-hidden="true"><span className="beam" style={{ left: '18%' }} /><span className="beam" style={{ left: '44%' }} /><span className="beam" style={{ left: '70%' }} /></div>
+        <div className="beams" aria-hidden="true"><span className="beam" style={{ left: '26%' }} /><span className="beam" style={{ left: '74%' }} /></div>
         <canvas className="sparkles" ref={dust} aria-hidden="true" />
         <span className="floor-ring" aria-hidden="true" />
 

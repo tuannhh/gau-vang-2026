@@ -20,11 +20,22 @@ Máy hiện tại: BE http://localhost:8140 (CMS `/admin`), FE http://localhost:
 | GOOGLE_API_KEY | Chỉ cần khi nhập cả thư mục Drive. Máy dev: lấy dòng "Google Drive API" trong `D:\API\API.txt`, đã ghi vào `.env`. Cloud Run: đưa vào Secret Manager |
 | ADMIN_EMAIL / ADMIN_PASSWORD | Tài khoản admin đầu tiên do seed tạo |
 | API_INTERNAL_URL (FE) | URL BE mà server Next gọi tới |
+| SITE_URL (FE) | URL công khai của FE (link chia sẻ, ảnh OG). Đọc lúc chạy; không dùng `NEXT_PUBLIC_*` vì Next.js gắn cứng lúc build |
+| INTERNAL_API_TOKEN (FE + BE) | Mã dùng chung ≥32 ký tự. FE render trang gọi API từ máy chủ nên mọi khách chung 1 IP: có mã thì BE không tính giới hạn 300 request/phút cho lượt render; lượt trình duyệt gọi qua proxy `/api/public/*` vẫn bị giới hạn theo IP thật (FE gửi `X-Client-IP` lấy từ phần cuối `X-Forwarded-For`) |
 
-## Cloud Run (bước tiếp theo)
-1. Cloud SQL MySQL 8.4; gắn vào service BE, đặt `DB_SOCKET_PATH=/cloudsql/<project>:<region>:<instance>`.
-2. Bucket GCS công khai đọc cho ảnh; `STORAGE_DRIVER=gcs`, `GCS_BUCKET=...`; service account BE có quyền ghi bucket.
-3. Secret Manager cho `JWT_SECRET`, `DB_PASSWORD`, `ADMIN_PASSWORD`, `GOOGLE_API_KEY`.
-4. Build 2 image (`backend/Dockerfile`, `frontend/Dockerfile`) lên Artifact Registry, deploy 2 service riêng. FE đặt `API_INTERNAL_URL` = URL service BE; BE đặt `CORS_ORIGINS` = URL FE, `PUBLIC_BASE_URL` = URL BE.
-5. Seed 1 lần bằng Cloud Run Job dùng image BE, lệnh `node scripts/seed.js`.
-Cả hai image đọc `PORT` do Cloud Run cấp; BE không giữ trạng thái trong bộ nhớ.
+## Cloud Run (đang chạy bản thử)
+- Project `prapplication-479309`, vùng `asia-southeast1`.
+- Website: https://gau-vang-web-ksesady2lq-as.a.run.app — CMS: https://gau-vang-api-ksesady2lq-as.a.run.app/admin
+- Triển khai lại: `.\scripts\deploy-cloudrun.ps1 -Tag vN` (build bằng Cloud Build rồi deploy BE và FE; thêm `-Seed` để chạy job seed).
+
+| Thành phần | Tên | Ghi chú |
+|---|---|---|
+| Cloud SQL | `gau-vang-mysql` (MySQL 8.4, db-f1-micro, 10 GB SSD tự tăng, backup 19:00 UTC) | DB và user `gauvang`. Mật khẩu root chỉ lưu ở `.env.cloudrun` trên máy dev (không commit) |
+| Bucket ảnh | `gs://gau-vang-media-prapplication-479309` | Công khai đọc (allUsers objectViewer), uniform access. Ảnh upload hoặc nhập từ Drive đều được chép vào đây vì Cloud Run không có ổ đĩa lưu lâu dài |
+| Artifact Registry | `gau-vang` (image `api`, `web`) | |
+| Service account | `gau-vang-api` (Cloud SQL client, ghi bucket, đọc secret), `gau-vang-web` (chỉ đọc secret mã nội bộ) | |
+| Secret Manager | `gau-vang-db-password`, `-jwt-secret`, `-admin-email`, `-admin-password`, `-google-api-key`, `-internal-token` | Tài khoản admin trên Cloud giống tài khoản trong `.env` máy dev |
+| Cloud Run | `gau-vang-api` (tối đa 3 instance, giữ số kết nối DB trong giới hạn của f1-micro), `gau-vang-web` (tối đa 10), job `gau-vang-seed` | min-instances 0: không có khách thì không tốn tiền, lượt đầu tiên chờ khởi động vài giây |
+
+Chi phí chính là Cloud SQL f1-micro, khoảng 9–10 USD/tháng; Cloud Run và bucket gần như không đáng kể ở lượng truy cập nội bộ.
+Trước ngày lễ nên đặt `--min-instances 1` cho cả 2 service để không ai phải chờ khởi động.

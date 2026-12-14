@@ -108,7 +108,9 @@ button { font: inherit; color: inherit; }
 .stage { position: relative; width: 100%; aspect-ratio: 3479 / 2159; overflow: hidden; isolation: isolate; }
 .stage-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -3; }
 .beams { position: absolute; inset: 0; z-index: -2; pointer-events: none; mix-blend-mode: screen; }
-.beam { position: absolute; top: -12%; width: 16%; height: 78%; background: linear-gradient(180deg, rgba(160, 205, 255, .5), rgba(160, 205, 255, 0) 78%); filter: blur(22px); transform-origin: 50% 0; clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%); opacity: .5; }
+/* Đèn spotlight sân khấu: chùm sáng hình nón treo từ mép trên, quét qua lại chậm (GSAP trong Hero.jsx) */
+.beam { position: absolute; top: -4%; width: 22%; height: 92%; margin-left: -11%; transform-origin: 50% 0; clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); background: radial-gradient(ellipse 50% 100% at 50% 0, rgba(255, 248, 225, .62), rgba(214, 228, 255, .26) 55%, rgba(214, 228, 255, 0) 92%); filter: blur(9px); opacity: .8; }
+.beam::after { content: ''; position: absolute; inset: 0; clip-path: polygon(49% 0, 51% 0, 62% 100%, 38% 100%); background: linear-gradient(180deg, rgba(255, 252, 238, .55), rgba(255, 252, 238, 0) 80%); filter: blur(6px); }
 .sparkles { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 .floor-ring { position: absolute; left: 50%; top: 88.5%; width: 25%; aspect-ratio: 4.4 / 1; translate: -50% -50%; border-radius: 50%; border: 2px solid rgba(255, 226, 160, .75); box-shadow: 0 0 34px rgba(255, 205, 120, .65), inset 0 0 26px rgba(255, 205, 120, .45); mix-blend-mode: screen; opacity: .85; pointer-events: none; }
 .kv-title { position: absolute; left: 0; right: 0; top: 17.2%; display: flex; flex-direction: column; align-items: center; }
@@ -116,8 +118,9 @@ button { font: inherit; color: inherit; }
 .kv-main { position: relative; width: 76%; margin-top: .45%; filter: drop-shadow(0 10px 28px rgba(0, 0, 60, .45)); }
 .kv-main img { width: 100%; }
 /* Vệt sáng lướt qua chữ vàng — chỉ hiện trên nét chữ nhờ mask chính ảnh chữ */
-.kv-main .shine { position: absolute; inset: 0; pointer-events: none; -webkit-mask: url('/kv/title-gau-vang-2026.webp') center / 100% 100% no-repeat; mask: url('/kv/title-gau-vang-2026.webp') center / 100% 100% no-repeat; background: linear-gradient(100deg, transparent 38%, rgba(255, 252, 230, .95) 50%, transparent 62%); background-size: 300% 100%; background-position: 160% 0; mix-blend-mode: screen; animation: shine 5.5s ease-in-out 3.2s infinite; }
-@keyframes shine { 0% { background-position: 160% 0; } 45%, 100% { background-position: -60% 0; } }
+.kv-main .shine { position: absolute; inset: 0; pointer-events: none; -webkit-mask: url('/kv/title-gau-vang-2026.webp') center / 100% 100% no-repeat; mask: url('/kv/title-gau-vang-2026.webp') center / 100% 100% no-repeat; background: linear-gradient(100deg, transparent 32%, rgba(255, 250, 228, .32) 44%, rgba(255, 252, 236, .7) 50%, rgba(255, 250, 228, .32) 56%, transparent 68%); background-size: 300% 100%; background-position: 160% 0; mix-blend-mode: screen; animation: shine 11s cubic-bezier(.45, 0, .55, 1) 3.2s infinite; }
+/* Lướt chậm qua chữ (~6,5 giây) rồi nghỉ, nhẹ như ánh đèn lia qua */
+@keyframes shine { 0% { background-position: 160% 0; } 60%, 100% { background-position: -60% 0; } }
 .kv-date { position: absolute; left: 0; right: 0; top: 42.1%; text-align: center; font-size: 1.42vw; font-weight: 500; letter-spacing: .015em; color: #fff; text-shadow: 0 2px 12px rgba(0, 0, 60, .55); }
 .kv-shield { position: absolute; left: 42.6%; top: 47.3%; width: 17.6%; }
 .kv-shield .shield { position: relative; z-index: 1; width: 100%; filter: drop-shadow(0 0 26px rgba(90, 160, 255, .5)) drop-shadow(0 26px 40px rgba(0, 0, 50, .5)); }
@@ -142,7 +145,7 @@ button { font: inherit; color: inherit; }
 @media (max-width: 899px) {
   .stage { aspect-ratio: auto; display: flex; flex-direction: column; align-items: center; padding: 96px 4vw 64px; }
   .stage-bg { object-position: 50% 100%; }
-  .beam { width: 34%; }
+  .beam { width: 40%; margin-left: -20%; }
   .kv-title { position: static; width: 100%; }
   .kv-top { width: 64%; }
   .kv-main { width: 96%; margin-top: 1.5%; }
@@ -174,7 +177,12 @@ button { font: inherit; color: inherit; }
 .sec-head p { max-width: 36em; color: var(--ink-soft); text-wrap: balance; }
 .royal .sec-head p, .deep .sec-head p, .dark .sec-head p { color: var(--sky); }
 .sec-title { display: flex; align-items: center; gap: 14px; }
-.sec-title .mark { flex: none; width: 34px; filter: drop-shadow(0 4px 10px rgba(0, 20, 120, .35)); }
+.sec-title .mark { flex: none; position: relative; width: 34px; perspective: 260px; filter: drop-shadow(0 4px 10px rgba(0, 20, 120, .35)); }
+.sec-title .mark-spin { display: block; position: relative; transform-style: preserve-3d; animation: mark-spin 14s linear infinite; }
+.sec-title .mark img { display: block; width: 100%; backface-visibility: hidden; }
+.sec-title .mark img + img { position: absolute; inset: 0; transform: rotateY(180deg); }
+@keyframes mark-spin { to { transform: rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) { .sec-title .mark-spin { animation: none; } }
 .sec-title h2 { font-size: var(--fs-2xl); color: var(--ink); max-width: 18em; }
 /* Chữ vàng nhiều dòng: gradient lặp theo từng dòng (1.2em) để dòng nào cũng sáng như nhau */
 .royal .sec-title h2, .deep .sec-title h2, .dark .sec-title h2, .page-hero h1 { line-height: 1.2; background: var(--gold-text) 0 0 / 100% 1.2em repeat-y; -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -302,6 +310,9 @@ button { font: inherit; color: inherit; }
 .wall-name.lit { color: var(--gold-hi); text-shadow: 0 0 18px rgba(255, 215, 130, .8), 0 0 2px #fff3c8; transform: scale(1.06); }
 .wall-name small { display: block; font-size: .72rem; font-weight: 500; color: transparent; transition: color 1.1s; }
 .wall-name.lit small { color: var(--sky); }
+/* Rê chuột: sáng ngay, không chờ vòng luân phiên */
+.wall-name:hover { color: var(--gold-hi); text-shadow: 0 0 18px rgba(255, 215, 130, .8), 0 0 2px #fff3c8; transform: scale(1.06); transition-duration: .18s; }
+.wall-name:hover small { color: var(--sky); transition-duration: .18s; }
 .wall-caption { position: relative; text-align: center; margin-top: 28px; color: var(--sky); }
 
 /* ============ Văn nghệ ============ */
