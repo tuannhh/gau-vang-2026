@@ -37,5 +37,7 @@ Máy hiện tại: BE http://localhost:8140 (CMS `/admin`), FE http://localhost:
 | Secret Manager | `gau-vang-db-password`, `-jwt-secret`, `-admin-email`, `-admin-password`, `-google-api-key`, `-internal-token` | Tài khoản admin trên Cloud giống tài khoản trong `.env` máy dev |
 | Cloud Run | `gau-vang-api` (tối đa 3 instance, giữ số kết nối DB trong giới hạn của f1-micro), `gau-vang-web` (tối đa 10), job `gau-vang-seed` | min-instances 0: không có khách thì không tốn tiền, lượt đầu tiên chờ khởi động vài giây |
 
+User DB `gauvang` tạo bằng gcloud nên có quyền `cloudsqlsuperuser` trên instance; instance chỉ dùng riêng cho Gấu Vàng nên chấp nhận. Muốn chặt hơn thì GRANT riêng trên database `gauvang`.
+
 Chi phí chính là Cloud SQL f1-micro, khoảng 9–10 USD/tháng; Cloud Run và bucket gần như không đáng kể ở lượng truy cập nội bộ.
 Trước ngày lễ nên đặt `--min-instances 1` cho cả 2 service để không ai phải chờ khởi động.

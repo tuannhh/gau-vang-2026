@@ -8,6 +8,9 @@
 | Trên Cloud Run, trang hiện trống khi đông khách | FE gọi API từ máy chủ nên mọi khách chung 1 IP, chạm giới hạn 300 request/phút của BE | `INTERNAL_API_TOKEN` (xem 07): lượt render trang không tính giới hạn, lượt qua proxy tính theo IP thật |
 | Link chia sẻ/ảnh OG trỏ về localhost trên Cloud | `NEXT_PUBLIC_*` bị Next.js gắn cứng lúc build | Dùng biến không có tiền tố (`SITE_URL`), đọc lúc chạy |
 | `gcloud builds submit` lỗi `lost gzip_file` hoặc tải lên rất lâu | Chạy 2 lệnh song song giẫm file nén tạm; thiếu `.gcloudignore` nên tải cả `node_modules`, `.next` | Build lần lượt; `.gcloudignore` giống `.dockerignore` nhưng KHÔNG loại `Dockerfile` |
+| `/healthz` trả 404 trên Cloud Run | Cloud Run giữ riêng đường dẫn `/healthz` (không tới container) | Bình thường; Docker local vẫn dùng. Cloud Run kiểm tra cổng TCP |
+| Script deploy PowerShell dừng ngay khi gcloud in tiến trình | PowerShell 5.1 + `ErrorActionPreference=Stop` coi stderr của lệnh ngoài là lỗi | Hàm `Invoke-Gcloud` trong `deploy-cloudrun.ps1` tạm đặt `Continue` và chỉ xét `$LASTEXITCODE` |
+| `--set-env-vars` lỗi `Bad syntax for dict arg` | Giá trị chứa dấu phẩy (CORS_ORIGINS) | Đổi dấu phân cách: tiền tố `^@^` rồi nối bằng `@` |
 | Bài vừa đăng trả 404 trong <1 giây | Cột DATETIME làm tròn mili-giây **lên** giây kế tiếp → `published_at` lớn hơn `UTC_TIMESTAMP()` | `publishedAt.setMilliseconds(0)` trong `post.service.normalizeInput` |
 | Tiêu đề bài tràn ngang trên mobile | Quy tắc nối số với từ sau đã nối cả năm "2026 chính" thành khối dài | Chỉ nối số ≤3 chữ số (`lib/text.js`) |
 | Chữ "2026" ở hero bị cắt | `overflow: hidden` của dòng reveal | Dùng `clip-path: inset(...)` có biên âm |

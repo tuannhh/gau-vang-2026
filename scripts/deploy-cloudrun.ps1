@@ -24,7 +24,12 @@ $ApiUrl = 'https://gau-vang-api-ksesady2lq-as.a.run.app'
 $WebUrl = 'https://gau-vang-web-ksesady2lq-as.a.run.app'
 $WebUrl2 = 'https://gau-vang-web-784559735000.asia-southeast1.run.app'
 
-function Invoke-Gcloud { gcloud @args --project $P --quiet; if ($LASTEXITCODE) { throw "gcloud lỗi: $($args -join ' ')" } }
+# gcloud in tiến trình ra stderr; PowerShell 5.1 coi đó là lỗi nếu ErrorActionPreference=Stop, nên chỉ xét mã thoát
+function Invoke-Gcloud {
+  $old = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  try { gcloud @args --project $P --quiet 2>&1 | ForEach-Object { "$_" } } finally { $ErrorActionPreference = $old }
+  if ($LASTEXITCODE) { throw "gcloud lỗi (mã $LASTEXITCODE): $($args[0..2] -join ' ')" }
+}
 
 if (-not $SkipBuild) {
   Invoke-Gcloud builds submit "$Root\backend" --region $R --tag "$Img/api:$Tag"
@@ -34,7 +39,8 @@ if (-not $SkipBuild) {
 $beEnv = @(
   'NODE_ENV=production', "DB_SOCKET_PATH=/cloudsql/$SqlConn", 'DB_USER=gauvang', 'DB_NAME=gauvang', 'DB_POOL_SIZE=5',
   'STORAGE_DRIVER=gcs', "GCS_BUCKET=$Bucket", "PUBLIC_BASE_URL=$ApiUrl", "CORS_ORIGINS=$WebUrl,$WebUrl2"
-) -join ','
+) -join '@'   # dùng @ làm dấu phân cách vì CORS_ORIGINS chứa dấu phẩy (cú pháp ^@^ của gcloud)
+$beEnv = "^@^$beEnv"
 $beSecrets = @(
   'DB_PASSWORD=gau-vang-db-password:latest', 'JWT_SECRET=gau-vang-jwt-secret:latest',
   'ADMIN_EMAIL=gau-vang-admin-email:latest', 'ADMIN_PASSWORD=gau-vang-admin-password:latest',
@@ -51,8 +57,10 @@ if ($Seed) {
   $jobArgs = @('--region', $R, '--image', "$Img/api:$Tag", '--service-account', "gau-vang-api@$P.iam.gserviceaccount.com",
     '--set-cloudsql-instances', $SqlConn, '--set-env-vars', $beEnv, '--set-secrets', $beSecrets,
     '--command', 'node', '--args', 'scripts/seed.js', '--memory', '1Gi', '--task-timeout', '900', '--max-retries', '0')
-  gcloud run jobs describe gau-vang-seed --region $R --project $P --format='value(name)' 2>$null | Out-Null
-  if ($LASTEXITCODE) { Invoke-Gcloud run jobs create gau-vang-seed @jobArgs } else { Invoke-Gcloud run jobs update gau-vang-seed @jobArgs }
+  $ErrorActionPreference = 'Continue'
+  gcloud run jobs describe gau-vang-seed --region $R --project $P --format='value(name)' 2>&1 | Out-Null
+  $exists = -not $LASTEXITCODE; $ErrorActionPreference = 'Stop'
+  if (-not $exists) { Invoke-Gcloud run jobs create gau-vang-seed @jobArgs } else { Invoke-Gcloud run jobs update gau-vang-seed @jobArgs }
   Invoke-Gcloud run jobs execute gau-vang-seed --region $R --wait
 }
 
