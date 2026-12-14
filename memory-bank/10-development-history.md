@@ -1,0 +1,26 @@
+# 10. Lịch sử phát triển
+
+## 2026-12-14 — Bản đầu tiên
+- Dựng BE CMS (Express + MySQL), CMS admin, FE Next.js theo key visual; chạy Docker compose 3 service.
+- Chuẩn hoá danh sách Excel → 720 lượt vinh danh, 11 hạng mục, 13 năm.
+- Ảnh minh hoạ: Codex (sân khấu hero, icon giải) và Antigravity (ảnh tin, icon nền trong, hoa văn vàng); brief ở `design/gen/`.
+- Logo dùng nguyên file trong `D:\Logo` (yêu cầu người dùng: không chế sang bản khác).
+
+## 2026-12-14 — Bật nhập thư mục Google Drive
+- Gắn `GOOGLE_API_KEY` (khoá Drive API của người dùng trong `D:\API\API.txt`) vào `.env`.
+- Nhập thư mục nhận thêm DOCX/XLSX/PPTX; CMS hiện danh sách file bị bỏ qua và lý do.
+- Đã thử với 2 thư mục Drive của dự án: 4 ảnh key visual và 1 file Excel nhập được; thư mục con ELEMENTS và Google Doc được báo bỏ qua.
+
+## 2026-12-14 — Thiết kế lại theo key visual (phản hồi người dùng)
+- Người dùng: thiết kế cũ (nền navy + ảnh AI) chưa đúng KV → dùng đúng elements và key visual, font Inter, danh sách người đạt giải kiểu hover gọn, banner đúng KV, không bóp méo logo Gấu Vàng, thêm hiệu ứng và elements.
+- Đã làm: banner dựng từ asset KV gốc theo tọa độ đo trên artboard; header có tab MISA treo giữa; dải chữ vàng 11 giải; thẻ giải dùng chữ vàng 3D; danh sách gọn + thẻ nổi; chân trang dùng dải thành phố của KV; hiệu ứng: nền zoom, tia sáng quét, bụi vàng và đèn thành phố, chữ vàng lướt sáng, khiên nổi lên bệ và bồng bềnh, slogan bật sáng kiểu bảng LED, parallax chuột và cuộn.
+- Ngày và địa điểm lễ lấy từ KV: Hà Nội, 14/01/2027 (event_date, event_venue).
+- Nguyên nhân logo bị méo trước đây: ảnh có `height` cố định trong HTML (xem 09).
+
+## Quyết định mặc định (người dùng chưa chỉ định)
+- Xác thực JWT cookie, 2 vai trò admin/editor.
+- Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.
+- Nhập thư mục Drive cần `GOOGLE_API_KEY`; nhập từng file công khai không cần.
+- Không đưa mã nhân viên, cờ "đã nghỉ việc" lên web.
+- Ngày giờ/địa điểm lễ, email/điện thoại liên hệ để trống chờ ban tổ chức.
+- Bài và ảnh mẫu là ảnh AI minh hoạ, cần thay.

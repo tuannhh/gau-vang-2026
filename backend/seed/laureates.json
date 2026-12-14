@@ -1,0 +1,5777 @@
+{
+ "awards": [
+  "Huy chương sáng tạo",
+  "Ấn kiếm Ngọc",
+  "Ấn kiếm vàng",
+  "Bút nghiên vàng",
+  "Tinh kỳ vàng",
+  "Thanh kiếm vàng",
+  "Mũi tên vàng",
+  "Chiến binh vàng",
+  "Sản phẩm vàng",
+  "Cây kèn vàng",
+  "Bàn tay vàng"
+ ],
+ "laureates": [
+  {
+   "year": 2012,
+   "award": "Ấn kiếm vàng",
+   "fullName": "Dương Thị Minh",
+   "position": "Giám đốc",
+   "unit": "Trung tâm Phát triển phần mềm",
+   "sortOrder": 1
+  },
+  {
+   "year": 2012,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Hồ Đức Hùng",
+   "position": "Giám đốc - Trung tâm Kinh doanh HCSN",
+   "unit": "Văn phòng MISA Hồ Chí Minh",
+   "sortOrder": 2
+  },
+  {
+   "year": 2012,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Văn Hùng",
+   "position": "Quyền trưởng phòng - Phòng Hoàng Yến",
+   "unit": "Trung tâm Tư vấn & Hỗ trợ khách hàng",
+   "sortOrder": 3
+  },
+  {
+   "year": 2012,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Quang Khải",
+   "position": "Trưởng phòng - Phòng KD APOLLO – TT KD HCSN",
+   "unit": "Văn phòng MISA Hà Nội",
+   "sortOrder": 4
+  },
+  {
+   "year": 2012,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phạm Văn Phương",
+   "position": "Trưởng phòng - Phòng Kinh doanh PACIFIC – TT KD HCSN",
+   "unit": "Văn phòng MISA Hồ Chí Minh",
+   "sortOrder": 5
+  },
+  {
+   "year": 2012,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Hoài Nam",
+   "position": "Trưởng dự án - Phần mềm Quản lý tài sản cố định",
+   "unit": "Trung tâm Phát triển phần mềm",
+   "sortOrder": 6
+  },
+  {
+   "year": 2012,
+   "award": "Mũi tên vàng",
+   "fullName": "Đặng Thái Dương",
+   "position": "Trưởng nhóm Quản trị mạng - Phòng Hành chính tổng hợp",
+   "unit": "Văn phòng Tổng công ty",
+   "sortOrder": 7
+  },
+  {
+   "year": 2012,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Phạm Khánh My",
+   "position": "Trưởng nhóm Tư vấn & Hỗ trợ khách hàng - Phòng Họa My",
+   "unit": "Trung tâm Tư vấn & Hỗ trợ khách hàng",
+   "sortOrder": 8
+  },
+  {
+   "year": 2012,
+   "award": "Mũi tên vàng",
+   "fullName": "Lê Văn Chỉnh",
+   "position": "Trưởng nhóm Kinh doanh - Phòng KD APOLLO – TT KD HCSN",
+   "unit": "Văn phòng MISA Hà Nội",
+   "sortOrder": 9
+  },
+  {
+   "year": 2012,
+   "award": "Mũi tên vàng",
+   "fullName": "Hoàng Minh Phương",
+   "position": "Trưởng nhóm Kinh doanh - Phòng Kinh doanh TSUNAMI – TT KD HCSN",
+   "unit": "Văn phòng MISA Hồ Chí Minh",
+   "sortOrder": 10
+  },
+  {
+   "year": 2012,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Ngọc Anh",
+   "position": "Lập Trình Viên",
+   "unit": "Trung tâm Phát triển phần mềm",
+   "sortOrder": 11
+  },
+  {
+   "year": 2012,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thế Cường",
+   "position": "Nhân viên - Phòng Quan hệ cộng đồng",
+   "unit": "Văn phòng Tổng công ty",
+   "sortOrder": 12
+  },
+  {
+   "year": 2012,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Thơ",
+   "position": "Nhân viên Tư vấn & Hỗ trợ khách hàng - Phòng Hoàng Yến",
+   "unit": "Trung tâm Tư vấn & Hỗ trợ khách hàng",
+   "sortOrder": 13
+  },
+  {
+   "year": 2012,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Ngọc Huy",
+   "position": "Nhân viên - Phòng KD ATHENA",
+   "unit": "Văn phòng MISA Hà Nội",
+   "sortOrder": 14
+  },
+  {
+   "year": 2012,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Mỹ Hạnh",
+   "position": "Nhân viên - Khu vực Sumatra",
+   "unit": "Văn phòng MISA Hà Nội",
+   "sortOrder": 15
+  },
+  {
+   "year": 2012,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Ni Ni",
+   "position": "Nhân viên - Phòng Kinh doanh doanh nghiệp",
+   "unit": "Văn phòng MISA Đà Nẵng",
+   "sortOrder": 16
+  },
+  {
+   "year": 2012,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Hồng Huệ",
+   "position": "Nhân viên - Phòng Kinh doanh HCSN",
+   "unit": "Văn phòng MISA Buôn Ma Thuột",
+   "sortOrder": 17
+  },
+  {
+   "year": 2012,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thanh Liêm",
+   "position": "Nhân viên - Phòng Kinh doanh PACIFIC",
+   "unit": "Văn phòng MISA Hồ Chí Minh",
+   "sortOrder": 18
+  },
+  {
+   "year": 2012,
+   "award": "Chiến binh vàng",
+   "fullName": "Văn Thành Ngọc",
+   "position": "Nhân viên - Team OLYMPUS – KDDN",
+   "unit": "Văn phòng MISA Hồ Chí Minh",
+   "sortOrder": 19
+  },
+  {
+   "year": 2012,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Yến Nhi",
+   "position": "Nhân viên - Phòng Kinh doanh doanh nghiệp",
+   "unit": "Văn phòng MISA Cần Thơ",
+   "sortOrder": 20
+  },
+  {
+   "year": 2012,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Văn Thùy",
+   "position": "Nhân viên - Dự án MISA SME.NET 2012",
+   "unit": "Trung tâm Phát triển phần mềm",
+   "sortOrder": 21
+  },
+  {
+   "year": 2012,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Thanh Hà",
+   "position": "Nhân viên - Phòng Hành chính tổng hợp",
+   "unit": "Văn phòng Tổng công ty",
+   "sortOrder": 22
+  },
+  {
+   "year": 2012,
+   "award": "Cây kèn vàng",
+   "fullName": "Phạm Thị Yến Phi",
+   "position": "Nhân viên - Phòng Họa My",
+   "unit": "Trung tâm Tư vấn & Hỗ trợ khách hàng",
+   "sortOrder": 23
+  },
+  {
+   "year": 2012,
+   "award": "Cây kèn vàng",
+   "fullName": "Hoàng Thị Quỳnh Phương",
+   "position": "Nhân viên - Phòng Hành chính tổng hợp",
+   "unit": "Văn phòng MISA Hà Nội",
+   "sortOrder": 24
+  },
+  {
+   "year": 2012,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Bích Hạnh",
+   "position": "Nhân viên - Phòng Kinh doanh HCSN",
+   "unit": "Văn phòng MISA Đà Nẵng",
+   "sortOrder": 25
+  },
+  {
+   "year": 2012,
+   "award": "Cây kèn vàng",
+   "fullName": "Hoàng Diệp Anh",
+   "position": "Nhân viên - Phòng Hành chính tổng hợp",
+   "unit": "Văn phòng MISA Buôn Ma Thuột",
+   "sortOrder": 26
+  },
+  {
+   "year": 2012,
+   "award": "Cây kèn vàng",
+   "fullName": "Trần Thị Bé Vân",
+   "position": "Nhân viên - Phòng Hành chính tổng hợp",
+   "unit": "Văn phòng MISA Hồ Chí Minh",
+   "sortOrder": 27
+  },
+  {
+   "year": 2012,
+   "award": "Cây kèn vàng",
+   "fullName": "Huỳnh Cẩm Thúy",
+   "position": "Nhân viên - Phòng Kinh doanh doanh nghiệp",
+   "unit": "Văn phòng MISA Cần Thơ",
+   "sortOrder": 28
+  },
+  {
+   "year": 2012,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Hồng Phương – Vợ",
+   "position": "Nguyễn Hoài Nam",
+   "unit": "Trung tâm Phát triển phần mềm",
+   "sortOrder": 29
+  },
+  {
+   "year": 2012,
+   "award": "Bàn tay vàng",
+   "fullName": "Đỗ Thị Minh Thu – Mẹ đẻ",
+   "position": "Nguyễn Thế Cường",
+   "unit": "Văn phòng Tổng công ty",
+   "sortOrder": 30
+  },
+  {
+   "year": 2012,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Tấn Cường - bố đẻ",
+   "position": "Nguyễn Phạm Khánh My",
+   "unit": "Trung tâm Tư vấn & Hỗ trợ khách hàng",
+   "sortOrder": 31
+  },
+  {
+   "year": 2012,
+   "award": "Bàn tay vàng",
+   "fullName": "Ngô Đức Chinh - Chồng",
+   "position": "Trần Thị Mỹ Hạnh",
+   "unit": "Văn phòng MISA Hà Nội",
+   "sortOrder": 32
+  },
+  {
+   "year": 2012,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Hà – Mẹ đẻ",
+   "position": "Lê Thị Ni Ni",
+   "unit": "Văn phòng MISA Đà Nẵng",
+   "sortOrder": 33
+  },
+  {
+   "year": 2012,
+   "award": "Bàn tay vàng",
+   "fullName": "Trần Thị Dũng - Mẹ đẻ",
+   "position": "Phạm Thị Hồng Huệ",
+   "unit": "Văn phòng MISA Buôn Ma Thuột",
+   "sortOrder": 34
+  },
+  {
+   "year": 2012,
+   "award": "Bàn tay vàng",
+   "fullName": "Tạ Thị Lan Hương - Vợ",
+   "position": "Phạm Văn Phương",
+   "unit": "Văn phòng MISA Hồ Chí Minh",
+   "sortOrder": 35
+  },
+  {
+   "year": 2013,
+   "award": "Ấn kiếm vàng",
+   "fullName": "Hồ Đức Hùng",
+   "position": "Giám đốc Văn phòng MISA Cần Thơ - kiêm Giám đốc Trung tâm Kinh doanh Hành chính sự nghiệp Văn phòng MISA TP Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 1
+  },
+  {
+   "year": 2013,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Nguyễn Quang Hoàng",
+   "position": "Phó Giám đốc Trung tâm phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 2
+  },
+  {
+   "year": 2013,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Trang Nhung",
+   "position": "Phó phòng kinh doanh APOLLO -Trung tâm Kinh doanh Hành chính sự nghiệp Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 3
+  },
+  {
+   "year": 2013,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phạm Văn Phương",
+   "position": "Trưởng phòng kinh doanh PACIFIC - Trung tâm Kinh doanh Hành chính sự nghiệp Văn phòng MISA TP Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 4
+  },
+  {
+   "year": 2013,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Văn Hùng",
+   "position": "Trưởng phòng tư vấn và hỗ trợ khách hàng - Trung tâm tư vấn và hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 5
+  },
+  {
+   "year": 2013,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Đinh Thành Nam",
+   "position": "Trưởng dự án phát triển phần mềm - Trung tâm phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 6
+  },
+  {
+   "year": 2013,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Bùi Thị Thanh Hương",
+   "position": "Trưởng Ban ISO - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 7
+  },
+  {
+   "year": 2013,
+   "award": "Mũi tên vàng",
+   "fullName": "Phạm Xuân Cường",
+   "position": "Trưởng nhóm Octopus - Trung tâm kinh doanh Hành chính sự nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 8
+  },
+  {
+   "year": 2013,
+   "award": "Mũi tên vàng",
+   "fullName": "Huỳnh Minh Quang",
+   "position": "Trưởng nhóm Shark - Trung tâm kinh doanh Hành chính sự nghiệp - Văn phòng MISA TP Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 9
+  },
+  {
+   "year": 2013,
+   "award": "Mũi tên vàng",
+   "fullName": "Phạm Thị Hồng Huệ",
+   "position": "Trưởng nhóm xúc tiến - Trung tâm kinh doanh Hành chính sự nghiệp - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 10
+  },
+  {
+   "year": 2013,
+   "award": "Mũi tên vàng",
+   "fullName": "Tô Minh Phương",
+   "position": "Quyền Trưởng phòng Kinh doanh Hành chính sự nghiệp kiểm trưởng nhóm Triển khai - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 11
+  },
+  {
+   "year": 2013,
+   "award": "Mũi tên vàng",
+   "fullName": "Lưu Thị Cẩm Nhung",
+   "position": "Trưởng nhóm Tư vấn và Hỗ trợ khách hàng - Trung tâm tư vấn và hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 12
+  },
+  {
+   "year": 2013,
+   "award": "Mũi tên vàng",
+   "fullName": "Lục Thanh Tùng",
+   "position": "Trưởng dự án phát triển phần mềm - Trung tâm phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 13
+  },
+  {
+   "year": 2013,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Thanh Quyên",
+   "position": "Trưởng nhóm ISO - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 14
+  },
+  {
+   "year": 2013,
+   "award": "Chiến binh vàng",
+   "fullName": "Mai Thanh Tùng",
+   "position": "Nhân viên kinh doanh Hành chính sự nghiệp - Nhóm Scorpion - Trung tâm Kinh doanh Hành chính sự nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 15
+  },
+  {
+   "year": 2013,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Mỹ Hạnh",
+   "position": "Nhân viên kinh doanh doanh nghiệp - Khu vực Sumatra - TTkinh doanh doanh nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 16
+  },
+  {
+   "year": 2013,
+   "award": "Chiến binh vàng",
+   "fullName": "Trương Thị Mỹ Vân",
+   "position": "Nhân viên kinh doanh Hành chính sự nghiệp - Nhóm Sandstorm - Trung tâm Kinh doanh Hành chính sự nghiệp -Văn phòng MISA TP Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 17
+  },
+  {
+   "year": 2013,
+   "award": "Chiến binh vàng",
+   "fullName": "Văn Thành Ngọc",
+   "position": "Nhân viên kinh doanh doanh nghiệp - Khu vực Olympus - TTkinh doanh doanh nghiệp - Văn phòng MISA TP Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 18
+  },
+  {
+   "year": 2013,
+   "award": "Chiến binh vàng",
+   "fullName": "Đỗ Thị Thư",
+   "position": "Nhân viên KDHành chính sự nghiệp - Phòng KDHành chính sự nghiệp - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 19
+  },
+  {
+   "year": 2013,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Văn Cảnh",
+   "position": "Nhân viên KDHành chính sự nghiệp - Phòng KDHành chính sự nghiệp - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 20
+  },
+  {
+   "year": 2013,
+   "award": "Chiến binh vàng",
+   "fullName": "Cao Thị Phương Anh",
+   "position": "Nhân viên kinh doanh doanh nghiệp - Khu vực kinh doanh doanh nghiệp - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 21
+  },
+  {
+   "year": 2013,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Tiết",
+   "position": "Nhân viên Tư vấn - Trung tâm tư vấn và hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 22
+  },
+  {
+   "year": 2013,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Đăng Tú",
+   "position": "Lập trình viên - Trung tâm phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 23
+  },
+  {
+   "year": 2013,
+   "award": "Cây kèn vàng",
+   "fullName": "Vũ Thùy Nhung",
+   "position": "Nhân viên PR - Phòng Hành chính tổng hợp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 24
+  },
+  {
+   "year": 2013,
+   "award": "Cây kèn vàng",
+   "fullName": "Trần Thị Bé Vân",
+   "position": "Nhân viên hành chính - Phòng Hành chính tổng hợp - Văn phòng MISA TP Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 25
+  },
+  {
+   "year": 2013,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Thành Đạt",
+   "position": "Quản lý bán hàng - Khu vực kinh doanh doanh nghiệp - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 26
+  },
+  {
+   "year": 2013,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Văn Quân",
+   "position": "Nhân viên quản trị mạng - Phòng Hành chính tổng hợp - Văn phòngMISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 27
+  },
+  {
+   "year": 2013,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Thị Hoài Thương",
+   "position": "Nhân viên tư vấn - Trung tâm tư vấn và hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 28
+  },
+  {
+   "year": 2013,
+   "award": "Cây kèn vàng",
+   "fullName": "Dương Minh Độ",
+   "position": "Nhân viên kiểm soát chất lượng - Trung tâm phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 29
+  },
+  {
+   "year": 2013,
+   "award": "Cây kèn vàng",
+   "fullName": "Bùi Ngọc Hà",
+   "position": "Trưởng nhóm QTNNL - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 30
+  },
+  {
+   "year": 2013,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Thị Ngọc",
+   "position": "Nhân viên kinh doanh doanh nghiệp - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 31
+  },
+  {
+   "year": 2013,
+   "award": "Bàn tay vàng",
+   "fullName": "Hoàng Thị Bốn",
+   "position": "Mẹ của Phạm Đăng Tú - Chiến binh vàng TT Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 32
+  },
+  {
+   "year": 2013,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Lan",
+   "position": "Mẹ của Nguyễn Thị Tiết - Chiến binh vàng TT Tư vấn và hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 33
+  },
+  {
+   "year": 2013,
+   "award": "Bàn tay vàng",
+   "fullName": "La Thị Khương",
+   "position": "Mẹ của Cao Thị Phương Anh - Chiến binh vàng Văn phòngMISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 34
+  },
+  {
+   "year": 2013,
+   "award": "Bàn tay vàng",
+   "fullName": "Hoàng Thị Thịnh",
+   "position": "Mẹ của Đỗ Thị Thư - Chiến binh vàng Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 35
+  },
+  {
+   "year": 2013,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Ửng",
+   "position": "Em gái của Nguyễn Văn Cảnh - Chiến binh vàng Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 36
+  },
+  {
+   "year": 2013,
+   "award": "Bàn tay vàng",
+   "fullName": "Bùi Hữu Hoạt",
+   "position": "Bố của Bùi Thị Thanh Hương - Thanh kiếm vàng Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 37
+  },
+  {
+   "year": 2013,
+   "award": "Bàn tay vàng",
+   "fullName": "Huỳnh Minh Ngữ",
+   "position": "Bố của Huỳnh Minh Quang - Mũi tên vàng Văn phòng MISA TP Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 38
+  },
+  {
+   "year": 2013,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Kim Dung",
+   "position": "Mẹ của Nguyễn Thị Trang Nhung - Thanh kiếm vàng Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 39
+  },
+  {
+   "year": 2014,
+   "award": "Ấn kiếm vàng",
+   "fullName": "Vũ Trí Thức",
+   "position": "Giám đốc Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 1
+  },
+  {
+   "year": 2014,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Nguyễn Thanh Hà",
+   "position": "Giám đốc Trung tâm kinh doanh doanh nghiệp – Văn phòng MISA Thành phố Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 2
+  },
+  {
+   "year": 2014,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Văn Kiều",
+   "position": "Trưởng dự án MISA Mimosa.NET 2014 – Trung tâm phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 3
+  },
+  {
+   "year": 2014,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Võ Hiếu Nghĩa",
+   "position": "Quản lý bán hàng – Khu vực BABYLON – Trung tâm Kinh doanh doanh nghiệp – Văn phòng MISA TP. Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 4
+  },
+  {
+   "year": 2014,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phạm Văn Phương",
+   "position": "Trưởng phòng kinh doanh HCSN – Phòng kinh doanh PACIFIC – Trung tâm Kinh doanh Hành chính sự nghiệp – Văn phòng MISA TP Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 5
+  },
+  {
+   "year": 2014,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Vũ Thị Huyền Trang",
+   "position": "Quản lý bán hàng – Khu vực KAILASH – Trung tâm KDDN – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 6
+  },
+  {
+   "year": 2014,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Đinh Thị Vân",
+   "position": "Phó phòng Tư vấn và Hỗ trợ khách hàng – Trung tâm Tư vấn và Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 7
+  },
+  {
+   "year": 2014,
+   "award": "Mũi tên vàng",
+   "fullName": "Lê Thành Đạt",
+   "position": "Quản lý bán hàng – Phòng Kinh doanh doanh nghiệp – Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 8
+  },
+  {
+   "year": 2014,
+   "award": "Mũi tên vàng",
+   "fullName": "Bá Ngọc Đĩnh",
+   "position": "Trưởng nhóm Lập trình – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 9
+  },
+  {
+   "year": 2014,
+   "award": "Mũi tên vàng",
+   "fullName": "Dương Văn Hiệp",
+   "position": "Trưởng nhóm Xúc tiến - Phòng kinh doanh HCSN – Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 10
+  },
+  {
+   "year": 2014,
+   "award": "Mũi tên vàng",
+   "fullName": "Phạm Thị Hồng Huệ",
+   "position": "Trưởng nhóm Xúc tiến - Phòng kinh doanh HCSN – Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 11
+  },
+  {
+   "year": 2014,
+   "award": "Mũi tên vàng",
+   "fullName": "Phạm Ngọc Huy",
+   "position": "Trưởng nhóm KDHCSN – Phòng KDHCSN ATHENA – Trung tâm KDHCSN – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 12
+  },
+  {
+   "year": 2014,
+   "award": "Mũi tên vàng",
+   "fullName": "Phạm Quốc Huỳnh",
+   "position": "Trưởng nhóm Tư vấn và Hỗ trợ khách hàng – Trung tâm Tư vấn và Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 13
+  },
+  {
+   "year": 2014,
+   "award": "Mũi tên vàng",
+   "fullName": "Huỳnh Minh Quang",
+   "position": "Trưởng nhóm KDHCSN – Phòng kinh doanh HCSN PACIFIC – Trung tâm Kinh doanh Hành chính sự nghiệp – Văn phòng MISA TP Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 14
+  },
+  {
+   "year": 2014,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thanh Bình",
+   "position": "Nhân viên KDHCSN – Phòng KDHCSN – Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 15
+  },
+  {
+   "year": 2014,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Ngọc Đức",
+   "position": "Nhân viên - Dự án AMIS ACT HTML",
+   "unit": "",
+   "sortOrder": 16
+  },
+  {
+   "year": 2014,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Mỹ Hạnh",
+   "position": "Nhân viên KDDN – Khu vực SUMATRE – Trung tâm Kinh doanh doanh nghiệp – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 17
+  },
+  {
+   "year": 2014,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Ngọc",
+   "position": "Nhân viên KDDN – Phòng KDDN – Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 18
+  },
+  {
+   "year": 2014,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Kim Ngọc",
+   "position": "Nhân viên KDHCSN - Nhân viên - Phòng Kinh doanh TSUNAMI",
+   "unit": "",
+   "sortOrder": 19
+  },
+  {
+   "year": 2014,
+   "award": "Chiến binh vàng",
+   "fullName": "Huỳnh Văn Thành",
+   "position": "Nhân viên KDDN – Khu vực URANUS – Trung tâm KDDN – Văn phòng MISA TP Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 20
+  },
+  {
+   "year": 2014,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Hồng Thắng",
+   "position": "Nhân viên – Phòng CNTT – Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 21
+  },
+  {
+   "year": 2014,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Ngọc Thơ",
+   "position": "Nhân viên KDHCSN – Phòng KDHCSN – Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 22
+  },
+  {
+   "year": 2014,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thương",
+   "position": "Nhân viên - Phòng Hoàng Yến – Trung tâm Tư vấn và Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 23
+  },
+  {
+   "year": 2014,
+   "award": "Chiến binh vàng",
+   "fullName": "Đinh Trí Tuệ",
+   "position": "Nhân viên KDHCSN – Phòng KDHCSN ATHENA – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 24
+  },
+  {
+   "year": 2014,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Kim Anh",
+   "position": "Nhân viên - Phòng Kinh doanh Hành chính sự nghiệp – Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 25
+  },
+  {
+   "year": 2014,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Thanh Hà",
+   "position": "Nhân viên - Nhóm Hành chính – Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 26
+  },
+  {
+   "year": 2014,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Quang Hùng",
+   "position": "Nhân viên - Phòng Kinh doanh Doanh nghiệp – Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 27
+  },
+  {
+   "year": 2014,
+   "award": "Cây kèn vàng",
+   "fullName": "Đỗ Thị Minh Hoàng",
+   "position": "Nhân viên - Phòng Kinh doanh PACIFIC – Văn phòng MISA TP Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 28
+  },
+  {
+   "year": 2014,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Thị Mai Hương",
+   "position": "Nhân viên - Dự án MISA SME.NET 2015 - Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 29
+  },
+  {
+   "year": 2014,
+   "award": "Cây kèn vàng",
+   "fullName": "Phạm Thị Quỳnh Mai",
+   "position": "Nhân viên – Phòng KDHCSN ATHENA– Trung tâm Kinh doanh Hành chính sự nghiệp – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 30
+  },
+  {
+   "year": 2014,
+   "award": "Cây kèn vàng",
+   "fullName": "Phạm Thị Đăng Thanh",
+   "position": "Nhân viên - Khu vực Kinh doanh Doanh nghiệp - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 31
+  },
+  {
+   "year": 2014,
+   "award": "Cây kèn vàng",
+   "fullName": "Trần Thị Thảo",
+   "position": "Nhân viên - Phòng Họa My – Trung tâm Tư vấn và Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 32
+  },
+  {
+   "year": 2014,
+   "award": "Bàn tay vàng",
+   "fullName": "Lê Thị Hà",
+   "position": "Mẹ đẻ – Chị Vũ Thị Huyền Trang – Quản lý bán hàng KV Kailash – Trung tâm Kinh doanh Doanh nghiệp – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 33
+  },
+  {
+   "year": 2014,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Mai Hương",
+   "position": "Vợ – Anh Nguyễn Văn Kiều - Trưởng dự án MISA Mimosa.NET 2014 – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 34
+  },
+  {
+   "year": 2014,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Tuấn Sơn",
+   "position": "Chồng – Chị Nguyễn Thị Thanh Hà – Thư ký Chủ tịch Hội đồng quản trị – Nhóm Hành chính – Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 35
+  },
+  {
+   "year": 2014,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Thúy Kiều",
+   "position": "Vợ – Anh Phạm Quốc Huỳnh – Trưởng nhóm Tư vấn và Hỗ trợ khách hàng – Phòng Họa My - Trung tâm Tư vấn và Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 36
+  },
+  {
+   "year": 2014,
+   "award": "Bàn tay vàng",
+   "fullName": "Lê Thị Vĩnh Lạc",
+   "position": "Vợ – Anh Vũ Trí Thức – Giám đốc – Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 37
+  },
+  {
+   "year": 2014,
+   "award": "Bàn tay vàng",
+   "fullName": "Chung Thị Thanh Nhàn",
+   "position": "Vợ – Anh Dương Văn Hiệp – Trưởng nhóm Xúc tiến - Phòng kinh doanh HCSN – Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 38
+  },
+  {
+   "year": 2014,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Cẩm Ngoan",
+   "position": "Vợ – Anh Nguyễn Thanh Hà – Giám đốc Trung tâm kinh doanh doanh nghiệp – Văn phòng MISA Thành phố Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 39
+  },
+  {
+   "year": 2014,
+   "award": "Bàn tay vàng",
+   "fullName": "Trần Hữu Nghĩa",
+   "position": "Bố đẻ – Chị Trần Thị Ngọc Thơ - Nhân viên kinh doanh HCSN – Phòng Kinh doanh HCSN – Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 40
+  },
+  {
+   "year": 2016,
+   "award": "Ấn kiếm vàng",
+   "fullName": "Vũ Trí Thức",
+   "position": "Giám đốc Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 1
+  },
+  {
+   "year": 2016,
+   "award": "Bút nghiên vàng",
+   "fullName": "Nguyễn Minh Tuấn",
+   "position": "Giám đốc sản phẩm - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 2
+  },
+  {
+   "year": 2016,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Nguyễn Thị Ngoan",
+   "position": "Trưởng ban Tài chính - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 3
+  },
+  {
+   "year": 2016,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Trang Nhung",
+   "position": "Trưởng phòng Kinh doanh Apollo – Trung tâm Kinh doanh Hành chính sự nghiệp – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 4
+  },
+  {
+   "year": 2016,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phạm Thị Hồng Huệ",
+   "position": "Trưởng phòng kinh doanh HCSN - VP Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 5
+  },
+  {
+   "year": 2016,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Vũ Thanh Tiến",
+   "position": "Trưởng dự án - khối dự án CUKCUK - Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 6
+  },
+  {
+   "year": 2016,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Lê Thanh Hiền",
+   "position": "Trưởng phòng tư vấn Họa My - Trung tâm Tư vấn & Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 7
+  },
+  {
+   "year": 2016,
+   "award": "Mũi tên vàng",
+   "fullName": "Lữ Văn Tú",
+   "position": "Trưởng nhóm HCSN - phòng HCTH - Văn phòng MISA HCM",
+   "unit": "",
+   "sortOrder": 8
+  },
+  {
+   "year": 2016,
+   "award": "Mũi tên vàng",
+   "fullName": "Lê Văn Chỉnh",
+   "position": "Trưởng nhóm Kinh doanh HCSN - Trung tâm KD HCSN - VP MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 9
+  },
+  {
+   "year": 2016,
+   "award": "Mũi tên vàng",
+   "fullName": "Đào Việt Hùng",
+   "position": "Trưởng nhóm triển khai - phòng Kinh doanh HCSN - VP MISA BMT",
+   "unit": "",
+   "sortOrder": 10
+  },
+  {
+   "year": 2016,
+   "award": "Mũi tên vàng",
+   "fullName": "Trần Văn Huân",
+   "position": "PM DA CUKCUK Desktop & Cloud - Khối CUKCUK – Trung tâm PTPM",
+   "unit": "",
+   "sortOrder": 11
+  },
+  {
+   "year": 2016,
+   "award": "Mũi tên vàng",
+   "fullName": "Đào Xuân Thắng",
+   "position": "Trưởng nhóm tư vấn Hoàng Yến – Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 12
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Phạm Khánh My",
+   "position": "Nhân viên Ban Quản lý sản phẩm – Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 13
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Cao Thị Lệ Mỹ",
+   "position": "NVKDDN – Khu vực SAHARA – TT KDDN – VP MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 14
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Hồ Phước Vĩnh Long",
+   "position": "Nhân viên KD Cloud DN – VP MISA HCM",
+   "unit": "",
+   "sortOrder": 15
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Đỗ Thị Minh Hoàng",
+   "position": "NVKD xúc tiến – TT KD HCSN - VP MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 16
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Huyền Trang",
+   "position": "Nhân viên PR phòng HCTH - VP MISA HCM",
+   "unit": "",
+   "sortOrder": 17
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Đỗ Đức Hạnh",
+   "position": "NVKD - Trung tâm Kinh doanh Cloud Doanh nghiệp – VP MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 18
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Thị Nhung",
+   "position": "Nhân viên kinh doanh xúc tiến – Trung tâm Kinh doanh Hành chính sự nghiệp - VP MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 19
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Vũ Thị Trang",
+   "position": "Nhân viên kinh doanh doanh nghiệp – Trung tâm Kinh doanh doanh nghiệp - VP MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 20
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Hoàng Hiệp",
+   "position": "Nhân viên triển khai – Nhóm triển khai – VP MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 21
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Đoàn Nữ Phương Dung",
+   "position": "Nhân viên xúc tiến – phòng KD HCSN – VP MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 22
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Hà Thị Hồng Sơn",
+   "position": "Lập trình viên DA SME2017 & AMIS.VN - Khối DN – Trung tâm PTPM",
+   "unit": "",
+   "sortOrder": 23
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Dương Ngô Thắng",
+   "position": "SA Dự án CUKCUK Desktop & Cloud - Khối CUKCUK – Trung tâm PTPM",
+   "unit": "",
+   "sortOrder": 24
+  },
+  {
+   "year": 2016,
+   "award": "Chiến binh vàng",
+   "fullName": "Ngô Thị Trang",
+   "position": "Nhân viên tư vấn phòng Hoàng Yến – Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 25
+  },
+  {
+   "year": 2016,
+   "award": "Cây kèn vàng",
+   "fullName": "Hồ Thị Sen",
+   "position": "Nhân viên phòng Hành chính tổng hợp – VP Tổng công ty",
+   "unit": "",
+   "sortOrder": 26
+  },
+  {
+   "year": 2016,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Đức Thọ",
+   "position": "NV KDDN – Trung tâm KDDN - VP MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 27
+  },
+  {
+   "year": 2016,
+   "award": "Cây kèn vàng",
+   "fullName": "Vũ Hải Nam",
+   "position": "Nhân viên kinh doanh – Trung tâm Kinh doanh Cloud Doanh nghiệp - VP MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 28
+  },
+  {
+   "year": 2016,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Đức Tín",
+   "position": "NV KDDN khu vực Iris – VP MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 29
+  },
+  {
+   "year": 2016,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Tiến Đạt",
+   "position": "NV KDDN nhóm STORM – VP MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 30
+  },
+  {
+   "year": 2016,
+   "award": "Cây kèn vàng",
+   "fullName": "Hoàng Thị Nga",
+   "position": "Nhân viên kế toán phòng HCTH – VP MISA BMT",
+   "unit": "",
+   "sortOrder": 31
+  },
+  {
+   "year": 2016,
+   "award": "Cây kèn vàng",
+   "fullName": "Mai Ngọc Sơn",
+   "position": "Nhân viên hướng dẫn chuyển giao P.Kiểm thử & Chuyển giao - Khối CUKCUK – TT PTPM",
+   "unit": "",
+   "sortOrder": 32
+  },
+  {
+   "year": 2016,
+   "award": "Bàn tay vàng",
+   "fullName": "Trương Công Kha",
+   "position": "chồng chị Hồ Thị Sen – Nhân viên HCTH VP TCT",
+   "unit": "",
+   "sortOrder": 33
+  },
+  {
+   "year": 2016,
+   "award": "Bàn tay vàng",
+   "fullName": "Cao Đình Long",
+   "position": "Bố đẻ chị Cao Thị Lệ Mỹ - NVKDDN – Khu vực SAHARA – TT KDDN – VP MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 34
+  },
+  {
+   "year": 2016,
+   "award": "Bàn tay vàng",
+   "fullName": "Cao Thị Thảo",
+   "position": "Mẹ vợ anh Lê Văn Chỉnh- Trưởng nhóm Kinh doanh Eagle – Phòng Kinh doanh Apollo – Trung tâm Kinh doanh Hành chính sự nghiệpv- VP MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 35
+  },
+  {
+   "year": 2016,
+   "award": "Bàn tay vàng",
+   "fullName": "Lê Thị Hường",
+   "position": "Mẹ chồng chị Phạm Thị Hồng Huệ -Trưởng phòng KD HCSN – VP Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 36
+  },
+  {
+   "year": 2016,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Quỳnh Liên",
+   "position": "vợ anh Dương Ngô Thắng (SA DA CUKCUK Desktop & Cloud - Khối CUKCUK) – TT PTPM",
+   "unit": "",
+   "sortOrder": 37
+  },
+  {
+   "year": 2016,
+   "award": "Bàn tay vàng",
+   "fullName": "Đào Hồng Khoa",
+   "position": "bố đẻ anh Đào Xuân Thắng - Trưởng nhóm tư vấn Hoàng Yến – Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 38
+  },
+  {
+   "year": 2017,
+   "award": "Ấn kiếm Ngọc",
+   "fullName": "Lê Hồng Quang",
+   "position": "Giám đốc Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 1
+  },
+  {
+   "year": 2017,
+   "award": "Ấn kiếm vàng",
+   "fullName": "Vũ Trí Thức",
+   "position": "Giám đốc Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 2
+  },
+  {
+   "year": 2017,
+   "award": "Bút nghiên vàng",
+   "fullName": "Nguyễn Thị Ngoan",
+   "position": "Giám đốc tài chính – Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 3
+  },
+  {
+   "year": 2017,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Lê Hữu Nguyên",
+   "position": "Giám đốc Trung tâm kinh doanh HCSN – Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 4
+  },
+  {
+   "year": 2017,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Đinh Thành Nam",
+   "position": "Giám đốc khối dự án Hành chính sự nghiệp – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 5
+  },
+  {
+   "year": 2017,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Vũ Đức Thắng",
+   "position": "Phó phòng Kinh doanh Apollo – Trung tâm Kinh doanh HCSN – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 6
+  },
+  {
+   "year": 2017,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phạm Văn Phương",
+   "position": "Trưởng phòng Kinh doanh Pacific - Trung tâm Kinh doanh HCSN – Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 7
+  },
+  {
+   "year": 2017,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Võ Văn Đức",
+   "position": "Trưởng phòng kế toán - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 8
+  },
+  {
+   "year": 2017,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Lữ Văn Tú",
+   "position": "Trưởng phòng Hành chính tổng hợp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 9
+  },
+  {
+   "year": 2017,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phạm Thị Hồng Huệ",
+   "position": "Trưởng phòng Kinh doanh HCSN – Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 10
+  },
+  {
+   "year": 2017,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Đoàn Văn Việt",
+   "position": "Trưởng phòng phân tích thiết kế - Khối dự án Hộ cá thể – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 11
+  },
+  {
+   "year": 2017,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Lưu Thị Cẩm Nhung",
+   "position": "Trưởng phòng Hỗ trợ khách hàng - Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 12
+  },
+  {
+   "year": 2017,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phạm Thị Lệ Quyên",
+   "position": "Trưởng ban ISO - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 13
+  },
+  {
+   "year": 2017,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Văn Hùng",
+   "position": "Trưởng phòng – Phòng Hoàng Yến – Trung tâm Tư vấn & Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 14
+  },
+  {
+   "year": 2017,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Thị Kim Ngọc",
+   "position": "Trưởng nhóm Tropical Storm – Phòng kinh doanh TSUNAMI – Trung tâm kinh doanh HCSN – Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 15
+  },
+  {
+   "year": 2017,
+   "award": "Mũi tên vàng",
+   "fullName": "Lê Văn Chỉnh",
+   "position": "Trưởng nhóm Kinh doanh Eagle – Phòng Kinh doanh Apollo – Trung tâm Kinh doanh HCSN – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 16
+  },
+  {
+   "year": 2017,
+   "award": "Mũi tên vàng",
+   "fullName": "Đào Việt Hùng",
+   "position": "Trưởng nhóm triển khai – Phòng Kinh doanh HCSN - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 17
+  },
+  {
+   "year": 2017,
+   "award": "Mũi tên vàng",
+   "fullName": "Huỳnh Thị Minh Trang",
+   "position": "Trưởng nhóm xúc tiến - Phòng Kinh doanh HCSN - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 18
+  },
+  {
+   "year": 2017,
+   "award": "Mũi tên vàng",
+   "fullName": "Dương Văn Hiệp",
+   "position": "Trưởng nhóm triển khai - Phòng Kinh doanh HCSN - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 19
+  },
+  {
+   "year": 2017,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Ngọc An",
+   "position": "Trưởng nhóm lập trình - khối dự án Hành chính sự nghiệp – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 20
+  },
+  {
+   "year": 2017,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Thị Tiết",
+   "position": "Trưởng nhóm tư vấn – Phòng Hoạ My – Trung tâm Tư vấn & Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 21
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Diệu Thuần",
+   "position": "Nhân viên kế toán - Ban tài chính – Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 22
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Hà Linh",
+   "position": "Nhân viên kinh doanh – Trung tâm Kinh doanh doanh nghiệp 1 – Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 23
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Viết Hữu",
+   "position": "Nhân viên kinh doanh - Trung tâm Kinh doanh doanh nghiệp 2 - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 24
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Hồng Lộc",
+   "position": "Nhân viên kinh doanh - Trung tâm Kinh doanh Cloud doanh nghiệp – Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 25
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Văn Toan",
+   "position": "Nhân viên kinh doanh xúc tiến – Trung tâm Kinh doanh HCSN - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 26
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Võ Thanh Thanh",
+   "position": "Nhân viên kinh doanh - Trung tâm Kinh doanh Hộ cá thể - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 27
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Thị Mỹ Dung",
+   "position": "Nhân viên kinh doanh – Trung tâm Kinh doanh Cloud Doanh nghiệp – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 28
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Đức Thắng",
+   "position": "Nhân viên kinh doanh xúc tiến - Trung tâm Kinh doanh HCSN - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 29
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Xuân Trường",
+   "position": "Nhân viên kinh doanh – Trung tâm Kinh doanh doanh nghiệp 1 - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 30
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Ngọc Thúy",
+   "position": "Nhân viên kinh doanh – Trung tâm Kinh doanh doanh nghiệp 2 - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 31
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Đình Hồng",
+   "position": "Nhân viên kinh doanh – Trung tâm kinh doanh Hộ cá thể - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 32
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Phan Văn Tuấn",
+   "position": "Nhân viên kinh doanh xúc tiến - Phòng Kinh doanh HCSN – Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 33
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Huỳnh Thị Thuý",
+   "position": "Nhân viên kinh doanh – Trung tâm kinh doanh doanh nghiệp - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 34
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Đoàn Nữ Phương Dung",
+   "position": "Nhân viên kinh doanh xúc tiến – Phòng kinh doanh HCSN – Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 35
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Quàng Văn Liêm",
+   "position": "Lập trình viên - Khối dự án Hộ cá thể - Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 36
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Ngọc Đức",
+   "position": "Lập trình viên - Khối dự án doanh nghiệp - Trung tâm phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 37
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Xuân Quý Đức",
+   "position": "Lập trình viên - Ban Nghiên cứu và phát triển công nghệ - Trung tâm phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 38
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Phan Thị Thu Liên",
+   "position": "Nhân viên phòng Hỗ trợ khách hàng - Trung tâm phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 39
+  },
+  {
+   "year": 2017,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Kim Chi",
+   "position": "Nhân viên tư vấn - Phòng Hoàng Yến - Trung tâm Tư vấn và hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 40
+  },
+  {
+   "year": 2017,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Thanh Hà",
+   "position": "Nhân viên phòng Hành chính tổng hợp – Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 41
+  },
+  {
+   "year": 2017,
+   "award": "Cây kèn vàng",
+   "fullName": "Phạm Tấn Hưng",
+   "position": "Nhân viên kinh doanh – Trung tâm kinh doanh doanh nghiệp 1- Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 42
+  },
+  {
+   "year": 2017,
+   "award": "Cây kèn vàng",
+   "fullName": "Phan Thị Mỹ Linh",
+   "position": "Nhân viên kinh doanh – Trung tâm kinh doanh doanh nghiệp 1 - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 43
+  },
+  {
+   "year": 2017,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Quỳnh Thư",
+   "position": "Nhân viên kinh doanh – Phòng kinh doanh doanh nghiệp - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 44
+  },
+  {
+   "year": 2017,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Văn Tình",
+   "position": "Nhân viên kinh doanh – Phòng kinh doanh doanh nghiệp - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 45
+  },
+  {
+   "year": 2017,
+   "award": "Cây kèn vàng",
+   "fullName": "Trương Thị Sen",
+   "position": "Nhân viên hướng dẫn chuyển giao – Khối dự án Hành chính sự nghiệp – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 46
+  },
+  {
+   "year": 2017,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Bão Sơn",
+   "position": "Nhân viên tư vấn - Phòng Họa My – Trung tâm Tư vấn và hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 47
+  },
+  {
+   "year": 2017,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Đức Tín",
+   "position": "Nhân viên kinh doanh – Phòng kinh doanh doanh nghiệp - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 48
+  },
+  {
+   "year": 2017,
+   "award": "Bàn tay vàng",
+   "fullName": "Đặng Đình Liễu",
+   "position": "Bố chồng chị Huỳnh Thị Thuý - Nhân viên kinh doanh - Phòng kinh doanh doanh nghiệp – Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 49
+  },
+  {
+   "year": 2017,
+   "award": "Bàn tay vàng",
+   "fullName": "Phạm Văn Phần",
+   "position": "Bố chồng chị Nguyễn Thị Diệu Thuần - Nhân viên kế toán - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 50
+  },
+  {
+   "year": 2017,
+   "award": "Bàn tay vàng",
+   "fullName": "Trương Thị Bích Thảo",
+   "position": "Mẹ đẻ anh Trần Đức Thắng – Nhân viên kinh doanh xúc tiến – Trung tâm Kinh doanh Hành chính sự nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 51
+  },
+  {
+   "year": 2017,
+   "award": "Bàn tay vàng",
+   "fullName": "Huỳnh Thị Kim Phượng",
+   "position": "Mẹ đẻ chị Huỳnh Thị Minh Trang - Trưởng nhóm xúc tiến – Phòng kinh doanh HCSN - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 52
+  },
+  {
+   "year": 2017,
+   "award": "Bàn tay vàng",
+   "fullName": "Lê Thị Hậu",
+   "position": "Mẹ đẻ chị Đoàn Nữ Phương Dung - Nhân viên kinh doanh xúc tiến – Phòng kinh doanh HCSN - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 53
+  },
+  {
+   "year": 2017,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Ngọc Thu",
+   "position": "Vợ anh Nguyễn Ngọc An - Trưởng nhóm Lập trình – Khối dự án HCSN – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 54
+  },
+  {
+   "year": 2017,
+   "award": "Bàn tay vàng",
+   "fullName": "Hàn Thuỳ Linh",
+   "position": "Vợ anh Nguyễn Văn Hùng - Trưởng phòng - Phòng Hoàng Yến – Trung tâm Tư vấn và hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 55
+  },
+  {
+   "year": 2017,
+   "award": "Bàn tay vàng",
+   "fullName": "Phạm Thị Hồng Hà",
+   "position": "Vợ anh Nguyễn Văn Toan - Nhân viên kinh doanh – Trung tâm kinh doanh HCSN– Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 56
+  },
+  {
+   "year": 2018,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Huỳnh Thị Minh Trang",
+   "position": "Trưởng phòng Kinh doanh Hành chính sự nghiệp – Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 1
+  },
+  {
+   "year": 2018,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Cao Thị Thanh Thương",
+   "position": "Quản lý bán hàng - TTKDDN vừa và nhỏ 2 – Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 2
+  },
+  {
+   "year": 2018,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Vân Anh",
+   "position": "Phó phòng Phân tích và thiết kế – khối dự án HCSN – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 3
+  },
+  {
+   "year": 2018,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Liễu",
+   "position": "Trưởng dự án – khối dự án doanh nghiệp vừa và nhỏ – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 4
+  },
+  {
+   "year": 2018,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Trần Trung",
+   "position": "Giám đốc khối dự án Phục vụ cộng đồng – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 5
+  },
+  {
+   "year": 2018,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Lê Thị Lan",
+   "position": "Trưởng phòng tư vấn Sơn Ca – Trung tâm Tư vấn và Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 6
+  },
+  {
+   "year": 2018,
+   "award": "Mũi tên vàng",
+   "fullName": "Đinh Trí Tuệ",
+   "position": "Trưởng nhóm Cobra – TT KD HCSN – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 7
+  },
+  {
+   "year": 2018,
+   "award": "Mũi tên vàng",
+   "fullName": "Lê Thị Hồng Anh",
+   "position": "Quản lý bán hàng- Trung tâm kinh doanh doanh nghiệp vừa và nhỏ 2 – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 8
+  },
+  {
+   "year": 2018,
+   "award": "Mũi tên vàng",
+   "fullName": "Đào Việt Hùng",
+   "position": "Trưởng nhóm triển khai – Phòng Kinh doanh HCSN - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 9
+  },
+  {
+   "year": 2018,
+   "award": "Mũi tên vàng",
+   "fullName": "Phan Văn Tuấn",
+   "position": "Trưởng nhóm xúc tiến - phòng Kinh doanh Hành chính sự nghiệp – Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 10
+  },
+  {
+   "year": 2018,
+   "award": "Mũi tên vàng",
+   "fullName": "Đặng Thị Thảo",
+   "position": "Trưởng nhóm tư vấn – phòng Họa My – Trung tâm Tư vấn và Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 11
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Lương Thị Ngọc Dung",
+   "position": "Nhân viên kinh doanh doanh nghiệp vừa và nhỏ – Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 12
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Huỳnh Ngân",
+   "position": "Nhân viên kinh doanh xúc tiến – phòng Kinh doanh Hành chính sự nghiệp – Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 13
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Lê Trung Hiếu",
+   "position": "Nhân viên kinh doanh Hộ cá thể – phòng Kinh doanh Hộ cá thể – Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 14
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Trương Thị Kim Huệ",
+   "position": "Nhân viên kinh doanh xúc tiến – phòng Kinh doanh Hành chính sự nghiệp – Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 15
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Dư Quốc Anh",
+   "position": "Nhân viên kinh doanh xúc tiến – phòng Kinh doanh Hành chính sự nghiệp – Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 16
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Huỳnh Thị Thúy",
+   "position": "Nhân viên kinh doanh doanh nghiệp vừa và nhỏ – Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 17
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Hải",
+   "position": "Nhân viên kinh doanh – Trung tâm Kinh doanh Doanh nghiệp vừa và nhỏ 1 - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 18
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Phương Liên",
+   "position": "Nhân viên kinh doanh – Trung tâm Kinh doanh Doanh nghiệp vừa và nhỏ 2 - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 19
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Vũ Đức Anh",
+   "position": "Nhân viên kinh doanh – Trung tâm KD Hộ cá thể - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 20
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Đỗ Hoàng Thu",
+   "position": "Nhân viên kinh doanh – Trung tâm KD Doanh nghiệp vừa và lớn - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 21
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Tuấn Anh",
+   "position": "Nhân viên Quản trị mạng – Phòng Hành chính tổng hợp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 22
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Thùy",
+   "position": "Nhân viên kinh doanh xúc tiến – TTKD HCSN – Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 23
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Trường Giang",
+   "position": "Nhân viên kinh doanh – TTKDDN vừa và nhỏ 1 - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 24
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Trịnh Thị Thu",
+   "position": "Nhân viên kinh doanh – Trung tâm Kinh doanh doanh nghiệp vừa và nhỏ 2 - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 25
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Đỗ Thị Mĩ Dung",
+   "position": "Nhân viên kinh doanh – Trung tâm Kinh doanh doanh nghiệp vừa và lớn- Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 26
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Hoàng Mi",
+   "position": "Nhân viên kinh doanh – Trung tâm Kinh doanh Hộ cá thể –Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 27
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Bích Ngọc",
+   "position": "Nhân viên kế toán- Phòng kế toán - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 28
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Ngọc Anh",
+   "position": "Kiến trúc sư - khối dự án doanh nghiệp vừa và lớn – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 29
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Kim Đình Chiến",
+   "position": "Trưởng nhóm lập trình khối dự án doanh nghiệp vừa và nhỏ – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 30
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Hoàng Ngọc Thắng",
+   "position": "Kiến trúc sư – khối dự án Hành chính sự nghiệp – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 31
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Quốc Hưng",
+   "position": "Lập trình viên khối dự án Hộ cá thể – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 32
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thanh Bình",
+   "position": "Nhân viên Nghiên cứu và Phát triển công nghệ – Ban Nghiên cứu & Phát triển công nghệ - Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 33
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Đinh Thị Thảo",
+   "position": "Nhân viên tư vấn phòng Hoàng Yến – Trung tâm Tư vấn và Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 34
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Đỗ Thị Mai Hương",
+   "position": "Nhân viên tư vấn phòng Họa My – Trung tâm Tư vấn và Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 35
+  },
+  {
+   "year": 2018,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thu Trang",
+   "position": "Nhân viên Ban Quản lý sản phẩm – Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 36
+  },
+  {
+   "year": 2018,
+   "award": "Cây kèn vàng",
+   "fullName": "Trương Thị Bích Cẩm",
+   "position": "Nhân viên kinh doanh – Nhóm kinh doanh dịch vụ gia tăng khối khách hàng doanh nghiệp và hộ cá thể– Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 37
+  },
+  {
+   "year": 2018,
+   "award": "Cây kèn vàng",
+   "fullName": "Phạm Đình Hoàng",
+   "position": "Nhân viên kinh doanh doanh nghiệp vừa và nhỏ – Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 38
+  },
+  {
+   "year": 2018,
+   "award": "Cây kèn vàng",
+   "fullName": "Tô Thiện Mẫn",
+   "position": "Nhân viên PR – phòng Hành chính tổng hợp – Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 39
+  },
+  {
+   "year": 2018,
+   "award": "Cây kèn vàng",
+   "fullName": "Lưu Trung Khôi",
+   "position": "Nhân viên kinh doanh – Trung tâm Kinh doanh doanh nghiệp vừa và lớn – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 40
+  },
+  {
+   "year": 2018,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Thanh",
+   "position": "Nhân viên PR – phòng Hành chính tổng hợp – Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 41
+  },
+  {
+   "year": 2018,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Thị Thu Thắm",
+   "position": "Nhân viên gia hạn – Trung tâm KD HCSN – Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 42
+  },
+  {
+   "year": 2018,
+   "award": "Cây kèn vàng",
+   "fullName": "Đinh Thị Tuyết Nga",
+   "position": "Nhân viên kinh doanh – Trung tâm KD doanh nghiệp vừa và lớn – Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 43
+  },
+  {
+   "year": 2018,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Thị Minh Hoa",
+   "position": "Nhân viên kiểm soát chất lượng – Khối dự án Hộ cá thể – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 44
+  },
+  {
+   "year": 2018,
+   "award": "Cây kèn vàng",
+   "fullName": "Đỗ Đức Nhân",
+   "position": "Lập trình viên - Khối dự án Doanh nghiệp vừa và lớn – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 45
+  },
+  {
+   "year": 2018,
+   "award": "Cây kèn vàng",
+   "fullName": "Lại Cẩm Tiên",
+   "position": "Nhân viên tư vấn phòng Họa My – Trung tâm Tư vấn Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 46
+  },
+  {
+   "year": 2018,
+   "award": "Cây kèn vàng",
+   "fullName": "Vũ Thị Nhàn",
+   "position": "Nhân viên tư vấn phòng Hoàng Yến – Trung tâm Tư vấn Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 47
+  },
+  {
+   "year": 2018,
+   "award": "Bàn tay vàng",
+   "fullName": "Đặng Đình Hiệp",
+   "position": "Chồng chị Huỳnh Thị Thúy – Nhân viên kinh doanh doanh nghiệp vừa và nhỏ – Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 48
+  },
+  {
+   "year": 2018,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Vinh",
+   "position": "Mẹ đẻ anh Đào Việt Hùng - Trưởng nhóm triển khai – Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 49
+  },
+  {
+   "year": 2018,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Thu Huyền",
+   "position": "Dì ruột anh Phan Văn Tuấn - Trưởng nhóm xúc tiến – Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 50
+  },
+  {
+   "year": 2018,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Lan Phương",
+   "position": "Vợ anh Nguyễn Tuấn Anh – Phòng Hành chính tổng hợp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 51
+  },
+  {
+   "year": 2018,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Ngọc Thận",
+   "position": "Mẹ đẻ anh Phạm Trường Giang - TTKDDN vừa và nhỏ 1 - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 52
+  },
+  {
+   "year": 2018,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Lý",
+   "position": "Mẹ đẻ chị Nguyễn Thị Liễu - Trưởng dự án MISA SME.NET 2019 – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 53
+  },
+  {
+   "year": 2018,
+   "award": "Bàn tay vàng",
+   "fullName": "Đặng Văn Hùng",
+   "position": "Bố đẻ chị Đặng Thị Thảo - Trưởng nhóm tư vấn – phòng Họa My – Trung tâm Tư vấn và Hỗ trợ khách hàng",
+   "unit": "",
+   "sortOrder": 54
+  },
+  {
+   "year": 2018,
+   "award": "Bàn tay vàng",
+   "fullName": "Phạm Thị Lan",
+   "position": "Mẹ đẻ chị Nguyễn Thị Thu Trang - Nhân viên Ban Quản lý sản phẩm – Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 55
+  },
+  {
+   "year": 2018,
+   "award": "Huy chương sáng tạo",
+   "fullName": "Nguyễn Trung Triệu",
+   "position": "Trưởng phòng đào tạo – Ban Nghiên cứu & Phát triển công nghệ – Trung tâm Phát triển phần mềm",
+   "unit": "",
+   "sortOrder": 56
+  },
+  {
+   "year": 2019,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Nguyễn Thanh Tùng",
+   "position": "Viện trưởng",
+   "unit": "Viện đào tạo và NCCN - Khối sản xuất",
+   "sortOrder": 1
+  },
+  {
+   "year": 2019,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Tuấn Tùng",
+   "position": "Trưởng dự án",
+   "unit": "CUKCUK W&D - Khối sản xuất",
+   "sortOrder": 2
+  },
+  {
+   "year": 2019,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Văn Hà",
+   "position": "Trưởng dự án",
+   "unit": "Dự án MeInvoice (Web) - Khối sản xuất",
+   "sortOrder": 3
+  },
+  {
+   "year": 2019,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Vương Thùy Chi",
+   "position": "Trưởng dự án",
+   "unit": "Dự án SME Cloud - Khối sản xuất",
+   "sortOrder": 4
+  },
+  {
+   "year": 2019,
+   "award": "Mũi tên vàng",
+   "fullName": "Lê Công Toàn",
+   "position": "Trưởng dự án",
+   "unit": "CUKCUK Mobile - Khối sản xuất",
+   "sortOrder": 5
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Mai Tiến Lực",
+   "position": "Lập trình viên",
+   "unit": "CUKCUK W&D - Khối sản xuất",
+   "sortOrder": 6
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Tú Nam",
+   "position": "Lập trình viên",
+   "unit": "Dự án MeInvoice (Desktop) - Khối sản xuất",
+   "sortOrder": 7
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Hoàng Tuấn Hiệp",
+   "position": "Lập trình viên",
+   "unit": "Dự án Quản lý tài sản & Hộ tịch - Khối sản xuất",
+   "sortOrder": 8
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Công Minh",
+   "position": "Lập trình viên",
+   "unit": "Dự án SME Cloud - Khối sản xuất",
+   "sortOrder": 9
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thanh Bình",
+   "position": "Trưởng dự án",
+   "unit": "Phòng NCCN - Khối sản xuất",
+   "sortOrder": 10
+  },
+  {
+   "year": 2019,
+   "award": "Bàn tay vàng",
+   "fullName": "Trần Thị Thỏa (Vương Thùy Chi)",
+   "position": "",
+   "unit": "Mẹ chồng - Khối sản xuất",
+   "sortOrder": 11
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Thảo",
+   "position": "NV ban NCTT và SP",
+   "unit": "Ban NC TT và sản phẩm - VP TCT",
+   "sortOrder": 12
+  },
+  {
+   "year": 2019,
+   "award": "Cây kèn vàng",
+   "fullName": "Trần Quang Vinh",
+   "position": "NV ban QLKD",
+   "unit": "Ban QLKD - VP TCT",
+   "sortOrder": 13
+  },
+  {
+   "year": 2019,
+   "award": "Bàn tay vàng",
+   "fullName": "Lê Thị Hồng Mai (Trần Quang Vinh)",
+   "position": "Vợ",
+   "unit": "Ban QLKD - VP TCT",
+   "sortOrder": 14
+  },
+  {
+   "year": 2019,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Đào Xuân Thắng",
+   "position": "Phó phòng",
+   "unit": "Phòng Hoàng Yến - TVHTKH",
+   "sortOrder": 15
+  },
+  {
+   "year": 2019,
+   "award": "Mũi tên vàng",
+   "fullName": "Chu Thị Kim Anh",
+   "position": "Trưởng nhóm",
+   "unit": "Phòng Hoàng Yến - TVHTKH",
+   "sortOrder": 16
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Hoàng Thị Lê",
+   "position": "NV tư vấn",
+   "unit": "Phòng Sơn Ca - TVHTKH",
+   "sortOrder": 17
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Hoài Thương",
+   "position": "NV tư vấn",
+   "unit": "Phòng Họa My - TVHTKH",
+   "sortOrder": 18
+  },
+  {
+   "year": 2019,
+   "award": "Cây kèn vàng",
+   "fullName": "Tiêu Hải Đăng",
+   "position": "NV tư vấn",
+   "unit": "Phòng Hoàng Yến - TVHTKH",
+   "sortOrder": 19
+  },
+  {
+   "year": 2019,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Bão Sơn",
+   "position": "NV tư vấn",
+   "unit": "Phòng Hoàng Yến - TVHTKH",
+   "sortOrder": 20
+  },
+  {
+   "year": 2019,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Xuân Đại (Chồng Chị LTH Thương)",
+   "position": "",
+   "unit": "TVHTKH",
+   "sortOrder": 21
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Thị Nhinh",
+   "position": "NVKD",
+   "unit": "Trung tâm Kinh doanh doanh nghiệp vừa và nhỏ 1\\Khu vực Casa - VP HAN",
+   "sortOrder": 22
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Quyên",
+   "position": "NVKD",
+   "unit": "Trung tâm Kinh doanh doanh nghiệp vừa và nhỏ 2\\Khu vực Andes - VP HAN",
+   "sortOrder": 23
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Phương Thúy",
+   "position": "NVKD",
+   "unit": "Trung tâm Kinh doanh hộ cá thể\\Khu vực kinh doanh CUKCUK.VN\\Khu vực Cherry - VP HAN",
+   "sortOrder": 24
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Huyền Trang",
+   "position": "NVKD",
+   "unit": "Trung tâm Kinh doanh doanh nghiệp vừa và lớn\\Khu vực Aries - VP HAN",
+   "sortOrder": 25
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Thu Thanh",
+   "position": "NVKD",
+   "unit": "Phòng dịch vụ gia hạn, cập nhật khối DN và HCT - VP HAN",
+   "sortOrder": 26
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Bàn Thanh Hương",
+   "position": "NVKD",
+   "unit": "Trung tâm Kinh doanh Hành chính sự nghiệp\\Khối Kinh doanh\\Phòng KD ARTEMIS\\Nhóm Dự án Trung ương - VP HAN",
+   "sortOrder": 27
+  },
+  {
+   "year": 2019,
+   "award": "Mũi tên vàng",
+   "fullName": "Vũ Thị Hằng",
+   "position": "Quản lý bán hàng",
+   "unit": "Trung tâm Kinh doanh doanh nghiệp vừa và nhỏ 2\\Khu vực Andes - VP HAN",
+   "sortOrder": 28
+  },
+  {
+   "year": 2019,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Thị Dịu",
+   "position": "Trưởng nhóm",
+   "unit": "Trung tâm Kinh doanh Hành chính sự nghiệp\\Khối Kinh doanh\\Phòng KD ARTEMIS\\Nhóm Dự án Trung ương - VP HAN",
+   "sortOrder": 29
+  },
+  {
+   "year": 2019,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Bùi Ngọc Hà",
+   "position": "Trưởng phòng",
+   "unit": "Phòng Quản trị nguồn nhân lực - VP HAN",
+   "sortOrder": 30
+  },
+  {
+   "year": 2019,
+   "award": "Cây kèn vàng",
+   "fullName": "Đỗ Qúy Phái",
+   "position": "Nhân viên KD",
+   "unit": "Phòng kinh doanh Mạng lưới MeInvoice và chữ ký số eSign - VP HAN",
+   "sortOrder": 31
+  },
+  {
+   "year": 2019,
+   "award": "Cây kèn vàng",
+   "fullName": "Phan Thị Mỹ Linh",
+   "position": "Nhân viên KD",
+   "unit": "Trung tâm Kinh doanh doanh nghiệp vừa và nhỏ 1\\Khu vực Atlas - VP HAN",
+   "sortOrder": 32
+  },
+  {
+   "year": 2019,
+   "award": "Bàn tay vàng",
+   "fullName": "Đỗ Thị Đông ( Bùi Ngọc Hà)",
+   "position": "Mẹ chồng",
+   "unit": "Phòng Quản trị nguồn nhân lực - VP HAN",
+   "sortOrder": 33
+  },
+  {
+   "year": 2019,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Nguyễn Thị Phương Quyên",
+   "position": "Q. GĐ TT",
+   "unit": "Trung tâm KD VVL - VP HCM",
+   "sortOrder": 34
+  },
+  {
+   "year": 2019,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phạm Phú Sang",
+   "position": "Trưởng phòng",
+   "unit": "Phòng PTKD - VP HCM",
+   "sortOrder": 35
+  },
+  {
+   "year": 2019,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Huỳnh Thị Tố Như",
+   "position": "Trưởng phòng",
+   "unit": "Phòng Gia hạn/ Cập nhật - VP HCM",
+   "sortOrder": 36
+  },
+  {
+   "year": 2019,
+   "award": "Mũi tên vàng",
+   "fullName": "Đỗ Hoàng Huy",
+   "position": "QLBH",
+   "unit": "TTKD Hộ cá thể - VP HCM",
+   "sortOrder": 37
+  },
+  {
+   "year": 2019,
+   "award": "Mũi tên vàng",
+   "fullName": "Lê Triệu Vĩ",
+   "position": "QLBH",
+   "unit": "TTKD DN Vừa và nhỏ 2 - VP HCM",
+   "sortOrder": 38
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Ngọc Giàu",
+   "position": "NVKD",
+   "unit": "Trung tâm KD VVL - VP HCM",
+   "sortOrder": 39
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Đinh Thị Thu Trang",
+   "position": "NVKD",
+   "unit": "Phòng Gia hạn/ Cập nhật - VP HCM",
+   "sortOrder": 40
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Vĩnh Cường",
+   "position": "NVKD",
+   "unit": "TTKD DN Vừa và nhỏ 1 - VP HCM",
+   "sortOrder": 41
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Kiều Bửu Phương",
+   "position": "NVKD",
+   "unit": "TTKD Hộ cá thể - VP HCM",
+   "sortOrder": 42
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Đức Thọ",
+   "position": "NVKD",
+   "unit": "TTKD DN Vừa và nhỏ 2 - VP HCM",
+   "sortOrder": 43
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Yến Nhi",
+   "position": "NVKD",
+   "unit": "TTKD dịch vụ hóa đơn điện tử - VP HCM",
+   "sortOrder": 44
+  },
+  {
+   "year": 2019,
+   "award": "Cây kèn vàng",
+   "fullName": "Trần Thị Hoài Linh",
+   "position": "NVKD",
+   "unit": "Trung tâm KD VVL - VP HCM",
+   "sortOrder": 45
+  },
+  {
+   "year": 2019,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Trung Tín",
+   "position": "NVKD",
+   "unit": "TTKD Hộ cá thể - VP HCM",
+   "sortOrder": 46
+  },
+  {
+   "year": 2019,
+   "award": "Bàn tay vàng",
+   "fullName": "Tô Thị Hạnh Nguyên (Vợ anh Kiều Bửu Phương)",
+   "position": "",
+   "unit": "TTKD Hộ cá thể - VP HCM",
+   "sortOrder": 47
+  },
+  {
+   "year": 2019,
+   "award": "Mũi tên vàng",
+   "fullName": "Bùi Tuấn An",
+   "position": "Trưởng nhóm",
+   "unit": "TN Kinh doanh FLASH Phòng KD DN VVN - VP DNG",
+   "sortOrder": 48
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Thùy Dung",
+   "position": "NV xúc tiến",
+   "unit": "Nhân viên KD Xúc tiến – Phòng KD HCSN - VP DNG",
+   "sortOrder": 49
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Huỳnh Thị Thúy",
+   "position": "NVKD",
+   "unit": "Nhân viên KD DN VVN nhóm FLASH - VP DNG",
+   "sortOrder": 50
+  },
+  {
+   "year": 2019,
+   "award": "Cây kèn vàng",
+   "fullName": "Trương Thị Bích Cẩm",
+   "position": "NVKD",
+   "unit": "NVKD Nhóm KD dịch vụ giá trị gia tăng khối Doanh nghiệp và Hộ cá thể - VP DNG",
+   "sortOrder": 51
+  },
+  {
+   "year": 2019,
+   "award": "Bàn tay vàng",
+   "fullName": "Lê Văn Thuận (Chồng chị LTTDung)",
+   "position": "",
+   "unit": "Chồng của Chị Lê Thị Thùy Dung - VP DNG",
+   "sortOrder": 52
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Trương Thị Ngọc Tú",
+   "position": "NVKD",
+   "unit": "Nhân viên KD SME_Nhóm Forest_ Phòng KDDNVVN - VP BMT",
+   "sortOrder": 53
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Trương Thị Kim Huệ",
+   "position": "NVKD",
+   "unit": "Nhân viên xúc tiến_Nhóm xúc tiến_Phòng KD HCSN - VP BMT",
+   "sortOrder": 54
+  },
+  {
+   "year": 2019,
+   "award": "Cây kèn vàng",
+   "fullName": "Phạm Đình Hoàng",
+   "position": "NVKD",
+   "unit": "Nhân viên KD PT mạng mưới/CTV – Phòng KD DNVVN - VP BMT",
+   "sortOrder": 55
+  },
+  {
+   "year": 2019,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Nhuận (Trương Thị Ngọc Tú)",
+   "position": "NVKD",
+   "unit": "Mẹ đẻ chị Trương Thị Ngọc Tú - VP BMT",
+   "sortOrder": 56
+  },
+  {
+   "year": 2019,
+   "award": "Mũi tên vàng",
+   "fullName": "Trương Ngọc Hiến",
+   "position": "Trưởng nhóm triển khai",
+   "unit": "Phòng KD HCSN - VP CTH",
+   "sortOrder": 57
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Từ Phúc Hậu",
+   "position": "Nhân viên triển khai",
+   "unit": "Phòng KD HCSN - VP CTH",
+   "sortOrder": 58
+  },
+  {
+   "year": 2019,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Kim Thi",
+   "position": "NV KD",
+   "unit": "Nhóm IRIS - Phòng KDDN VVN - VP CTH",
+   "sortOrder": 59
+  },
+  {
+   "year": 2019,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Huỳnh Như",
+   "position": "Nhân viên hành chính",
+   "unit": "Phòng HCTH - VP CTH",
+   "sortOrder": 60
+  },
+  {
+   "year": 2019,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Thuyết Hương (Trương Ngọc Hiến)",
+   "position": "",
+   "unit": "Vợ anh Trương Ngọc Hiến - VP CTH",
+   "sortOrder": 61
+  },
+  {
+   "year": 2020,
+   "award": "Ấn kiếm vàng",
+   "fullName": "Vũ Trí Thức",
+   "position": "Giám đốc văn phòng, Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 1
+  },
+  {
+   "year": 2020,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Phạm Xuân Cường",
+   "position": "Phó Giám đốc, Trung tâm kinh doanh Hành chính sự nghiệp, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 2
+  },
+  {
+   "year": 2020,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Nguyễn Trần Tuấn Anh",
+   "position": "Giám đốc dự án, Khối KD HCSN, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 3
+  },
+  {
+   "year": 2020,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Kiều Anh",
+   "position": "Quản lý bán hàng, Trung tâm Kinh doanh doanh nghiệp vừa và nhỏ 1, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 4
+  },
+  {
+   "year": 2020,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Vũ Thị Hà",
+   "position": "Trưởng phòng kinh doanh, Trung tâm kinh doanh Hành chính sự nghiệp, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 5
+  },
+  {
+   "year": 2020,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phí Phượng Vĩ",
+   "position": "Trưởng phòng, Phòng kế toán, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 6
+  },
+  {
+   "year": 2020,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Huỳnh Thị Tố Như",
+   "position": "Trưởng Phòng, Phòng dịch vụ gia hạn, cập nhật khối khách hàng DN & HCT, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 7
+  },
+  {
+   "year": 2020,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Lê Thị Hà Linh",
+   "position": "Quản lý bán hàng, Trung tâm kinh doanh dịch vụ Hóa đơn điện tử 1, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 8
+  },
+  {
+   "year": 2020,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Kim Ngọc",
+   "position": "Trưởng phòng, Trung tâm kinh doanh Hành chính sự nghiệp, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 9
+  },
+  {
+   "year": 2020,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Hoàng Thị Mỹ Dung",
+   "position": "Trưởng Phòng, Phòng Chăm sóc khách hàng, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 10
+  },
+  {
+   "year": 2020,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Trịnh Văn Biển",
+   "position": "Trưởng phòng, Phòng kinh doanh Hành chính sự nghiệp Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 11
+  },
+  {
+   "year": 2020,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phạm Thị Hồng Huệ",
+   "position": "Trưởng phòng, Phòng kinh doanh Hành chính sự nghiệp, Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 12
+  },
+  {
+   "year": 2020,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phan Văn Tuấn",
+   "position": "Phó phòng, Phòng kinh doanh Hành chính sự nghiệp, Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 13
+  },
+  {
+   "year": 2020,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Đức Nghĩa",
+   "position": "Quản lý thi công, Khối dự án Giải pháp bán lẻ, Khối sản xuất",
+   "unit": "",
+   "sortOrder": 14
+  },
+  {
+   "year": 2020,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Đào Xuân Thắng",
+   "position": "Phó phòng tư vấn & hỗ trợ khách hàng, Phòng Hoàng Yến, Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 15
+  },
+  {
+   "year": 2020,
+   "award": "Mũi tên vàng",
+   "fullName": "Đỗ Thị Thu",
+   "position": "Quản lý bán hàng, Trung tâm Kinh doanh doanh nghiệp vừa và nhỏ 1, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 16
+  },
+  {
+   "year": 2020,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Quang Bình",
+   "position": "Trưởng nhóm, Trung tâm Kinh doanh Hành chính sự nghiệp, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 17
+  },
+  {
+   "year": 2020,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Trung Hiếu",
+   "position": "Quản lý bán hàng, Trung tâm kinh doanh Hóa đơn điện tử 1, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 18
+  },
+  {
+   "year": 2020,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Hải Thành",
+   "position": "Trưởng nhóm kinh doanh, Phòng kinh doanh Giải pháp giáo dục, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 19
+  },
+  {
+   "year": 2020,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Thị Thanh Bình",
+   "position": "Trưởng nhóm, Nhóm KD dịch vụ gia tăng khối khách hàng DN & HCT, Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 20
+  },
+  {
+   "year": 2020,
+   "award": "Mũi tên vàng",
+   "fullName": "Đoàn Nữ Phương Dung",
+   "position": "Trưởng nhóm kinh doanh, Phòng kinh doanh Hành chính sự nghiệp, Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 21
+  },
+  {
+   "year": 2020,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Thị Thanh Thảo",
+   "position": "Trưởng Nhóm, Nhóm kinh doanh dịch vụ gia tăng khối khách hàng DN & HCT, Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 22
+  },
+  {
+   "year": 2020,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Thị Thanh Hoa",
+   "position": "Trưởng nhóm lập trình, Khối dự án nền tảng Tài chính Doanh nghiệp, Khối sản xuất",
+   "unit": "",
+   "sortOrder": 23
+  },
+  {
+   "year": 2020,
+   "award": "Mũi tên vàng",
+   "fullName": "Phạm Thị Mai",
+   "position": "Trưởng nhóm tư vấn & hỗ trợ khách hàng, Phòng Hoàng Yến, Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 24
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thu Thủy",
+   "position": "Nhân viên kinh doanh, Trung tâm Kinh doanh doanh nghiệp vừa và nhỏ 1, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 25
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Đình Tú",
+   "position": "Nhân viên kinh doanh, Trung tâm Kinh doanh hộ cá thể, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 26
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Anh Tùng",
+   "position": "Nhân viên kinh doanh, Trung tâm Kinh doanh doanh nghiệp vừa và lớn, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 27
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Thu Huyền",
+   "position": "Nhân viên kinh doanh, Trung tâm Kinh doanh dịch vụ hóa đơn điện tử 1, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 28
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Vũ Thị Kim Dung",
+   "position": "Nhân viên kinh doanh, Trung tâm Kinh doanh Hành chính sự nghiệp, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 29
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Phương Thị Thùy",
+   "position": "Nhân viên kế toán, Phòng Kế toán, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 30
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Lê Huyền Trâm",
+   "position": "Nhân viên gia hạn, Phòng dịch vụ gia hạn, cập nhật khối DN & HCT, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 31
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Tạ Thanh Tuấn",
+   "position": "Nhân viên kinh doanh, Trung tâm kinh doanh Hộ cá thể, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 32
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Phượng",
+   "position": "Nhân viên kinh doanh, Trung tâm kinh doanh dịch vụ Hóa đơn điện tử 2, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 33
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Quốc Bảo",
+   "position": "Nhân viên kinh doanh, Trung tâm kinh doanh doanh nghiệp vừa và nhỏ 2 Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 34
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Ngọc Khoa",
+   "position": "Nhân viên kinh doanh, Trung tâm kinh doanh doanh nghiệp vừa và nhỏ 1, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 35
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Hồ Thị Ngọc Uyên",
+   "position": "Nhân viên kinh doanh, Phòng kinh doanh Giải pháp giáo dục, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 36
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Hà",
+   "position": "Nhân viên kinh doanh, Phòng kinh doanh dịch vụ Hóa đơn điện tử và chữ ký số, Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 37
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Cần",
+   "position": "Nhân viên triển khai, Phòng kinh doanh Hành chính sự nghiệp, Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 38
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Lê Trung Hiếu",
+   "position": "Nhân viên kinh doanh, Phòng kinh doanh Hộ cá thể, Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 39
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Huỳnh Thị Hiếu",
+   "position": "Nhân viên kinh doanh, Phòng kinh doanh Hành chính sự nghiệp, Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 40
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Hồng Gấm",
+   "position": "Nhân viên kinh doanh, Phòng kinh doanh Hành chính sự nghiệp, Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 41
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Dương Thanh",
+   "position": "Nhân viên kinh doanh, Phòng kinh doanh Hộ cá thể, Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 42
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Minh Ngọc",
+   "position": "Lập trình viên, Khối dự án nền tảng Tài chính Doanh nghiệp, Khối sản xuất",
+   "unit": "",
+   "sortOrder": 43
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Đăng Lâm",
+   "position": "Lập trình viên, Khối dự án nền tảng Quản trị Nhân sự - Điều hành, Khối sản xuất",
+   "unit": "",
+   "sortOrder": 44
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thiên Nga",
+   "position": "Lập trình viên, Khối dự án Giải pháp bán lẻ, Khối sản xuất",
+   "unit": "",
+   "sortOrder": 45
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Phan Hồng Nam",
+   "position": "Lập trình viên, Khối dự án nền tảng Giáo dục, Khối sản xuất",
+   "unit": "",
+   "sortOrder": 46
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Đức Trường",
+   "position": "Nhân viên an ninh thông tin, Ban An ninh thông tin, Khối sản xuất",
+   "unit": "",
+   "sortOrder": 47
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Văn Hải",
+   "position": "Nhân viên tư vấn & hỗ trợ khách hàng, Phòng Hoàng Yến, Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 48
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Tuyết Nhung",
+   "position": "Nhân viên tư vấn & hỗ trợ khách hàng, Phòng Họa My, Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 49
+  },
+  {
+   "year": 2020,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Bích Ngọc",
+   "position": "Nhân viên Digital Marketing, Phòng Digital Marketing, Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 50
+  },
+  {
+   "year": 2020,
+   "award": "Cây kèn vàng",
+   "fullName": "Ngô Thanh Thà",
+   "position": "Nhân viên PR, Phòng PR-Marketing, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 51
+  },
+  {
+   "year": 2020,
+   "award": "Cây kèn vàng",
+   "fullName": "Phan Tuấn Vũ",
+   "position": "Nhân viên triển khai, Trung tâm kinh doanh Hành chính sự nghiệp, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 52
+  },
+  {
+   "year": 2020,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Huỳnh Như",
+   "position": "Nhân viên hành chính, Phòng Hành chính tổng hợp, Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 53
+  },
+  {
+   "year": 2020,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Ái Diệu",
+   "position": "Nhân viên tư vấn & hỗ trợ khách hàng, Phòng Họa My, Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 54
+  },
+  {
+   "year": 2020,
+   "award": "Cây kèn vàng",
+   "fullName": "Trương Thị Ngọc Anh",
+   "position": "Nhân viên tư vấn & hỗ trợ khách hàng, Phòng Hoàng Yến, Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 55
+  },
+  {
+   "year": 2020,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Thanh",
+   "position": "Nhân viên PR, Phòng Quan hệ cộng đồng, Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 56
+  },
+  {
+   "year": 2020,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Tiến Tùng",
+   "position": "Chồng chị Phương Thị Thùy, NV kế toán, Phòng kế toán, Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 57
+  },
+  {
+   "year": 2020,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Phương",
+   "position": "Mẹ đẻ chị Nguyễn Thị Phượng, NVKD, TT kinh doanh Hóa đơn điện tử 2, Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 58
+  },
+  {
+   "year": 2020,
+   "award": "Bàn tay vàng",
+   "fullName": "Trịnh Thị Thắm",
+   "position": "Vợ anh Trịnh Văn Biển, Trưởng phòng, Phòng kinh doanh Hành chính sự nghiệp, Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 59
+  },
+  {
+   "year": 2020,
+   "award": "Bàn tay vàng",
+   "fullName": "Lê Xuân Duy",
+   "position": "Chồng chị Phạm Thị Hồng Huệ, Trưởng phòng, Phòng KD Hành chính sự nghiệp, Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 60
+  },
+  {
+   "year": 2020,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Hiếu Thanh",
+   "position": "Mẹ ruột chị Nguyễn Thị Thanh Thảo, Trưởng Nhóm, Nhóm kinh doanh dịch vụ gia tăng khối khách hàng DN & HCT, Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 61
+  },
+  {
+   "year": 2020,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Thông",
+   "position": "Mẹ chồng chị Phạm Thị Mai, Trưởng nhóm tư vấn & hỗ trợ khách hàng, Phòng Hoàng Yến, Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 62
+  },
+  {
+   "year": 2020,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Hùng Cường",
+   "position": "Chồng chị Nguyễn Thị Thanh, Nhân viên PR, Phòng Quan hệ cộng đồng, Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 63
+  },
+  {
+   "year": 2020,
+   "award": "Huy chương sáng tạo",
+   "fullName": "Ngô Đức Việt",
+   "position": "Nhân viên nghiên cứu công nghệ, Phòng Nghiên cứu công nghệ - Viện ĐT&NCCN, Khối sản xuất",
+   "unit": "",
+   "sortOrder": 64
+  },
+  {
+   "year": 2020,
+   "award": "Huy chương sáng tạo",
+   "fullName": "Bùi Thanh Minh",
+   "position": "Giám đốc đổi mới sáng tạo, Khối sản xuất",
+   "unit": "",
+   "sortOrder": 65
+  },
+  {
+   "year": 2021,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phạm Trường Giang",
+   "position": "Trưởng phòng kinh doanh Mạng lưới - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 1
+  },
+  {
+   "year": 2021,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Trần Hoài Bảo Lộc",
+   "position": "Quản lý kinh doanh - TTKD Giải pháp Doanh nghiệp vừa - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 2
+  },
+  {
+   "year": 2021,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Kim Yến",
+   "position": "Trưởng phòng Kế toán - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 3
+  },
+  {
+   "year": 2021,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Vũ Ngọc Tuấn",
+   "position": "Quản lý thi công - Khối dự án nền tảng Tài chính doanh nghiệp - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 4
+  },
+  {
+   "year": 2021,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Mạnh Đức",
+   "position": "Quản lý thi công - Khối dự án nền tảng Quản trị Nhân sự - Điều hành - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 5
+  },
+  {
+   "year": 2021,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phạm Quốc Huỳnh",
+   "position": "Trưởng phòng tư vấn & hỗ trợ khách hàng - Phòng tư vấn MISA 03 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 6
+  },
+  {
+   "year": 2021,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Ngọc Long",
+   "position": "Trưởng phòng - Phòng Quản trị hệ thống - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 7
+  },
+  {
+   "year": 2021,
+   "award": "Sản phẩm vàng",
+   "fullName": "Đỗ Lê Anh",
+   "position": "Giám đốc sản phẩm - Khối dự án nền tảng Quản trị Nhân sự - Điều hành - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 8
+  },
+  {
+   "year": 2021,
+   "award": "Mũi tên vàng",
+   "fullName": "Hồ Thảo Triều",
+   "position": "Trưởng nhóm triển khai - TTKD Hành chính sự nghiệp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 9
+  },
+  {
+   "year": 2021,
+   "award": "Mũi tên vàng",
+   "fullName": "Đào Việt Hùng",
+   "position": "Trưởng nhóm triển khai - Phòng Kinh doanh Hành chính sự nghiệp - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 10
+  },
+  {
+   "year": 2021,
+   "award": "Mũi tên vàng",
+   "fullName": "Trương Ngọc Hiến",
+   "position": "Trưởng nhóm triển khai - Phòng Kinh doanh Hành chính sự nghiệp - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 11
+  },
+  {
+   "year": 2021,
+   "award": "Mũi tên vàng",
+   "fullName": "Tạ Văn Vinh",
+   "position": "Trưởng nhóm lập trình - Khối dự án nền tảng Quản trị kinh doanh - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 12
+  },
+  {
+   "year": 2021,
+   "award": "Mũi tên vàng",
+   "fullName": "Lại Thị Đào",
+   "position": "Quản lý phân tích thiết kế - Khối dự án nền tảng Tài chính doanh nghiệp - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 13
+  },
+  {
+   "year": 2021,
+   "award": "Mũi tên vàng",
+   "fullName": "Vũ Văn Tiến",
+   "position": "Trưởng nhóm tư vấn & hỗ trợ khách hàng - Phòng tư vấn MISA 01 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 14
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Linh Trang",
+   "position": "Nhân viên tư vấn báng hàng - TTKD Giải pháp Kế toán doanh nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 15
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Đức Thiên",
+   "position": "Nhân viên tư vấn bán hàng - TTKD Giải pháp Bán lẻ - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 16
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Phan Thị Hải Yến",
+   "position": "Nhân viên phát triển khách hàng - TTKD Giải pháp Doanh nghiệp Vừa - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 17
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Thu Huyền",
+   "position": "Nhân viên tư vấn bán hàng - TTKD Giải pháp Hóa đơn điện tử - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 18
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Hoàng Đăng Trưởng",
+   "position": "Nhân viên kinh doanh xúc tiến - TTKD Hành chính sự nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 19
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Thị Thu",
+   "position": "Nhân viên kế toán thu nợ - Phòng kế toán - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 20
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Tạ Bảo Tín",
+   "position": "Nhân viên Quản lý, khai thác mạng lưới - Phòng Kinh doanh Mạng lưới - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 21
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thanh Phương",
+   "position": "Nhân viên tư vấn bán hàng - TTKD Giải pháp Hóa đơn điện tử - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 22
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Ngô Thị Kiều My",
+   "position": "Nhân viên tư vấn bán hàng - TTKD Giải pháp Bán lẻ - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 23
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "H Phương Uông",
+   "position": "Nhân viên Chăm sóc khách hàng - TTKD Giải pháp Kế toán doanh nghiệp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 24
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Mộng Điệp",
+   "position": "Nhân viên tư vấn bán hàng - TTKD Giải pháp Doanh nghiệp Vừa - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 25
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Duyên",
+   "position": "Nhân viên kinh doanh xúc tiến - TTKD Hành chính sự nghiệp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 26
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Ngọc Như Ý",
+   "position": "Nhân viên tư vấn bán hàng - Khu vực kinh doanh MISA CUKCUK - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 27
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thùy Trang",
+   "position": "Nhân viên phát triển mạng lưới - Khu vực kinh doanh MISA MEINVOICE - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 28
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Mỹ Duyên",
+   "position": "Nhân viên tư vấn bán hàng - Khu vực kinh doanh MISA MEINVOICE - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 29
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Phụng",
+   "position": "Nhân viên tư vấn bán hàng - Khu vực Kinh doanh MISA ESHOP - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 30
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Trọng Nghĩa",
+   "position": "Nhân viên triển khai - Phòng Kinh doanh Hành chính sự nghiệp - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 31
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Lưu Thị Tùng Dinh",
+   "position": "Nhân viên kế toán - Phòng Hành chính tổng hợp - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 32
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Ngọc Nhanh",
+   "position": "Lập trình viên - Khối dự án nền tảng Quản trị kinh doanh - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 33
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Ngọc Anh",
+   "position": "Lập trình viên - Khối dự án Giải pháp bán lẻ - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 34
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Hoàng Quốc Đức",
+   "position": "Lập trình viên - Khối dự án nền tảng Giáo dục - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 35
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Trung Hà",
+   "position": "Lập trình viên - Khối dự án Hành chính sự nghiệp - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 36
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Hà Thị Hồng Sơn",
+   "position": "Kiến trúc sư - Khối dự án nền tảng Tài chính doanh nghiệp - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 37
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Kim Ngọc",
+   "position": "Nhân viên Nghiên cứu và Phát triển công nghệ - Viện Đào tạo và Nghiên cứu công nghệ - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 38
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Ngọc",
+   "position": "Nhân viên tư vấn & hỗ trợ khách hàng - Phòng tư vấn MISA 03 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 39
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Hà Phương",
+   "position": "Nhân viên tư vấn & hỗ trợ khách hàng - Phòng tư vấn MISA 02 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 40
+  },
+  {
+   "year": 2021,
+   "award": "Chiến binh vàng",
+   "fullName": "Lưu Nguyên Phú",
+   "position": "Nhân viên Multimedia - Phòng Quan hệ cộng đồng - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 41
+  },
+  {
+   "year": 2021,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Kim Mến",
+   "position": "Nhân viên kinh doanh xúc tiến - TTKD Hành chính sự nghiệp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 42
+  },
+  {
+   "year": 2021,
+   "award": "Cây kèn vàng",
+   "fullName": "Tống Thị Hoài Linh",
+   "position": "Nhân viên tư vấn bán hàng - TTKD Giải pháp Hóa đơn điện tử - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 43
+  },
+  {
+   "year": 2021,
+   "award": "Cây kèn vàng",
+   "fullName": "Tạ Thị Huyền Linh",
+   "position": "Nhân viên chăm sóc khách hàng - Khu vực kinh doanh MISA MEINVOICE - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 44
+  },
+  {
+   "year": 2021,
+   "award": "Cây kèn vàng",
+   "fullName": "Dư Ngọc Cường",
+   "position": "Quản lý thi công - Khối dự án nền tảng Quản trị Nhân sự - Điều hành - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 45
+  },
+  {
+   "year": 2021,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Xuyến",
+   "position": "Mẹ đẻ chị Phạm Thị Thu Huyền - TTKD Giải pháp Hóa đơn điện tử - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 46
+  },
+  {
+   "year": 2021,
+   "award": "Bàn tay vàng",
+   "fullName": "Hồ Thị Lũy",
+   "position": "Mẹ đẻ chị Hồ Thảo Triều - TTKD Hành chính sự nghiệp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 47
+  },
+  {
+   "year": 2021,
+   "award": "Bàn tay vàng",
+   "fullName": "Đào Thị Thuận",
+   "position": "Mẹ đẻ chị Nguyễn Thị Thùy Trang - Khu vực kinh doanh MISA MEINVOICE - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 48
+  },
+  {
+   "year": 2021,
+   "award": "Bàn tay vàng",
+   "fullName": "Tăng Thị Hường",
+   "position": "Vợ anh Đào Việt Hùng - Phòng kinh doanh Hành chính sự nghiệp - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 49
+  },
+  {
+   "year": 2021,
+   "award": "Bàn tay vàng",
+   "fullName": "Cao Minh Hùng",
+   "position": "Chồng chị Lưu Thị Tùng Dinh - Phòng Hành chính tổng hợp - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 50
+  },
+  {
+   "year": 2021,
+   "award": "Bàn tay vàng",
+   "fullName": "Lê Thị Oanh",
+   "position": "Mẹ đẻ anh Vũ Ngọc Tuấn - Khối dự án nền tảng Tài chính doanh nghiệp - Khối Sản Xuất",
+   "unit": "",
+   "sortOrder": 51
+  },
+  {
+   "year": 2021,
+   "award": "Bàn tay vàng",
+   "fullName": "Phạm Thị Thu Trang",
+   "position": "Vợ anh Vũ Văn Tiến - Phòng tư vấn MISA 01 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 52
+  },
+  {
+   "year": 2021,
+   "award": "Bàn tay vàng",
+   "fullName": "Phạm Vũ Kiều Trang",
+   "position": "Vợ anh Nguyễn Ngọc Long - Phòng Quản trị hệ thống - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 53
+  },
+  {
+   "year": 2022,
+   "award": "Ấn kiếm vàng",
+   "fullName": "Huỳnh Thị Minh Trang",
+   "position": "Giám đốc văn phòng - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 1
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Vũ Thị Trang",
+   "position": "Quản lý kinh doanh - TTKD Giải pháp Kế toán doanh nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 2
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Vũ Thị Hà",
+   "position": "Trưởng phòng Kinh doanh - TTKD Hành chính sự nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 3
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Thanh Bình",
+   "position": "Trưởng ban - Ban phát triển kinh doanh - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 4
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Văn Khải",
+   "position": "Trưởng phòng - Phòng chuyển giao - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 5
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thanh Triều",
+   "position": "Quản lý kinh doanh - TTKD Giải pháp Kế toán doanh nghiệp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 6
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Đỗ Đức Tài",
+   "position": "Trưởng phòng - Phòng kinh doanh mạng lưới - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 7
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Đào Tiết Chinh",
+   "position": "Quản lý kinh doanh - TTKD Giải pháp Doanh nghiệp vừa - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 8
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Châu Phan Đan Phương",
+   "position": "Quản lý kinh doanh - TTKD Giải pháp Bán thêm - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 9
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Kim Yến",
+   "position": "Trưởng phòng - Phòng Kế toán - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 10
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phan Văn Tuấn",
+   "position": "Phó phòng - Phòng KD Hành chính sự nghiệp - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 11
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Văn Hà",
+   "position": "Quản lý thi công - Khối dự án Customize Doanh nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 12
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Vũ Xuân Quỳnh",
+   "position": "Quản lý thi công - Khối dự án Hành chính sự nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 13
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Lê Thị Lan",
+   "position": "Trưởng phòng - Phòng tư vấn MISA 04 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 14
+  },
+  {
+   "year": 2022,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Trung Kiên",
+   "position": "Trưởng phòng - Phòng Phát triển sản phẩm - Công ty Cổ phần JETPAY",
+   "unit": "",
+   "sortOrder": 15
+  },
+  {
+   "year": 2022,
+   "award": "Sản phẩm vàng",
+   "fullName": "Đinh Phương Nam",
+   "position": "Giám đốc sản phẩm - Khối dự án nền tảng Tài chính doanh nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 16
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Lữ Nguyễn Đức Hạnh",
+   "position": "Quản lý kinh doanh - TTKD Giải pháp Hóa đơn điện tử - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 17
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Bùi Văn Quân",
+   "position": "Trưởng nhóm Kinh doanh - TTKD Hành chính sự nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 18
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Trung Hiếu",
+   "position": "Quản lý kinh doanh - TTKD Giải pháp Hóa đơn điện tử - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 19
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Tô Xuân Lợi",
+   "position": "Quản lý kinh doanh - TTKD Giải pháp Bán thêm - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 20
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Triệu Linh",
+   "position": "Quản lý kinh doanh - Phòng KD Hóa đơn điện tử - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 21
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Trần Thị Mỹ Duyên",
+   "position": "Quản lý kinh doanh - Phòng KD Hóa đơn điện tử - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 22
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Huỳnh Kim Thơ",
+   "position": "Trưởng nhóm kinh doanh - Phòng KD Hành chính sự nghiệp - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 23
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Thanh Bình",
+   "position": "Quản lý thi công - Viện Đào tạo & Nghiên cứu công nghệ - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 24
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Đỗ Trung Kiên",
+   "position": "Quản lý thi công - Khối dự án nền tảng Quản trị Nhân sự - Điều hành - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 25
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Văn Huy",
+   "position": "Quản lý thi công - Khối dự án nền tảng Giáo dục - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 26
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Đặng Bá Long",
+   "position": "Quản lý thi công - Khối dự án Giải pháp bán lẻ - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 27
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Phạm Thị Thu",
+   "position": "Trưởng nhóm tư vấn - Phòng tư vấn MISA 02 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 28
+  },
+  {
+   "year": 2022,
+   "award": "Mũi tên vàng",
+   "fullName": "Hoàng Đức Khiêm",
+   "position": "Trưởng nhóm Digital Marketing - Phòng Marketing - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 29
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Quyên",
+   "position": "NV tư vấn bán hàng - TTKD Giải pháp Kế toán doanh nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 30
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Văn Linh",
+   "position": "NV tư vấn bán hàng - TTKD Giải pháp Hóa đơn điện tử - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 31
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Vui",
+   "position": "NV tư vấn bán hàng - TTKD Giải pháp Bán thêm - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 32
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Đoàn Thị Loan",
+   "position": "NV kinh doanh xúc tiến - TTKD Hành chính sự nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 33
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Dương Thị Hơn",
+   "position": "NV quản lý đại lý - Phòng Kinh doanh mạng lưới - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 34
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Phương Thị Thùy",
+   "position": "NV kế toán công nợ - Phòng kế toán - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 35
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Huỳnh Diệu Quyên",
+   "position": "NV Tư vấn bán hàng - TTKD Giải pháp Hóa đơn điện tử - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 36
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Bích Ngọc",
+   "position": "NV Tư vấn bán hàng - TTKD Giải pháp Doanh nghiệp vừa - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 37
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Hoàng Văn Mười Hai",
+   "position": "NV Tư vấn bán hàng - TTKD Giải pháp Kế toán doanh nghiệp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 38
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Lê Chí Toàn",
+   "position": "NV Tư vấn bán hàng - TTKD Giải pháp bán lẻ - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 39
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Khánh Linh",
+   "position": "NV Tư vấn bán hàng - TTKD Giải pháp Bán thêm - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 40
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Thùy Trang",
+   "position": "NV kinh doanh xúc tiến - TTKD Hành chính sự nghiệp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 41
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Sen",
+   "position": "NV Tư vấn bán hàng - Phòng KD Giải pháp kế toán - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 42
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thùy Trang",
+   "position": "NV Quản lý đại lý - Phòng KD Hóa đơn điện tử - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 43
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Mai Thị Vương",
+   "position": "NV Tư vấn bán hàng - Phòng KD Hóa đơn điện tử - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 44
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Hồng",
+   "position": "NV Tư vấn bán hàng - Phòng KD Bán thêm - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 45
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Thị Trúc Ly",
+   "position": "NV Quản lý thành công khách hàng - Nhóm Chăm sóc khách hàng - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 46
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Huỳnh Như",
+   "position": "NV quản lý đại lý - Phòng KD Giải pháp Hóa đơn điện tử - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 47
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Tiến Xuân",
+   "position": "Lập trình viên - Khối dự án Hành chính sự nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 48
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Phùng Văn Dương",
+   "position": "Lập trình viên - Khối dự án nền tảng Quản trị Nhân sự - Điều hành - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 49
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Tuấn Anh",
+   "position": "Lập trình viên - Khối dự án Customize Doanh nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 50
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Thế Anh",
+   "position": "Lập trình viên - Khối dự án nền tảng Tài chính doanh nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 51
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Trường Giang",
+   "position": "Lập trình viên - Viện Đào tạo & Nghiên cứu công nghệ - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 52
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Bình An",
+   "position": "NV An ninh thông tin - Ban An ninh thông tin - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 53
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Phượng Thiên",
+   "position": "NV Tư vấn Tài chính - Phòng tư vấn MISA 03 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 54
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Trịnh Thị Hạnh",
+   "position": "NV Tư vấn Tài chính - Phòng tư vấn MISA 02 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 55
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Đỗ Thị Mỹ Dung",
+   "position": "Trợ lý kinh donah - Ban Quản lý kinh doanh - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 56
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Vũ Thủy Linh",
+   "position": "NV Digital Marketing - Phòng Marketing - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 57
+  },
+  {
+   "year": 2022,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Sơn Tùng",
+   "position": "Lập trình viên - Phòng Phát triển sản phẩm - Công ty Cổ phần JETPAY",
+   "unit": "",
+   "sortOrder": 58
+  },
+  {
+   "year": 2022,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Thu",
+   "position": "NV kinh doanh xúc tiến - TTKD Hành chính sự nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 59
+  },
+  {
+   "year": 2022,
+   "award": "Cây kèn vàng",
+   "fullName": "Trần Đức Lương",
+   "position": "NV tư vấn bán hàng - TTKD Giải pháp Hóa đơn điện tử - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 60
+  },
+  {
+   "year": 2022,
+   "award": "Cây kèn vàng",
+   "fullName": "Võ Trung Hiếu",
+   "position": "NV Tư vấn bán hàng - TTKD Giải pháp Bán thêm - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 61
+  },
+  {
+   "year": 2022,
+   "award": "Cây kèn vàng",
+   "fullName": "Trần Hoàng Duy Tân",
+   "position": "Quản lý kinh doanh - TTKD Giải pháp bán lẻ - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 62
+  },
+  {
+   "year": 2022,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Thị Đông Anh",
+   "position": "NV Tư vấn bán hàng - Phòng KD Bán thêm - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 63
+  },
+  {
+   "year": 2022,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Ánh Chi",
+   "position": "NV Tư vấn bán hàng - Phòng KD Giải pháp kế toán - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 64
+  },
+  {
+   "year": 2022,
+   "award": "Cây kèn vàng",
+   "fullName": "Trương Hải Đăng",
+   "position": "NV Tư vấn bán hàng - Phòng KD Giải pháp Kế toán doanh nghiệp - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 65
+  },
+  {
+   "year": 2022,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Hương Lý",
+   "position": "NV hướng dẫn chuyển gioa - Khối dự án nền tảng Quản trị Nhân sự - Điều hành - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 66
+  },
+  {
+   "year": 2022,
+   "award": "Cây kèn vàng",
+   "fullName": "Kiều Đức Long",
+   "position": "Lập trình viên - Khối dự án nền tảng Tài chính doanh nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 67
+  },
+  {
+   "year": 2022,
+   "award": "Cây kèn vàng",
+   "fullName": "Trương Thị Thùy Dương",
+   "position": "NV Tư vấn Tài chính - Phòng tư vấn MISA 03 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 68
+  },
+  {
+   "year": 2022,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Thương",
+   "position": "NV Tư vấn Tài chính - Phòng tư vấn MISA 02 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 69
+  },
+  {
+   "year": 2022,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Hiền Toàn",
+   "position": "NV Thiết kế - Phòng Quan hệ cộng đồng - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 70
+  },
+  {
+   "year": 2022,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Bảo",
+   "position": "Mẹ đẻ chị Vũ Thị Hà - TTKD Hành chính sự nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 71
+  },
+  {
+   "year": 2022,
+   "award": "Bàn tay vàng",
+   "fullName": "Hồ Thị Kim Thúy",
+   "position": "Vợ anh Nguyễn Trung Hiếu - TTKD Giải pháp Hóa đơn điện tử - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 72
+  },
+  {
+   "year": 2022,
+   "award": "Bàn tay vàng",
+   "fullName": "Trương Hùng Anh",
+   "position": "Chồng chị Nguyễn Triệu Linh - Phòng KD Hóa đơn điện tử - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 73
+  },
+  {
+   "year": 2022,
+   "award": "Bàn tay vàng",
+   "fullName": "Phạm Quang Phong",
+   "position": "Chồng chị Nguyễn Thị Hồng - Phòng KD Bán thêm - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 74
+  },
+  {
+   "year": 2022,
+   "award": "Bàn tay vàng",
+   "fullName": "Trần Thị Huỳnh Hoa",
+   "position": "Mẹ đẻ chị Trần Thị Huỳnh Như - Phòng KD Giải pháp Hóa đơn điện tử - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 75
+  },
+  {
+   "year": 2022,
+   "award": "Bàn tay vàng",
+   "fullName": "Lê Thị Vượng",
+   "position": "Mẹ vợ anh Nguyễn Văn Hà - Khối dự án Customize Doanh nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 76
+  },
+  {
+   "year": 2022,
+   "award": "Bàn tay vàng",
+   "fullName": "Đỗ Thị Minh Thu",
+   "position": "Mẹ chồng chị Lê Thị Lan - Phòng tư vấn MISA 04 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 77
+  },
+  {
+   "year": 2022,
+   "award": "Bàn tay vàng",
+   "fullName": "Lã Thị Hương",
+   "position": "Mẹ chồng chị Đỗ Thị Mỹ Dung - Ban Quản lý kinh doanh - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 78
+  },
+  {
+   "year": 2022,
+   "award": "Huy chương sáng tạo",
+   "fullName": "Nguyễn Xuân Cường",
+   "position": "Kiến trúc sư - Viện đào tạo & Nghiên cứu công nghệ - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 79
+  },
+  {
+   "year": 2023,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Bùi Thị Trang",
+   "position": "Giám đốc MISA ASP - Ban phát triển MISA ASP - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 1
+  },
+  {
+   "year": 2023,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Ngọc Anh",
+   "position": "Quản lý thi công - Dự án MISA ASP - Khối Nền tảng Kế toán dịch vụ - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 2
+  },
+  {
+   "year": 2023,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Vũ Ngọc Tuấn",
+   "position": "Quản lý thi công - Dự án AMIS kế toán - Khối sản phẩm Doanh nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 3
+  },
+  {
+   "year": 2023,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Tiết",
+   "position": "Trưởng phòng - Phòng tư vấn MISA 03 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 4
+  },
+  {
+   "year": 2023,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Lan Hương",
+   "position": "Trưởng ban C&B - Ban nhân sự - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 5
+  },
+  {
+   "year": 2023,
+   "award": "Sản phẩm vàng",
+   "fullName": "Nguyễn Bảo Ngọc",
+   "position": "Giám đốc sản phẩm - Sản phẩm Mimosa Online - Khối sản phẩm Hành chính sự nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 6
+  },
+  {
+   "year": 2023,
+   "award": "Mũi tên vàng",
+   "fullName": "Bùi Văn Linh",
+   "position": "Quản lý kinh doanh - TTKD bán thêm - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 7
+  },
+  {
+   "year": 2023,
+   "award": "Mũi tên vàng",
+   "fullName": "Hồ Thảo Triều",
+   "position": "Trưởng nhóm Triển khai và CSKH - TTKD Hành chính sự nghiệp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 8
+  },
+  {
+   "year": 2023,
+   "award": "Mũi tên vàng",
+   "fullName": "Phạm Phú Đăng",
+   "position": "Quản lý thi công - Dự án MeInvoice Inbot - Khối sản phẩm Doanh nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 9
+  },
+  {
+   "year": 2023,
+   "award": "Mũi tên vàng",
+   "fullName": "Hoàng Văn Thuyên",
+   "position": "Quản lý thi công - Dự án MISA eSign - Khối sản phẩm Doanh nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 10
+  },
+  {
+   "year": 2023,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Hoàng Quý",
+   "position": "Quản lý thi công - Dự án CUKCUK TT Mỹ - Khối Nền tảng Thị trường nước ngoài - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 11
+  },
+  {
+   "year": 2023,
+   "award": "Mũi tên vàng",
+   "fullName": "Vũ Mạnh Quang",
+   "position": "Trưởng nhóm lập trình - Dự án AI - Viện Công nghệ - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 12
+  },
+  {
+   "year": 2023,
+   "award": "Mũi tên vàng",
+   "fullName": "Vũ Văn Kiệt",
+   "position": "Trưởng nhóm lập trình - Dự án MISA ASP - Khối Nền tảng Kế toán dịch vụ - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 13
+  },
+  {
+   "year": 2023,
+   "award": "Mũi tên vàng",
+   "fullName": "Trần Thị Tuyết Nhung",
+   "position": "Trưởng nhóm tư vấn - Phòng tư vấn MISA 03 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 14
+  },
+  {
+   "year": 2023,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Văn Thanh",
+   "position": "Phó phòng - Phòng Phát triển sản phẩm - Công ty Cổ phần JETPAY",
+   "unit": "",
+   "sortOrder": 15
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Đoàn Thị Loan",
+   "position": "NV kinh doanh xúc tiến -TTKD Hành chính sự nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 16
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Vui",
+   "position": "NV Tư vấn bán hàng - TTKD bán thêm - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 17
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Đồng Thị Phương",
+   "position": "NV kinh doanh mạng lưới - Phòng kinh doanh mạng lưới - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 18
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Thắm",
+   "position": "NV Tư vấn bán hàng - TTKD Giải pháp bán lẻ - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 19
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Chu Thị Ánh Tuyết",
+   "position": "NV Tư vấn bán hàng - TTKD giải pháp Kế toán doanh nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 20
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Tô Thị Thoa",
+   "position": "NV Tư vấn bán hàng - TTKD Giải pháp Doanh nghiệp vừa - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 21
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Kiều Bửu Phương",
+   "position": "NV Tư vấn bán hàng - TTKD Giải pháp bán lẻ - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 22
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Kim Tuyến",
+   "position": "NV Tư vấn bán hàng - TTKD bán thêm - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 23
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Trung Vĩ",
+   "position": "NV Tư vấn bán hàng - TTKD Giải pháp Doanh nghiệp vừa - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 24
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Nguyễn Vân Khánh",
+   "position": "NV kinh doanh xúc tiến - TTKD Hành chính sự nghiệp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 25
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thanh Thúy",
+   "position": "NV Tư vấn bán hàng - TTKD Giải pháp Kế toán doanh nghiệp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 26
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Đinh Thị Thùy Trang",
+   "position": "NV kinh doanh mạng lưới - Phòng kinh doanh mạng lưới - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 27
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Công Phước",
+   "position": "Kiến trúc sư - Dự án Bamboo Online - Khối sản phẩm Hành chính sự nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 28
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Trần Tiến Đạt",
+   "position": "Lập trình viên - Dự án AMIS kế toán - Khối sản phẩm Doanh nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 29
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Ngô Việt Chung",
+   "position": "Lập trình viên - Dự án CUKCUK TT Mỹ - Khối Nền tảng Thị trường nước ngoài - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 30
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Vân Anh",
+   "position": "Lập trình viên - Dự án CUKCUK TT Việt Nam - Khối sản phẩm Hộ cá thể - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 31
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Đặng Văn Thi",
+   "position": "DBO trưởng - Nhóm chuyên gia Khối SP Doanh nghiệp - Viện Công nghệ - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 32
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Đỗ Thúy Nga",
+   "position": "HRBP - Phòng Quản trị nguồn nhân lực - Văn phòng sản xuất - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 33
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Ánh Tuyết",
+   "position": "Nhân viên Tư vấn - Phòng tư vấn MISA 03 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 34
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Lê Huyền Trâm",
+   "position": "Nhân viên Chăm sóc Khách hàng - Phòng CSKH 02 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 35
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Vũ Thị Uyên",
+   "position": "NV Quản lý thành công khách hàng - Ban phát triển MISA ASP - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 36
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Nghiêm Mạnh Cường",
+   "position": "NV Multimedia - Phòng Quan hệ cộng đồng - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 37
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Hoàng Thùy Trang",
+   "position": "NV Tư vấn bán hàng - Phòng KD bán thêm - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 38
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Cần",
+   "position": "NV triển khai và CSKH - Phòng Kinh doanh Hành chính sự nghiệp - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 39
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Liên",
+   "position": "NV Tư vấn bán hàng - Phòng KD bán thêm - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 40
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Anh Sơn",
+   "position": "NV Tư vấn bán hàng - Phòng KD Giải pháp bán lẻ - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 41
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Vũ Thị Thúy",
+   "position": "NV điều phối nội dung - Nhóm bài viết - Viện đổi mới doanh nghiệp",
+   "unit": "",
+   "sortOrder": 42
+  },
+  {
+   "year": 2023,
+   "award": "Chiến binh vàng",
+   "fullName": "Đàm Văn Quân",
+   "position": "Lập trình viên - Phòng Phát triển sản phẩm - Công ty Cổ phần JETPAY",
+   "unit": "",
+   "sortOrder": 43
+  },
+  {
+   "year": 2023,
+   "award": "Cây kèn vàng",
+   "fullName": "Trần Anh Dũng",
+   "position": "NV kinh doanh mạng lưới - Phòng kinh doanh mạng lưới - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 44
+  },
+  {
+   "year": 2023,
+   "award": "Cây kèn vàng",
+   "fullName": "Ngô Thị Linh",
+   "position": "NV chuyển giao - TTKD Giải pháp Doanh nghiệp vừa - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 45
+  },
+  {
+   "year": 2023,
+   "award": "Cây kèn vàng",
+   "fullName": "Tăng Bửu Anh Tú",
+   "position": "NV Chuyển giao - TTKD Giải pháp bán lẻ - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 46
+  },
+  {
+   "year": 2023,
+   "award": "Cây kèn vàng",
+   "fullName": "Hoàng Thị Thùy Trang",
+   "position": "NV Tư vấn bán hàng - TTKD Giải pháp Doanh nghiệp vừa - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 47
+  },
+  {
+   "year": 2023,
+   "award": "Cây kèn vàng",
+   "fullName": "Trần Trọng Điển",
+   "position": "Lập trình viên - Dự án CUKCUK TT nước ngoài - Khối Nền tảng Thị trường nước ngoài - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 48
+  },
+  {
+   "year": 2023,
+   "award": "Cây kèn vàng",
+   "fullName": "Trần Thị Hương Trang",
+   "position": "Trưởng nhóm Kiểm soát chất lượng - Dự án MISA eSign - Khối sản phẩm Doanh nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 49
+  },
+  {
+   "year": 2023,
+   "award": "Cây kèn vàng",
+   "fullName": "Trương Thị Thùy Dương",
+   "position": "Nhân viên Tư vấn - Phòng tư vấn MISA 03 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 50
+  },
+  {
+   "year": 2023,
+   "award": "Cây kèn vàng",
+   "fullName": "Phạm Thị Thu",
+   "position": "Trưởng nhóm tư vấn - Phòng tư vấn MISA 02 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 51
+  },
+  {
+   "year": 2023,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Tuấn Cường",
+   "position": "NV Quản lý thành công khách hàng - Ban phát triển MISA ASP - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 52
+  },
+  {
+   "year": 2023,
+   "award": "Cây kèn vàng",
+   "fullName": "Tạ Thị Huyền Linh",
+   "position": "NV Tư vấn bán hàng - Phòng KD giải pháp bán lẻ - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 53
+  },
+  {
+   "year": 2023,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Ánh Chi",
+   "position": "NV Tư vấn bán hàng - Phòng KD Giải pháp Kế toán doanh nghiệp - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 54
+  },
+  {
+   "year": 2023,
+   "award": "Cây kèn vàng",
+   "fullName": "Đặng Thị Mỹ Tiên",
+   "position": "NV Tư vấn bán hàng - Phòng KD Giải pháp Kế toán doanh nghiệp - Văn phòng MISA Cần Thơ",
+   "unit": "",
+   "sortOrder": 55
+  },
+  {
+   "year": 2023,
+   "award": "Bàn tay vàng",
+   "fullName": "Đoàn Thị Nga",
+   "position": "Mẹ chồng chị Đoàn Thị Loan - TTKD Hành chính sự nghiệp - Văn phòng MISA Hà Nội",
+   "unit": "",
+   "sortOrder": 56
+  },
+  {
+   "year": 2023,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thị Chính",
+   "position": "Mẹ đẻ chị Lê Nguyễn Vân Khánh - NV kinh doanh xúc tiến - TTKD Hành chính sự nghiệp - Văn phòng MISA Hồ Chí Minh",
+   "unit": "",
+   "sortOrder": 57
+  },
+  {
+   "year": 2023,
+   "award": "Bàn tay vàng",
+   "fullName": "Dương Thị Triệu",
+   "position": "Mẹ đẻ anh Nguyễn Hoàng Quý - Quản lý thi công - Khối Nền tảng Thị trường nước ngoài - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 58
+  },
+  {
+   "year": 2023,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Đình Nam",
+   "position": "Chồng chị Bùi Ánh Tuyết - Nhân viên Tư vấn & HTKH - Phòng tư vấn MISA 03 - Trung tâm TV & HTKH",
+   "unit": "",
+   "sortOrder": 59
+  },
+  {
+   "year": 2023,
+   "award": "Bàn tay vàng",
+   "fullName": "Đặng Văn Thành",
+   "position": "Chồng chị Bùi Thị Trang - Giám đốc MISA ASP - Ban phát triển MISA ASP - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 60
+  },
+  {
+   "year": 2023,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Thanh Đà",
+   "position": "Bà ngoại chị Hoàng Thùy Trang - NV Tư vấn bán hàng - Phòng KD bán thêm - Văn phòng MISA Đà Nẵng",
+   "unit": "",
+   "sortOrder": 61
+  },
+  {
+   "year": 2023,
+   "award": "Bàn tay vàng",
+   "fullName": "Nguyễn Đình Cừ",
+   "position": "Chồng chị Trần Thị Liên - NV Tư vấn bán hàng - Phòng KD bán thêm - Văn phòng MISA Buôn Ma Thuột",
+   "unit": "",
+   "sortOrder": 62
+  },
+  {
+   "year": 2023,
+   "award": "Huy chương sáng tạo",
+   "fullName": "Đinh Phương Nam",
+   "position": "Giám đốc sản phẩm Khối - Khối sản phẩm Doanh nghiệp - Khối sản xuất",
+   "unit": "",
+   "sortOrder": 63
+  },
+  {
+   "year": 2023,
+   "award": "Huy chương sáng tạo",
+   "fullName": "Nguyễn Thị Lan Hương",
+   "position": "Trưởng ban C&B - Ban nhân sự - Văn phòng Tổng công ty",
+   "unit": "",
+   "sortOrder": 64
+  },
+  {
+   "year": 2024,
+   "award": "Huy chương sáng tạo",
+   "fullName": "Bùi Minh Tuấn",
+   "position": "Nhân viên Multimedia",
+   "unit": "Phòng Quan hệ cộng đồng - Tổng công ty",
+   "sortOrder": 1
+  },
+  {
+   "year": 2024,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Thị Tường Vi",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng bán thêm GP KTDN 02",
+   "sortOrder": 2
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Vui",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng bán thêm GP KTDN 02",
+   "sortOrder": 3
+  },
+  {
+   "year": 2024,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Triệu Linh",
+   "position": "Quản lý kinh doanh",
+   "unit": "Trung tâm KD Giải pháp bán lẻ - Đà Nẵng",
+   "sortOrder": 4
+  },
+  {
+   "year": 2024,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Trung Hiếu",
+   "position": "Quản lý kinh doanh",
+   "unit": "Phòng KD meInvoice dự án",
+   "sortOrder": 5
+  },
+  {
+   "year": 2024,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Văn Khải",
+   "position": "Trưởng phòng chuyển giao",
+   "unit": "Phòng chuyển giao GP Kế toán",
+   "sortOrder": 6
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Xuân Chiến",
+   "position": "Trưởng nhóm lập trình",
+   "unit": "Dự án Quản lý ngân sách nhà nước BUMAS Địa phương",
+   "sortOrder": 7
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Phùng Thị Thuý Hạnh",
+   "position": "Nhân viên Xúc tiến",
+   "unit": "Nhóm KD HCSN",
+   "sortOrder": 8
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Hải Nam",
+   "position": "Nhân viên nghiên cứu và phát triển công nghệ",
+   "unit": "Dự án AI (NLP)",
+   "sortOrder": 9
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Linh Trang",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng KD Bán mới KTDN 04",
+   "sortOrder": 10
+  },
+  {
+   "year": 2024,
+   "award": "Cây kèn vàng",
+   "fullName": "Phạm Thế Vũ",
+   "position": "Nhân viên Quản lý khách hàng",
+   "unit": "Phòng KD GP DN lớn 01",
+   "sortOrder": 11
+  },
+  {
+   "year": 2024,
+   "award": "Huy chương sáng tạo",
+   "fullName": "Phạm Thị Phượng",
+   "position": "Q. Giám đốc HRBP",
+   "unit": "HRBP",
+   "sortOrder": 12
+  },
+  {
+   "year": 2024,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Phạm Văn Hùng",
+   "position": "Trưởng phòng chuyển giao",
+   "unit": "Phòng chuyển giao",
+   "sortOrder": 13
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Tiêu Hải Đăng",
+   "position": "Nhân viên hỗ trợ",
+   "unit": "Nhóm hỗ trợ giải pháp điều hành HCSN",
+   "sortOrder": 14
+  },
+  {
+   "year": 2024,
+   "award": "Cây kèn vàng",
+   "fullName": "Tiêu Hải Đăng",
+   "position": "Nhân viên hỗ trợ",
+   "unit": "Nhóm hỗ trợ giải pháp điều hành HCSN",
+   "sortOrder": 15
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thu Thủy",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng KD Bán mới GPKT 01",
+   "sortOrder": 16
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Trang Hải Long",
+   "position": "Lập trình viên",
+   "unit": "Dự án Cukcuk W&D (TT Mỹ)",
+   "sortOrder": 17
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Trương Thị Thùy Dương",
+   "position": "Nhân viên hỗ trợ",
+   "unit": "Nhóm TCKT DN 09",
+   "sortOrder": 18
+  },
+  {
+   "year": 2024,
+   "award": "Cây kèn vàng",
+   "fullName": "Trần Anh Dũng",
+   "position": "Nhân viên phát triển đại lý mới",
+   "unit": "Phòng KD mạng lưới - DN nhỏ",
+   "sortOrder": 19
+  },
+  {
+   "year": 2024,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Trần Mạnh Dũng",
+   "position": "Trưởng phòng Kinh doanh",
+   "unit": "Phòng KD HCSN 02",
+   "sortOrder": 20
+  },
+  {
+   "year": 2024,
+   "award": "Mũi tên vàng",
+   "fullName": "Trần Sơn Tùng",
+   "position": "Quản lý thi công",
+   "unit": "Dự án MISA Lending Platform",
+   "sortOrder": 21
+  },
+  {
+   "year": 2024,
+   "award": "Cây kèn vàng",
+   "fullName": "Trần Thanh Tuấn",
+   "position": "Nhân viên CSKH",
+   "unit": "Nhóm CS 03",
+   "sortOrder": 22
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Đăng Lâm",
+   "position": "Kiến trúc sư",
+   "unit": "Dự án AMIS CRM (KH)",
+   "sortOrder": 23
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Tô Thị Thoa",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Nhóm KD MISA AMIS Kế toán 02",
+   "sortOrder": 24
+  },
+  {
+   "year": 2024,
+   "award": "Cây kèn vàng",
+   "fullName": "Tạ Thị Huyền Linh",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Nhóm KD CUKCUK & ESHOP",
+   "sortOrder": 25
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Vũ Thị Kim Dung",
+   "position": "Nhân viên Xúc tiến",
+   "unit": "Nhóm KD HCSN 09",
+   "sortOrder": 26
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Vũ Thủy Linh",
+   "position": "Principal ADS",
+   "unit": "Nhóm Marketing SP Kế toán",
+   "sortOrder": 27
+  },
+  {
+   "year": 2024,
+   "award": "Cây kèn vàng",
+   "fullName": "Vương Thúy Hậu",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Nhóm KD Bán thêm GP HDDT",
+   "sortOrder": 28
+  },
+  {
+   "year": 2024,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Đinh Công Đoàn",
+   "position": "Phó Giám đốc khối khách hàng cá nhân",
+   "unit": "Ban Giám đốc khối thị trường KH cá nhân",
+   "sortOrder": 29
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Đinh Xuân Hương",
+   "position": "Nhân viên Xúc tiến",
+   "unit": "Nhóm KD HCSN 01",
+   "sortOrder": 30
+  },
+  {
+   "year": 2024,
+   "award": "Mũi tên vàng",
+   "fullName": "Đoàn Trung Hiếu",
+   "position": "Trưởng nhóm lập trình",
+   "unit": "Dự án Quản lý ngân sách nhà nước BUMAS Địa phương",
+   "sortOrder": 31
+  },
+  {
+   "year": 2024,
+   "award": "Mũi tên vàng",
+   "fullName": "Trương Thị Ngọc Anh",
+   "position": "Trưởng nhóm hỗ trợ",
+   "unit": "Nhóm TCKT DN 05",
+   "sortOrder": 32
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Đỗ Thị Kim Oanh",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Nhóm KD giải pháp DN Vừa",
+   "sortOrder": 33
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thu Hằng",
+   "position": "Nhân viên phát triển đối tác cá nhân",
+   "unit": "Phòng phát triển đối tác cá nhân - MISA ASP",
+   "sortOrder": 34
+  },
+  {
+   "year": 2024,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Thanh Bình",
+   "position": "Trưởng ban hợp tác đào tạo",
+   "unit": "Ban Hợp tác đào tạo",
+   "sortOrder": 35
+  },
+  {
+   "year": 2024,
+   "award": "Cây kèn vàng",
+   "fullName": "Bùi Thị Ngọc Huyền",
+   "position": "Nhân viên Triển khai và CSKH",
+   "unit": "Nhóm Triển khai & CSKH SP Tài chính 02",
+   "sortOrder": 36
+  },
+  {
+   "year": 2024,
+   "award": "Cây kèn vàng",
+   "fullName": "Bùi Thị Yến Nhi",
+   "position": "Nhân viên phân tích nghiệp vụ",
+   "unit": "[AI] Nhóm Phân tích & Thiết kế",
+   "sortOrder": 37
+  },
+  {
+   "year": 2024,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Bùi Đức Trường",
+   "position": "Trưởng ban ANTT",
+   "unit": "Ban An Ninh thông tin",
+   "sortOrder": 38
+  },
+  {
+   "year": 2024,
+   "award": "Cây kèn vàng",
+   "fullName": "Cao Nguyễn Nhật Tân",
+   "position": "Nhân viên Triển khai và CSKH",
+   "unit": "Nhóm Triển khai & CSKH",
+   "sortOrder": 39
+  },
+  {
+   "year": 2024,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Châu Phan Đan Phương",
+   "position": "Quản lý kinh doanh (bán thêm)",
+   "unit": "Phòng bán thêm GP HDDT 03",
+   "sortOrder": 40
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Dương Thị Hơn",
+   "position": "Nhân viên quản lý thành công đại lý cũ",
+   "unit": "Phòng KD mạng lưới - DN nhỏ",
+   "sortOrder": 41
+  },
+  {
+   "year": 2024,
+   "award": "Mũi tên vàng",
+   "fullName": "Hoàng Quốc Đức",
+   "position": "Trưởng nhóm lập trình",
+   "unit": "Dự án EMIS Mobile",
+   "sortOrder": 42
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Hoàng Thị Minh Trang",
+   "position": "Quản lý phân tích thiết kế",
+   "unit": "[Lending] Nhóm phân tích thiết kế",
+   "sortOrder": 43
+  },
+  {
+   "year": 2024,
+   "award": "Mũi tên vàng",
+   "fullName": "Hoàng Đăng Trưởng",
+   "position": "Trưởng nhóm Kinh doanh",
+   "unit": "Nhóm KD HCSN 05",
+   "sortOrder": 44
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Hồ Nam Anh",
+   "position": "Trưởng nhóm lập trình",
+   "unit": "Dự án Cukcuk W&D (TTVN)",
+   "sortOrder": 45
+  },
+  {
+   "year": 2024,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Thanh Huyền",
+   "position": "Nhân viên Kế toán",
+   "unit": "Phòng Kế toán",
+   "sortOrder": 46
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Huyền Trang",
+   "position": "HR Chính sách đãi ngộ",
+   "unit": "Chính sách đãi ngộ",
+   "sortOrder": 47
+  },
+  {
+   "year": 2024,
+   "award": "Mũi tên vàng",
+   "fullName": "Lê Thị Lệ",
+   "position": "Giám đốc sản phẩm",
+   "unit": "[Automation Support] Nhóm Phân tích và Thiết kế",
+   "sortOrder": 48
+  },
+  {
+   "year": 2024,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Lê Thị Ngọc",
+   "position": "Quản lý kinh doanh (Bán thêm)",
+   "unit": "Nhóm Quản lý",
+   "sortOrder": 49
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thanh Thúy",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng KD Bán mới KTDN 05",
+   "sortOrder": 50
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Thoa",
+   "position": "Nhân viên CSKH",
+   "unit": "Nhóm CS 02",
+   "sortOrder": 51
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Lại Thị Thúy",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng KD sản phẩm ESHOP 01 - HCM",
+   "sortOrder": 52
+  },
+  {
+   "year": 2024,
+   "award": "Sản phẩm vàng",
+   "fullName": "Nguyễn Bảo Ngọc",
+   "position": "Giám đốc sản phẩm Nhóm",
+   "unit": "Nhóm chuyên gia Khối SP HCSN",
+   "sortOrder": 53
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Huỳnh Diệu Quyên",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng KD meInvoice dự án",
+   "sortOrder": 54
+  },
+  {
+   "year": 2024,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Hồng Nhung",
+   "position": "Trưởng nhóm CSKH",
+   "unit": "Phòng gia hạn",
+   "sortOrder": 55
+  },
+  {
+   "year": 2024,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Hữu Phòng",
+   "position": "Quản lý kinh doanh",
+   "unit": "Phòng Bán thêm GP Ký điện tử 01",
+   "sortOrder": 56
+  },
+  {
+   "year": 2024,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Ngọc Diệp",
+   "position": "Giám đốc sản phẩm",
+   "unit": "Sản phẩm QLTS.VN",
+   "sortOrder": 57
+  },
+  {
+   "year": 2024,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Quang Bình",
+   "position": "Trưởng nhóm Kinh doanh",
+   "unit": "Nhóm KD HCSN 04 (cũ)",
+   "sortOrder": 58
+  },
+  {
+   "year": 2024,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Quỳnh Trang",
+   "position": "Quản lý phân tích thiết kế",
+   "unit": "[Cukcuk TTNN] Nhóm Phân tích & Thiết kế",
+   "sortOrder": 59
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Bình Yên",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Nhóm KD MISA AMIS Kế toán 03",
+   "sortOrder": 60
+  },
+  {
+   "year": 2024,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Cẩm Duyên",
+   "position": "Trưởng phòng chuyển giao",
+   "unit": "Phòng chuyển giao",
+   "sortOrder": 61
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Hiền",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng KD sản phẩm CUKCUK 01 - HAN",
+   "sortOrder": 62
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Hà Phương",
+   "position": "Nhân viên hỗ trợ",
+   "unit": "Nhóm TCKT DN 03",
+   "sortOrder": 63
+  },
+  {
+   "year": 2024,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Kim Yến",
+   "position": "Trưởng phòng kế toán",
+   "unit": "Phòng Kế toán",
+   "sortOrder": 64
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Ngọc",
+   "position": "Nhân viên Kế toán",
+   "unit": "Phòng Kế toán",
+   "sortOrder": 65
+  },
+  {
+   "year": 2024,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Đình Long",
+   "position": "Lập trình viên",
+   "unit": "Dự án AMIS Kho",
+   "sortOrder": 66
+  },
+  {
+   "year": 2024,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Đỗ Trung Kiên",
+   "position": "Quản lý thi công",
+   "unit": "Dự án iVAN",
+   "sortOrder": 67
+  },
+  {
+   "year": 2025,
+   "award": "Cây kèn vàng",
+   "fullName": "Bùi Thị Lương",
+   "position": "Nhân viên Xúc tiến",
+   "unit": "Nhóm KD HCSN 07",
+   "sortOrder": 1
+  },
+  {
+   "year": 2025,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Viết Long",
+   "position": "Nhân viên Quản trị mạng",
+   "unit": "Phòng HCTH",
+   "sortOrder": 2
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Văn Quyết",
+   "position": "Lập trình viên",
+   "unit": "Dự án AMIS Kho",
+   "sortOrder": 3
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Văn Thắng",
+   "position": "Lập trình viên",
+   "unit": "Dự án eShop V2 (nhóm 01)",
+   "sortOrder": 4
+  },
+  {
+   "year": 2025,
+   "award": "Mũi tên vàng",
+   "fullName": "Ngô Thị Vân",
+   "position": "Trưởng nhóm Kinh doanh",
+   "unit": "Nhóm KD HCSN 09",
+   "sortOrder": 5
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Phương Quỳnh Trang",
+   "position": "Nhân viên phát triển đối tác cá nhân",
+   "unit": "Phòng phát triển đối tác cá nhân - MISA ASP",
+   "sortOrder": 6
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Thị Kim Chung",
+   "position": "Nhân viên CSKH",
+   "unit": "Nhóm CS 02",
+   "sortOrder": 7
+  },
+  {
+   "year": 2025,
+   "award": "Mũi tên vàng",
+   "fullName": "Phạm Tiến Thành Đạt",
+   "position": "Quản lý thi công",
+   "unit": "Dự án AMIS OneAI",
+   "sortOrder": 8
+  },
+  {
+   "year": 2025,
+   "award": "Cây kèn vàng",
+   "fullName": "Phạm Văn Linh",
+   "position": "Lập trình viên",
+   "unit": "Dự án Cukcuk W&D (TTVN)",
+   "sortOrder": 9
+  },
+  {
+   "year": 2025,
+   "award": "Mũi tên vàng",
+   "fullName": "Phạm Đình Thiện",
+   "position": "Trưởng nhóm lập trình",
+   "unit": "Dự án AMIS C&B",
+   "sortOrder": 10
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Phạm Đức Mạnh",
+   "position": "Lập trình viên",
+   "unit": "Dự án MISA Platform",
+   "sortOrder": 11
+  },
+  {
+   "year": 2025,
+   "award": "Mũi tên vàng",
+   "fullName": "Thái Ngọc Huỳnh",
+   "position": "Quản lý kinh doanh",
+   "unit": "Nhóm KD sản phẩm Lending Doanh nghiệp",
+   "sortOrder": 12
+  },
+  {
+   "year": 2025,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Trương Thị Lin",
+   "position": "Trưởng phòng phát triển đối tác HKD",
+   "unit": "Phòng phát triển đối tác HKD 01 - Hồ Chí Minh",
+   "sortOrder": 13
+  },
+  {
+   "year": 2025,
+   "award": "Mũi tên vàng",
+   "fullName": "Trần Thị Thảo",
+   "position": "Trưởng nhóm nghiên cứu TT&SP",
+   "unit": "Ban Nghiên cứu Thị trường & Sản phẩm",
+   "sortOrder": 14
+  },
+  {
+   "year": 2025,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Trần Trung",
+   "position": "Phó Giám đốc Khối sản phẩm",
+   "unit": "Ban Giám đốc Khối SP Doanh nghiệp",
+   "sortOrder": 15
+  },
+  {
+   "year": 2025,
+   "award": "Bút nghiên vàng",
+   "fullName": "Trần Văn Huân",
+   "position": "Giám đốc thi công",
+   "unit": "Ban giám đốc khối sản xuất",
+   "sortOrder": 16
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Trịnh Bảo Ngọc",
+   "position": "Lập trình viên",
+   "unit": "Dự án Quản lý ngân sách nhà nước BUMAS Địa phương",
+   "sortOrder": 17
+  },
+  {
+   "year": 2025,
+   "award": "Tinh kỳ vàng",
+   "fullName": "Trịnh Hoàng Anh Tuấn",
+   "position": "Giám đốc TTKD",
+   "unit": "Ban giám đốc TTKD Bán thêm",
+   "sortOrder": 18
+  },
+  {
+   "year": 2025,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Tô Xuân Lợi",
+   "position": "Quản lý kinh doanh",
+   "unit": "Phòng KD sản phẩm ESHOP 01 - HCM",
+   "sortOrder": 19
+  },
+  {
+   "year": 2025,
+   "award": "Cây kèn vàng",
+   "fullName": "Võ Thị Yến Nhi",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Nhóm KD MISA AMIS Kế toán 02",
+   "sortOrder": 20
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Vũ Thị Kim Dung",
+   "position": "Nhân viên Xúc tiến",
+   "unit": "Nhóm KD HCSN 09",
+   "sortOrder": 21
+  },
+  {
+   "year": 2025,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Vũ Đức Thắng",
+   "position": "Trưởng phòng Kinh doanh",
+   "unit": "Phòng KD HCSN 03",
+   "sortOrder": 22
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Vương Văn An",
+   "position": "Lập trình viên",
+   "unit": "Dự án MISA Automation Sales",
+   "sortOrder": 23
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Đinh Thị Mơ",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng KD Bán mới KTDN 08",
+   "sortOrder": 24
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Đặng Bình An",
+   "position": "Nhân viên An ninh thông tin",
+   "unit": "Ban An Ninh thông tin",
+   "sortOrder": 25
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Đặng Thị Hồng Phương",
+   "position": "Nhân viên hỗ trợ",
+   "unit": "Nhóm hỗ trợ giải pháp TCKT HCSN 01",
+   "sortOrder": 26
+  },
+  {
+   "year": 2025,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Trung Anh Phụng",
+   "position": "Quản lý Marketing Sản phẩm",
+   "unit": "Nhóm Marketing SP Kế toán",
+   "sortOrder": 27
+  },
+  {
+   "year": 2025,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Đỗ Thị Thảo",
+   "position": "Quản lý kinh doanh (chuyển đổi)",
+   "unit": "Phòng KD chuyển đổi GPKT",
+   "sortOrder": 28
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Ánh",
+   "position": "Nhân viên Quản lý khách hàng",
+   "unit": "Nhóm Quản lý khách hàng 02",
+   "sortOrder": 29
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thanh Thúy",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng KD Bán mới KTDN 05",
+   "sortOrder": 30
+  },
+  {
+   "year": 2025,
+   "award": "Ấn kiếm vàng",
+   "fullName": "Bùi Thị Trang",
+   "position": "Giám đốc Khối kinh doanh",
+   "unit": "Ban giám đốc khối Giải pháp bán lẻ",
+   "sortOrder": 31
+  },
+  {
+   "year": 2025,
+   "award": "Mũi tên vàng",
+   "fullName": "Bùi Văn Linh",
+   "position": "Quản lý kinh doanh",
+   "unit": "Phòng KD meInvoice dự án",
+   "sortOrder": 32
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Bùi Ánh Tuyết",
+   "position": "Nhân viên hỗ trợ",
+   "unit": "Nhóm TCKT DN 10",
+   "sortOrder": 33
+  },
+  {
+   "year": 2025,
+   "award": "Mũi tên vàng",
+   "fullName": "Chu Thị Kim Anh",
+   "position": "Trưởng nhóm hỗ trợ",
+   "unit": "Nhóm TCKT DN 03",
+   "sortOrder": 34
+  },
+  {
+   "year": 2025,
+   "award": "Huy chương sáng tạo",
+   "fullName": "Hoàng Thị Khánh Huyền",
+   "position": "Principal Social",
+   "unit": "Phòng Inbound Marketing",
+   "sortOrder": 35
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Hoàng Thị Kim Liên",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Nhóm KD Giải pháp kế toán 01",
+   "sortOrder": 36
+  },
+  {
+   "year": 2025,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Hoàng Thị Quỳnh Thư",
+   "position": "Trưởng phòng phát triển đối tác cá nhân",
+   "unit": "Phòng phát triển đối tác cá nhân - MISA ASP",
+   "sortOrder": 37
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Huỳnh Vĩ Thành",
+   "position": "Nhân viên Tư vấn tài chính",
+   "unit": "Nhóm KD sản phẩm Lending Doanh nghiệp",
+   "sortOrder": 38
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Hà Phạm Hải Âu",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng bán thêm GP HDDT 02",
+   "sortOrder": 39
+  },
+  {
+   "year": 2025,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Lê Thu Thủy",
+   "position": "Quản lý kinh doanh",
+   "unit": "Phòng KD Bán mới KTDN 05",
+   "sortOrder": 40
+  },
+  {
+   "year": 2025,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Lê Thị Liên",
+   "position": "Quản lý kinh doanh",
+   "unit": "Nhóm KD Giải pháp kế toán 01",
+   "sortOrder": 41
+  },
+  {
+   "year": 2025,
+   "award": "Cây kèn vàng",
+   "fullName": "Lê Tiến Thành",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Nhóm KD Giải pháp ký điện tử",
+   "sortOrder": 42
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Lại Thị Mai Chi",
+   "position": "Nhân viên Marketing",
+   "unit": "Nhóm Marketing Nền tảng ASP",
+   "sortOrder": 43
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Nghiêm Phú Thiết",
+   "position": "Kiến trúc sư",
+   "unit": "Dự án MISA aiSell Platform",
+   "sortOrder": 44
+  },
+  {
+   "year": 2025,
+   "award": "Sản phẩm vàng",
+   "fullName": "Nguyễn Diệu Linh",
+   "position": "Giám đốc sản phẩm",
+   "unit": "Sản phẩm eShop V2 (TTVN)",
+   "sortOrder": 45
+  },
+  {
+   "year": 2025,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Hữu Thắng",
+   "position": "Quản lý thi công",
+   "unit": "Dự án AMIS weSign",
+   "sortOrder": 46
+  },
+  {
+   "year": 2025,
+   "award": "Ấn kiếm Ngọc",
+   "fullName": "Nguyễn Phi Nghị",
+   "position": "Giám đốc Khối kinh doanh",
+   "unit": "Ban giám đốc Khối Doanh nghiệp nhỏ",
+   "sortOrder": 47
+  },
+  {
+   "year": 2025,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Quang Bình",
+   "position": "Q. Trưởng phòng Kinh doanh",
+   "unit": "Phòng KD HCSN 04",
+   "sortOrder": 48
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thanh Trúc",
+   "position": "Nhân viên Xúc tiến",
+   "unit": "Nhóm KD HCSN 06",
+   "sortOrder": 49
+  },
+  {
+   "year": 2025,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị An",
+   "position": "Quản lý thi công",
+   "unit": "Dự án eShop V2 (nhóm 01)",
+   "sortOrder": 50
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Hà",
+   "position": "Nhân viên Hỗ trợ kỹ thuật",
+   "unit": "Phòng Hỗ trợ kỹ thuật",
+   "sortOrder": 51
+  },
+  {
+   "year": 2025,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Hà Trang",
+   "position": "Trưởng phòng PR",
+   "unit": "Phòng Quan hệ cộng đồng - Tổng công ty",
+   "sortOrder": 52
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Hải Yến",
+   "position": "Trợ lý kinh doanh",
+   "unit": "Ban Quản lý kinh doanh - Khối DN",
+   "sortOrder": 53
+  },
+  {
+   "year": 2025,
+   "award": "Mũi tên vàng",
+   "fullName": "Nguyễn Thị Khánh",
+   "position": "Trưởng nhóm kiểm soát chất lượng",
+   "unit": "Dự án AMIS Kế toán",
+   "sortOrder": 54
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Kim Quyên",
+   "position": "Nhân viên Quản lý khách hàng",
+   "unit": "Nhóm Quản lý khách hàng 03",
+   "sortOrder": 55
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Trang",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng bán thêm GP HDDT 02",
+   "sortOrder": 56
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Đỗ Đức Thiện",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng KD sản phẩm ESHOP 01 - HAN",
+   "sortOrder": 57
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Dương Thị Phương",
+   "position": "Nhân viên phát triển đối tác",
+   "unit": "Phòng phát triển đối tác HKD - Buôn Ma Thuột",
+   "sortOrder": 58
+  },
+  {
+   "year": 2025,
+   "award": "Mũi tên vàng",
+   "fullName": "Lê Thị Mộng Thùy",
+   "position": "Quản lý kinh doanh",
+   "unit": "Phòng KD sản phẩm ESHOP 01 - DNG",
+   "sortOrder": 59
+  },
+  {
+   "year": 2025,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Lê Thị Ngọc",
+   "position": "Quản lý kinh doanh (Bán thêm)",
+   "unit": "Nhóm Quản lý",
+   "sortOrder": 60
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Lê Thị Thủy Tiên",
+   "position": "Q. Quản lý kinh doanh",
+   "unit": "Phòng KD Bán mới GPKT 02",
+   "sortOrder": 61
+  },
+  {
+   "year": 2025,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Bá Ngọc",
+   "position": "Nhân viên Triển khai và CSKH",
+   "unit": "Nhóm Triển khai & CSKH",
+   "sortOrder": 62
+  },
+  {
+   "year": 2025,
+   "award": "Cây kèn vàng",
+   "fullName": "Nguyễn Huỳnh Như",
+   "position": "Nhân viên Triển khai và CSKH",
+   "unit": "Nhóm Triển khai & CSKH",
+   "sortOrder": 63
+  },
+  {
+   "year": 2025,
+   "award": "Thanh kiếm vàng",
+   "fullName": "Nguyễn Thị Thanh Bình",
+   "position": "Phó phòng hỗ trợ",
+   "unit": "Phòng Hỗ trợ giải pháp TCKT DN",
+   "sortOrder": 64
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Nguyễn Thị Thảo",
+   "position": "Nhân viên Xúc tiến",
+   "unit": "Nhóm KD HCSN",
+   "sortOrder": 65
+  },
+  {
+   "year": 2025,
+   "award": "Chiến binh vàng",
+   "fullName": "Trần Thị Thu Hiền",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Phòng KD sản phẩm CUKCUK 01 - DNG",
+   "sortOrder": 66
+  },
+  {
+   "year": 2025,
+   "award": "Cây kèn vàng",
+   "fullName": "Võ Thị Thu Hiền",
+   "position": "Nhân viên Tư vấn bán hàng",
+   "unit": "Nhóm KD Bán thêm GP KTDN",
+   "sortOrder": 67
+  }
+ ]
+}

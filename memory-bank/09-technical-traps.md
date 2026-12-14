@@ -1,0 +1,16 @@
+# 09. Bẫy kỹ thuật đã gặp
+
+| Hiện tượng | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| Logo/khiên bị méo | Ảnh có thuộc tính `height` cố định, CSS chỉ đổi `width` | Global `img { height: auto }`; luôn ghi đúng width/height gốc (lib/kv.js); ảnh bị khống chế cả 2 chiều thì dùng `object-fit: contain` |
+| Chữ vàng nhiều dòng: dòng 2 sẫm hơn dòng 1 | Gradient `background-clip: text` trải theo cả khối | `background-size: 100% 1.2em; repeat-y` + `line-height: 1.2` |
+| Kiểm tra animation trong tab trình duyệt ẩn: phần tử đứng ở trạng thái đầu | Trang ẩn không chạy requestAnimationFrame nên GSAP dừng | Khi QA bằng công cụ tự động, chèn CSS `!important` ép trạng thái cuối; không sửa code vì lý do này |
+| Bài vừa đăng trả 404 trong <1 giây | Cột DATETIME làm tròn mili-giây **lên** giây kế tiếp → `published_at` lớn hơn `UTC_TIMESTAMP()` | `publishedAt.setMilliseconds(0)` trong `post.service.normalizeInput` |
+| Tiêu đề bài tràn ngang trên mobile | Quy tắc nối số với từ sau đã nối cả năm "2026 chính" thành khối dài | Chỉ nối số ≤3 chữ số (`lib/text.js`) |
+| Chữ "2026" ở hero bị cắt | `overflow: hidden` của dòng reveal | Dùng `clip-path: inset(...)` có biên âm |
+| Ngắt "phía / sau", "thăng tiến / nghề nghiệp" | Trình duyệt ngắt theo khoảng trắng | Thêm từ ghép vào `PHRASES` |
+| Ô ghép giải năm 2012/2013 bị trống | Excel gộp ô (merged cell) | Parser mang giá trị giải từ dòng trên xuống |
+| `express-rate-limit` cảnh báo | Bản 8 bỏ default export | `const { rateLimit } = require(...)` |
+| Cổng 8080 bận trên máy dev | Dịch vụ khác | `BACKEND_PORT=8140`, `FRONTEND_PORT=3140` trong `.env` |
+| Nhập thư mục Drive báo 0 file dù thư mục có file Excel | Bộ lọc thư mục chỉ nhận ảnh/PDF/MP4, lệch với upload thường; file bị loại không được báo | Dùng chung danh sách định dạng với upload, trả file không hỗ trợ vào `skipped` kèm lý do |
+| Dừng `next dev` nhưng cổng vẫn bận | Tiến trình con `start-server.js` còn sống | Tìm PID theo cổng rồi dừng |

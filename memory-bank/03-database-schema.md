@@ -1,0 +1,23 @@
+# 03. Cơ sở dữ liệu
+
+Migration: `backend/migrations/*.sql`, chạy bởi `scripts/migrate.js` (khoá `GET_LOCK` để nhiều instance khởi động cùng lúc không đụng nhau; bảng `schema_migrations` ghi file đã chạy). Container BE chạy migrate trước khi start.
+
+| Bảng | Vai trò | Ghi chú |
+|---|---|---|
+| users | Tài khoản CMS | `role` admin/editor, `token_version` để thu hồi JWT |
+| media | File đã lưu | `source` upload/gdrive/seed, `source_ref` = Drive file ID (chống nhập trùng) |
+| categories | Chuyên mục | `layout` news/video/story, `parent_id`, `show_on_home`, `is_visible` |
+| posts | Bài viết | `status` draft/published, `published_at` (hẹn giờ), `is_featured`, `video_url`, `view_count` |
+| post_attachments | File đính kèm bài | PK (post_id, media_id), cascade |
+| awards | 11 hạng mục giải | `icon_media_id`, `sort_order` theo tài liệu |
+| laureates | Người đạt giải | `year`, `award_id`, `full_name`, `position`, `unit`, `photo_media_id`, `quote` |
+| gallery_items | Thư viện ảnh | `year`, `caption`, `is_visible` |
+| site_settings | Cấu hình dạng key-value | Chỉ nhận key trong `SETTING_DEFAULTS` (catalog.service.js) |
+| audit_logs | Nhật ký thao tác ghi | user, action, entity, ip |
+
+Mọi thời gian lưu UTC (`timezone: 'Z'` trong pool). FE hiển thị theo Asia/Ho_Chi_Minh.
+
+## Seed (`npm run seed`, idempotent)
+`docker compose --profile tools run --rm seed`: tạo admin từ `ADMIN_EMAIL/ADMIN_PASSWORD`, 11 giải kèm icon, 720 người đạt giải, 4 chuyên mục, 7 bài mẫu, 7 ảnh thư viện (chú thích "ảnh minh hoạ"). Bài và ảnh mẫu là ảnh AI — cần thay bằng ảnh thật.
+
+Không nhập mã nhân viên và cờ "đã nghỉ việc" từ file Excel (dữ liệu nhân sự, không cần cho trang công khai).

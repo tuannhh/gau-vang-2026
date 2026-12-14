@@ -1,0 +1,178 @@
+'use strict';
+/** API quản trị CMS — mọi route yêu cầu đăng nhập + header CSRF; quyền theo vai trò (admin/editor). */
+const express = require('express');
+const multer = require('multer');
+const config = require('../config');
+const posts = require('../services/post.service');
+const catalog = require('../services/catalog.service');
+const laureates = require('../services/laureate.service');
+const mediaSvc = require('../services/media.service');
+const auth = require('../services/auth.service');
+const users = require('../repositories/user.repo');
+const { audit } = require('../repositories/misc.repo');
+const { requireAuth, requireRole, requireCsrfHeader, auditTrail } = require('../middleware');
+const { parse, z, id, optionalId, pageQuery } = require('../common/validate');
+const { badRequest } = require('../common/errors');
+
+const router = express.Router();
+router.use(requireAuth, requireCsrfHeader);
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: config.storage.maxUploadMb * 1024 * 1024, files: 10 },
+});
+
+const idParam = (req) => parse(z.object({ id }), req.params).id;
+const bool = z.coerce.boolean().default(false);
+const text = (max) => z.string().trim().max(max);
+const created = (res, data) => { res.locals.createdId = data?.id; res.status(201).json({ data }); };
+
+// ---------------- Tổng quan ----------------
+router.get('/dashboard', async (req, res) => {
+  const [p, cats, l, recent] = await Promise.all([
+    posts.adminList({ page: 1, limit: 5 }),
+    catalog.listCategories(),
+    laureates.stats(),
+    audit.recent(10),
+  ]);
+  res.json({ data: { postTotal: p.meta.total, recentPosts: p.data, categoryTotal: cats.length, laureates: l, recentActivity: recent } });
+});
+
+// ---------------- Chuyên mục ----------------
+const categorySchema = z.object({
+  name: text(120).min(1, 'Cần nhập tên chuyên mục'),
+  slug: text(160).optional().default(''),
+  description: text(500).optional().nullable(),
+  parentId: optionalId,
+  layout: z.enum(['news', 'video', 'story']).default('news'),
+  sortOrder: z.coerce.number().int().min(-9999).max(9999).default(0),
+  isVisible: bool,
+  showOnHome: bool,
+});
+router.use('/categories', auditTrail('category'));
+router.get('/categories', async (req, res) => res.json({ data: await catalog.listCategories() }));
+router.post('/categories', async (req, res) => created(res, await catalog.saveCategory(0, parse(categorySchema, req.body))));
+router.put('/categories/:id', async (req, res) => res.json({ data: await catalog.saveCategory(idParam(req), parse(categorySchema, req.body)) }));
+router.delete('/categories/:id', async (req, res) => { await catalog.removeCategory(idParam(req)); res.status(204).end(); });
+
+// ---------------- Bài viết ----------------
+const postSchema = z.object({
+  title: text(255).min(1, 'Cần nhập tiêu đề'),
+  slug: text(190).optional().default(''),
+  excerpt: text(600).optional().nullable(),
+  contentHtml: z.string().max(2_000_000).optional().default(''),
+  categoryId: optionalId,
+  coverMediaId: optionalId,
+  videoUrl: z.union([z.string().trim().url('Link video không hợp lệ').max(500), z.literal(''), z.null()]).optional().transform((v) => v || null),
+  status: z.enum(['draft', 'published']).default('draft'),
+  isFeatured: bool,
+  publishedAt: z.union([z.string().datetime({ offset: true }), z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/), z.literal(''), z.null()]).optional().transform((v) => v || null),
+  attachmentIds: z.array(z.coerce.number().int().positive()).max(30).optional().default([]),
+});
+router.use('/posts', auditTrail('post'));
+router.get('/posts', async (req, res) => {
+  const q = parse(pageQuery.extend({ q: text(100).optional(), status: z.enum(['draft', 'published']).optional(), categoryId: z.coerce.number().int().positive().optional() }), req.query);
+  res.json(await posts.adminList(q));
+});
+router.get('/posts/:id', async (req, res) => res.json({ data: await posts.detail(idParam(req)) }));
+router.post('/posts', async (req, res) => created(res, await posts.create(parse(postSchema, req.body), req.user.id)));
+router.put('/posts/:id', async (req, res) => res.json({ data: await posts.update(idParam(req), parse(postSchema, req.body)) }));
+router.delete('/posts/:id', async (req, res) => { await posts.remove(idParam(req)); res.status(204).end(); });
+
+// ---------------- Thư viện file / Google Drive ----------------
+router.use('/media', auditTrail('media'));
+router.get('/media', async (req, res) => {
+  const q = parse(pageQuery.extend({ q: text(100).optional(), type: z.enum(['image', 'file']).optional(), limit: z.coerce.number().int().min(1).max(100).default(30) }), req.query);
+  res.json(await mediaSvc.list(q));
+});
+router.post('/media', upload.array('files', 10), async (req, res) => {
+  if (!req.files?.length) throw badRequest('Chưa chọn file');
+  const out = [];
+  for (const f of req.files) out.push(await mediaSvc.upload(f, req.user.id));
+  res.status(201).json({ data: out });
+});
+router.post('/media/import-drive', async (req, res) => {
+  const { url } = parse(z.object({ url: text(500).min(10, 'Cần dán link Google Drive') }), req.body);
+  res.status(201).json({ data: await mediaSvc.importFromDrive(url, req.user.id) });
+});
+router.patch('/media/:id', async (req, res) => {
+  const { altText } = parse(z.object({ altText: text(255).optional().nullable() }), req.body);
+  res.json({ data: await mediaSvc.updateAlt(idParam(req), altText) });
+});
+router.delete('/media/:id', async (req, res) => { await mediaSvc.remove(idParam(req)); res.status(204).end(); });
+
+// ---------------- Giải thưởng ----------------
+const awardSchema = z.object({
+  name: text(120).min(1, 'Cần nhập tên giải'),
+  slug: text(160).optional().default(''),
+  description: text(600).optional().nullable(),
+  iconMediaId: optionalId,
+  sortOrder: z.coerce.number().int().min(-9999).max(9999).default(0),
+});
+router.use('/awards', auditTrail('award'));
+router.get('/awards', async (req, res) => res.json({ data: await catalog.listAwards() }));
+router.post('/awards', async (req, res) => created(res, await catalog.saveAward(0, parse(awardSchema, req.body))));
+router.put('/awards/:id', async (req, res) => res.json({ data: await catalog.saveAward(idParam(req), parse(awardSchema, req.body)) }));
+router.delete('/awards/:id', async (req, res) => { await catalog.removeAward(idParam(req)); res.status(204).end(); });
+
+// ---------------- Người đạt giải ----------------
+const laureateSchema = z.object({
+  year: z.coerce.number().int().min(2000).max(2100),
+  awardId: id,
+  fullName: text(160).min(1, 'Cần nhập họ tên'),
+  position: text(300).optional().nullable(),
+  unit: text(300).optional().nullable(),
+  photoMediaId: optionalId,
+  quote: text(500).optional().nullable(),
+  sortOrder: z.coerce.number().int().min(0).max(99999).default(0),
+});
+router.use('/laureates', auditTrail('laureate'));
+router.get('/laureates', async (req, res) => {
+  const q = parse(pageQuery.extend({ year: z.coerce.number().int().optional(), awardId: z.coerce.number().int().positive().optional(), q: text(100).optional(), limit: z.coerce.number().int().min(1).max(100).default(30) }), req.query);
+  res.json(await laureates.list(q));
+});
+router.get('/laureates/years', async (req, res) => res.json({ data: await laureates.years() }));
+router.post('/laureates', async (req, res) => created(res, await laureates.create(parse(laureateSchema, req.body))));
+router.put('/laureates/:id', async (req, res) => res.json({ data: await laureates.update(idParam(req), parse(laureateSchema, req.body)) }));
+router.delete('/laureates/:id', async (req, res) => { await laureates.remove(idParam(req)); res.status(204).end(); });
+
+// ---------------- Thư viện ảnh ----------------
+const gallerySchema = z.object({
+  year: z.union([z.coerce.number().int().min(2000).max(2100), z.null()]).optional(),
+  mediaId: id,
+  caption: text(300).optional().nullable(),
+  sortOrder: z.coerce.number().int().min(-9999).max(9999).default(0),
+  isVisible: bool,
+});
+router.use('/gallery', auditTrail('gallery'));
+router.get('/gallery', async (req, res) => res.json({ data: await catalog.listGallery({}) }));
+router.post('/gallery', async (req, res) => created(res, await catalog.saveGallery(0, parse(gallerySchema, req.body))));
+router.put('/gallery/:id', async (req, res) => res.json({ data: await catalog.saveGallery(idParam(req), parse(gallerySchema, req.body)) }));
+router.delete('/gallery/:id', async (req, res) => { await catalog.removeGallery(idParam(req)); res.status(204).end(); });
+
+// ---------------- Cài đặt site (chỉ admin) ----------------
+router.get('/settings', async (req, res) => res.json({ data: await catalog.getSettings() }));
+router.put('/settings', requireRole('admin'), auditTrail('settings'), async (req, res) => {
+  const body = parse(z.record(z.string().max(80), z.union([z.string().max(5000), z.number(), z.null()])), req.body);
+  res.json({ data: await catalog.saveSettings(body) });
+});
+
+// ---------------- Người dùng (chỉ admin) ----------------
+const userCreate = z.object({
+  email: z.string().trim().email('Email không hợp lệ').max(190),
+  displayName: text(120).min(1, 'Cần nhập tên hiển thị'),
+  role: z.enum(['admin', 'editor']).default('editor'),
+  password: z.string().min(10, 'Mật khẩu tối thiểu 10 ký tự').max(200),
+});
+const userUpdate = z.object({
+  displayName: text(120).min(1),
+  role: z.enum(['admin', 'editor']),
+  isActive: bool,
+  password: z.union([z.string().min(10, 'Mật khẩu tối thiểu 10 ký tự').max(200), z.literal('')]).optional(),
+});
+router.use('/users', requireRole('admin'), auditTrail('user'));
+router.get('/users', async (req, res) => res.json({ data: await users.list() }));
+router.post('/users', async (req, res) => created(res, await auth.createUser(parse(userCreate, req.body))));
+router.put('/users/:id', async (req, res) => res.json({ data: await auth.updateUser(req.user.id, idParam(req), parse(userUpdate, req.body)) }));
+
+module.exports = router;

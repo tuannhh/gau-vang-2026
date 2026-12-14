@@ -1,0 +1,116 @@
+'use strict';
+const posts = require('../repositories/post.repo');
+const categories = require('../repositories/category.repo');
+const mediaRepo = require('../repositories/media.repo');
+const storage = require('../storage');
+const { cleanHtml, slugify, toEmbedUrl } = require('../common/text');
+const { paged, offsetOf } = require('../common/pagination');
+const { notFound, badRequest } = require('../common/errors');
+
+function toListDto(p) {
+  return {
+    id: p.id,
+    title: p.title,
+    slug: p.slug,
+    excerpt: p.excerpt,
+    status: p.status,
+    isFeatured: !!p.isFeatured,
+    publishedAt: p.publishedAt,
+    updatedAt: p.updatedAt,
+    viewCount: p.viewCount,
+    videoUrl: p.videoUrl,
+    videoEmbedUrl: toEmbedUrl(p.videoUrl),
+    category: p.categoryId ? { id: p.categoryId, name: p.categoryName, slug: p.categorySlug, layout: p.categoryLayout } : null,
+    cover: p.coverKey ? { url: storage.publicUrl(p.coverKey), alt: p.coverAlt || p.title, width: p.coverWidth, height: p.coverHeight } : null,
+  };
+}
+
+async function uniqueSlug(base, exceptId) {
+  const root = slugify(base) || 'bai-viet';
+  let slug = root;
+  for (let i = 2; await posts.slugExists(slug, exceptId); i++) slug = `${root}-${i}`;
+  return slug;
+}
+
+async function normalizeInput(input, exceptId = 0) {
+  if (input.categoryId && !(await categories.findById(input.categoryId))) throw badRequest('Chuyên mục không tồn tại');
+  if (input.coverMediaId) {
+    const m = await mediaRepo.findById(input.coverMediaId);
+    if (!m || !m.mimeType.startsWith('image/')) throw badRequest('Ảnh bìa không hợp lệ');
+  }
+  if (input.videoUrl && !toEmbedUrl(input.videoUrl)) throw badRequest('Link video chỉ hỗ trợ YouTube hoặc Google Drive');
+  const slug = input.slug ? await uniqueSlug(input.slug, exceptId) : await uniqueSlug(input.title, exceptId);
+  let publishedAt = input.publishedAt ? new Date(input.publishedAt) : null;
+  if (input.status === 'published' && !publishedAt) publishedAt = new Date();
+  // Cột DATETIME làm tròn mili-giây lên giây kế tiếp → bài vừa đăng có thể "ở tương lai" vài trăm ms.
+  if (publishedAt) publishedAt.setMilliseconds(0);
+  return { ...input, slug, contentHtml: cleanHtml(input.contentHtml), publishedAt };
+}
+
+async function setAttachments(postId, ids = []) {
+  const unique = [...new Set(ids)].slice(0, 30);
+  for (const mid of unique) if (!(await mediaRepo.findById(mid))) throw badRequest(`File đính kèm #${mid} không tồn tại`);
+  await posts.replaceAttachments(postId, unique);
+}
+
+async function detail(id) {
+  const p = await posts.findById(id);
+  if (!p) throw notFound('Không tìm thấy bài viết');
+  const files = await posts.attachments(id);
+  return { ...toListDto(p), contentHtml: p.contentHtml, coverMediaId: p.coverMediaId, attachments: files.map((f) => ({ ...f, url: storage.publicUrl(f.storageKey) })) };
+}
+
+module.exports = {
+  toListDto,
+  async adminList({ q, status, categoryId, page, limit }) {
+    const { rows, total } = await posts.listPlain({ q, status, categoryId }, { limit, offset: offsetOf(page, limit), sort: 'updated' });
+    return paged(rows.map(toListDto), total, page, limit);
+  },
+  detail,
+  async create(input, userId) {
+    const data = await normalizeInput(input);
+    const id = await posts.create({ ...data, authorId: userId });
+    await setAttachments(id, input.attachmentIds);
+    return detail(id);
+  },
+  async update(id, input) {
+    if (!(await posts.findById(id))) throw notFound('Không tìm thấy bài viết');
+    const data = await normalizeInput(input, id);
+    await posts.update(id, data);
+    await setAttachments(id, input.attachmentIds);
+    return detail(id);
+  },
+  async remove(id) {
+    if (!(await posts.findById(id))) throw notFound('Không tìm thấy bài viết');
+    await posts.remove(id);
+  },
+
+  // ---- Public ----
+  async publicList({ categorySlug, featured, q, page, limit, excludeId }) {
+    let categoryIds;
+    if (categorySlug) {
+      const cat = await categories.findBySlug(categorySlug);
+      if (!cat || !cat.isVisible) throw notFound('Không tìm thấy chuyên mục');
+      const children = (await categories.list({ visibleOnly: true })).filter((c) => c.parentId === cat.id).map((c) => c.id);
+      categoryIds = [cat.id, ...children];
+    }
+    const { rows, total } = await posts.list({ publicOnly: true, categoryIds, featured, q, excludeId }, { limit, offset: offsetOf(page, limit) });
+    return paged(rows.map(toListDto), total, page, limit);
+  },
+  async publicDetail(slug) {
+    const p = await posts.findPublicBySlug(slug);
+    if (!p) throw notFound('Không tìm thấy bài viết');
+    posts.incrementView(p.id).catch(() => {});
+    const files = await posts.attachments(p.id);
+    const related = await posts.list(
+      { publicOnly: true, categoryId: p.categoryId || undefined, excludeId: p.id },
+      { limit: 4, offset: 0 },
+    );
+    return {
+      ...toListDto(p),
+      contentHtml: p.contentHtml,
+      attachments: files.map((f) => ({ id: f.id, name: f.originalName, mimeType: f.mimeType, sizeBytes: f.sizeBytes, url: storage.publicUrl(f.storageKey) })),
+      related: related.rows.map(toListDto),
+    };
+  },
+};
