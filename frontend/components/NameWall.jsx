@@ -4,7 +4,7 @@
 //   vệt sáng vàng quét qua, tên lấp lánh ngẫu nhiên.
 // - Tâm: chữ vàng 3D "GẤU VÀNG" dưới luồng đèn rọi. Cứ vài giây một cái tên trên tường bừng sáng, bay ra giữa
 //   sân khấu, phóng to kèm chữ vàng tên giải và năm. Bấm vào tên bất kỳ trên tường để đưa người đó lên sân khấu.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { SecTitle } from '@/components/Sections';
 import { KV, awardArt } from '@/lib/kv';
 
@@ -22,6 +22,24 @@ function groupPeople(names) {
   const people = [...map.values()];
   people.forEach((p) => p.honors.sort((a, b) => b.year - a.year)); // giải gần nhất đứng đầu
   return people;
+}
+
+/** [{ years: [...], awards: [...] }] theo năm tăng dần; 1 giải chỉ ghi 1 lần trong cùng năm. */
+function honorGroups(honors) {
+  const byYear = new Map();
+  for (const h of honors) {
+    const g = byYear.get(h.year) || { year: h.year, awards: [] };
+    if (!g.awards.some((a) => a.awardName === h.awardName)) g.awards.push(h);
+    byYear.set(h.year, g);
+  }
+  // Các năm có cùng (các) giải thì gộp: "Thanh kiếm vàng (năm 2012, 2013, 2017)"
+  const out = [];
+  for (const g of [...byYear.values()].sort((a, b) => a.year - b.year)) {
+    const sig = g.awards.map((x) => x.awardName).sort().join('|');
+    const same = out.find((o) => o.sig === sig);
+    if (same) same.years.push(g.year); else out.push({ sig, years: [g.year], awards: g.awards });
+  }
+  return out;
 }
 
 function shuffle(list) {
@@ -157,7 +175,8 @@ export default function NameWall({ names, summary }) {
 
   if (!names.length) return null;
   const p = feat?.person;
-  const years = p ? [...new Set(p.honors.map((h) => h.year))].sort((a, b) => a - b).join(' · ') : '';
+  // Gom các giải theo năm: "Chiến binh vàng (năm 2013), Thanh kiếm vàng (năm 2026)" hoặc "Chiến binh vàng, Huy chương sáng tạo (năm 2025)"
+  const groups = p ? honorGroups(p.honors) : [];
   return (
     <section className="section dark wall" aria-labelledby="wall-title">
       <img className="wall-bg" src="/kv/stage.jpg" alt="" width="2560" height="1589" loading="lazy" aria-hidden="true" />
@@ -195,12 +214,26 @@ export default function NameWall({ names, summary }) {
           </span>
           <div className="feat">
             <p className="feat-name" ref={featName}>
-              {p ? <span key={feat.key} className="feat-name-in">{p.fullName}</span> : ' '}
+              {p ? (
+                <span key={feat.key} className="feat-name-in">
+                  <img className="feat-shield" src={KV.shield.src} width={KV.shield.w} height={KV.shield.h} alt="" />
+                  <span className="feat-text">{p.fullName}</span>
+                </span>
+              ) : '\u00a0'}
             </p>
             {p ? (
               <div className="feat-meta" key={feat.key}>
-                <FeatAward honor={p.honors[0]} />
-                <span className="feat-year">{years}</span>
+                {groups.map((g) => (
+                  <span className="feat-group" key={g.sig}>
+                    {g.awards.map((h, j) => (
+                      <Fragment key={h.awardSlug || h.awardName}>
+                        {j > 0 ? <i className="feat-comma" aria-hidden="true">,</i> : null}
+                        <FeatAward honor={h} />
+                      </Fragment>
+                    ))}
+                    <span className="feat-year">Năm {g.years.join(', ')}</span>
+                  </span>
+                ))}
               </div>
             ) : <div className="feat-meta" />}
             {p && feat.key > 0 ? (

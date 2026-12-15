@@ -41,6 +41,10 @@
 - Người dùng thấy tường vinh danh ít tên, cố định và "chưa wow": làm lại thành màn LED toàn bộ 720 lượt (565 người) xáo ngẫu nhiên, tên được xướng bay ra sân khấu giữa kèm giải + năm. Bỏ loại trừ Bàn tay vàng khỏi tường.
 - 4 địa điểm còn lại: ban tổ chức chưa chốt, chưa nhập.
 
+## 2026-12-15 — Bản v6 (góp ý PR)
+- Bỏ pháo hoa, nền banner chỉ có bokeh/bụi/tia sáng nhẹ. Logo Gấu Vàng góc trái header cả khi ở banner; thu nhỏ tab MISA trên banner.
+- Tường vinh danh: khiên trước tên, hiện đủ các giải và năm của người đó. Album ảnh ghi "Năm 2025".
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

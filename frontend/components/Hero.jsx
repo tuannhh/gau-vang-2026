@@ -13,103 +13,86 @@ gsap.registerPlugin(ScrollTrigger);
 const Img = ({ a, alt = '', ...rest }) => <img src={a.src} width={a.w} height={a.h} alt={alt} {...rest} />;
 const AUTOPLAY_MS = 7000;
 
-/** Bụi vàng lơ lửng + pháo hoa bung trên bầu trời sân khấu — 1 canvas, dừng khi tab ẩn hoặc người dùng giảm chuyển động. */
+/** Nền sân khấu chuyển động thật nhẹ: đốm sáng bokeh trôi chậm + bụi vàng bay lên + vài tia sáng mảnh lướt qua.
+ *  1 canvas, dừng khi tab ẩn hoặc người dùng chọn giảm chuyển động. */
 function useSkyEffects(canvasRef) {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const ctx = canvas.getContext('2d');
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let w = 0; let h = 0; let raf = 0; let dust = []; let last = 0; let nextLaunch = 900;
-    const rockets = []; const sparks = []; const flashes = [];
-    const PALETTE = [[255, 226, 150], [255, 244, 214], [255, 200, 110], [170, 205, 255], [255, 236, 186]];
+    let w = 0; let h = 0; let raf = 0; let last = 0;
+    let dust = []; let orbs = []; const glints = []; let nextGlint = 2500;
+
+    // Vẽ sẵn 2 mẫu đốm sáng (vàng, xanh) rồi chỉ drawImage mỗi khung hình
+    const sprite = (rgb) => {
+      const c = document.createElement('canvas'); c.width = c.height = 128;
+      const g = c.getContext('2d').createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, `rgba(${rgb}, 1)`); g.addColorStop(0.45, `rgba(${rgb}, .45)`); g.addColorStop(1, `rgba(${rgb}, 0)`);
+      const x = c.getContext('2d'); x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+      return c;
+    };
+    const SPR = [sprite('255, 214, 140'), sprite('140, 185, 255'), sprite('255, 240, 210')];
 
     const resize = () => {
       w = canvas.clientWidth; h = canvas.clientHeight;
       canvas.width = w * dpr; canvas.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const count = Math.round(Math.min(80, (w * h) / 16000));
+      const count = Math.round(Math.min(70, (w * h) / 18000));
       dust = Array.from({ length: count }, () => ({
-        x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.6 + 0.4,
-        vy: -(Math.random() * 0.35 + 0.08), vx: (Math.random() - 0.5) * 0.18, tw: Math.random() * 6.28,
+        x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.5 + 0.4,
+        vy: -(Math.random() * 0.22 + 0.05), vx: (Math.random() - 0.5) * 0.12, tw: Math.random() * 6.28,
       }));
-    };
-
-    // Pháo bắn từ 2 cánh sân khấu, nổ ở nửa trên — tránh vùng chữ chính giữa để không che tiêu đề
-    const launch = () => {
-      const side = Math.random() < 0.5 ? -1 : 1;
-      const tx = w / 2 + side * w * (0.25 + Math.random() * 0.19);
-      const ty = h * (0.1 + Math.random() * 0.26);
-      const sx = tx + (Math.random() - 0.5) * w * 0.06;
-      const frames = 48 + Math.random() * 18;
-      rockets.push({ x: sx, y: h * 0.98, vx: (tx - sx) / frames, vy: (ty - h * 0.98) / frames, life: frames, color: PALETTE[Math.floor(Math.random() * PALETTE.length)] });
-    };
-    const burst = (x, y, color) => {
-      const n = 100 + Math.floor(Math.random() * 50);
-      const speed = Math.min(w, 1500) / 190;
-      flashes.push({ x, y, life: 1, r: speed * 9 });
-      const ring = Math.random() < 0.35; // vài quả nổ hình vòng tròn đều
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + Math.random() * 0.08;
-        const s = ring ? speed * (0.92 + Math.random() * 0.1) : speed * (0.25 + Math.random() * 0.85);
-        sparks.push({ x, y, px: x, py: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, decay: 0.007 + Math.random() * 0.008, color, glitter: Math.random() < 0.3 });
-      }
+      const n = w < 700 ? 9 : 16;
+      orbs = Array.from({ length: n }, (_, i) => ({
+        x: Math.random() * w, y: Math.random() * h * 0.8,
+        r: (w < 700 ? 18 : 26) + Math.random() * (w < 700 ? 40 : 70),
+        vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.08,
+        a: 0.05 + Math.random() * 0.1, ph: Math.random() * 6.28, sp: 0.004 + Math.random() * 0.006, s: SPR[i % 3],
+      }));
     };
 
     const draw = (t) => {
       const dt = Math.min(48, t - (last || t)); last = t;
+      const k = dt / 16.7; // giữ tốc độ như nhau trên màn 60/120Hz
       ctx.globalCompositeOperation = 'source-over';
       ctx.clearRect(0, 0, w, h);
       ctx.globalCompositeOperation = 'lighter';
 
+      for (const o of orbs) {
+        o.x += o.vx * k; o.y += o.vy * k; o.ph += o.sp * k;
+        if (o.x < -o.r) o.x = w + o.r; if (o.x > w + o.r) o.x = -o.r;
+        if (o.y < -o.r) o.y = h * 0.8; if (o.y > h * 0.85) o.y = -o.r;
+        ctx.globalAlpha = o.a * (0.55 + 0.45 * Math.sin(o.ph));
+        ctx.drawImage(o.s, o.x - o.r, o.y - o.r, o.r * 2, o.r * 2);
+      }
+      ctx.globalAlpha = 1;
+
       for (const p of dust) {
-        p.x += p.vx; p.y += p.vy; p.tw += 0.03;
+        p.x += p.vx * k; p.y += p.vy * k; p.tw += 0.025 * k;
         if (p.y < -8) { p.y = h + 8; p.x = Math.random() * w; }
-        const a = Math.max(0, 0.4 + Math.sin(p.tw) * 0.4);
-        ctx.fillStyle = `rgba(255, 215, 130, ${a * 0.7})`;
+        const a = Math.max(0, 0.35 + Math.sin(p.tw) * 0.35);
+        ctx.fillStyle = `rgba(255, 215, 130, ${a * 0.65})`;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
       }
 
-      nextLaunch -= dt;
-      if (nextLaunch <= 0) { launch(); if (Math.random() < 0.35) launch(); nextLaunch = 1100 + Math.random() * 1300; }
-
-      for (let i = rockets.length - 1; i >= 0; i--) {
-        const r = rockets[i];
-        r.x += r.vx; r.y += r.vy; r.life -= 1;
-        ctx.fillStyle = 'rgba(255, 236, 190, .9)';
-        ctx.beginPath(); ctx.arc(r.x, r.y, 1.6, 0, 6.283); ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 210, 140, .35)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(r.x, r.y); ctx.lineTo(r.x - r.vx * 6, r.y - r.vy * 6); ctx.stroke();
-        if (r.life <= 0) { burst(r.x, r.y, r.color); rockets.splice(i, 1); }
+      // Tia sáng mảnh lướt chéo qua nền, thưa (5–9 giây một lần), tránh vùng chữ chính giữa
+      nextGlint -= dt;
+      if (nextGlint <= 0) {
+        const side = Math.random() < 0.5 ? 0.06 : 0.62;
+        glints.push({ x: w * (side + Math.random() * 0.3), y: h * (0.05 + Math.random() * 0.3), len: 90 + Math.random() * 120, life: 0 });
+        nextGlint = 5000 + Math.random() * 4000;
       }
-
-      for (let i = flashes.length - 1; i >= 0; i--) {
-        const f = flashes[i];
-        f.life -= 0.06;
-        if (f.life <= 0) { flashes.splice(i, 1); continue; }
-        const g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
-        g.addColorStop(0, `rgba(255, 240, 200, ${0.55 * f.life})`);
-        g.addColorStop(1, 'rgba(255, 220, 150, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.283); ctx.fill();
-      }
-
-      ctx.lineCap = 'round';
-      for (let i = sparks.length - 1; i >= 0; i--) {
-        const s = sparks[i];
-        s.px = s.x; s.py = s.y;
-        s.vx *= 0.975; s.vy = s.vy * 0.975 + 0.045; // cản gió + trọng lực nhẹ
-        s.x += s.vx; s.y += s.vy; s.life -= s.decay;
-        if (s.life <= 0) { sparks.splice(i, 1); continue; }
-        const flick = s.glitter ? (Math.random() < 0.5 ? 1 : 0.25) : 1;
-        const [cr, cg, cb] = s.color;
-        const a = Math.min(1, s.life * 1.3) * flick;
-        // Vệt mờ rộng phía dưới tạo quầng sáng, nét sáng mảnh phía trên
-        ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${a * 0.35})`;
-        ctx.lineWidth = 5 * s.life + 1;
-        ctx.beginPath(); ctx.moveTo(s.px - s.vx * 3, s.py - s.vy * 3); ctx.lineTo(s.x, s.y); ctx.stroke();
-        ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${a})`;
-        ctx.lineWidth = 2.2 * s.life + 0.6;
-        ctx.beginPath(); ctx.moveTo(s.px - s.vx * 3, s.py - s.vy * 3); ctx.lineTo(s.x, s.y); ctx.stroke();
+      for (let i = glints.length - 1; i >= 0; i--) {
+        const g = glints[i];
+        g.life += dt / 1600;
+        if (g.life >= 1) { glints.splice(i, 1); continue; }
+        const a = Math.sin(g.life * Math.PI) * 0.5;
+        const dx = g.len * 0.8; const dy = g.len * 0.35;
+        const x0 = g.x + g.life * 60; const y0 = g.y + g.life * 26;
+        const grad = ctx.createLinearGradient(x0, y0, x0 + dx, y0 + dy);
+        grad.addColorStop(0, 'rgba(255, 236, 190, 0)'); grad.addColorStop(0.5, `rgba(255, 240, 205, ${a})`); grad.addColorStop(1, 'rgba(255, 236, 190, 0)');
+        ctx.strokeStyle = grad; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + dx, y0 + dy); ctx.stroke();
       }
       raf = requestAnimationFrame(draw);
     };

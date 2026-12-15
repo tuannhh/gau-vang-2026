@@ -56,7 +56,7 @@ function Slideshow({ album, onClose }) {
   return (
     <div className="slideshow" role="dialog" aria-modal="true" aria-label={`Album ảnh Gấu vàng ${year}`}>
       <div className="ss-top">
-        <span className="ss-title">Album {year} <span>{i + 1} / {n}</span></span>
+        <span className="ss-title">Album năm {year} <span>{i + 1} / {n}</span></span>
         <div className="ss-tools">
           <button type="button" onClick={zoomOut} disabled={zoom === 0} aria-label="Thu nhỏ">−</button>
           <span className="ss-zoom">{Math.round(scale * 100)}%</span>
@@ -123,7 +123,7 @@ export default function Gallery({ items }) {
                 {a.photos.slice(0, 3).map((p, k) => <img key={p.id} src={p.url} alt="" loading="lazy" className={`l${k}`} />).reverse()}
               </span>
               <span className="album-meta">
-                <b>{a.year}</b>
+                <b>Năm {a.year}</b>
                 <span>{a.photos.length} ảnh</span>
               </span>
             </button>
