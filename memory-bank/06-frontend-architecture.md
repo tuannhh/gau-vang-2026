@@ -3,15 +3,17 @@
 ## Next.js (`frontend/`)
 | Route | Nội dung |
 |---|---|
-| `/` | Hero lễ trao giải, dải giải thưởng, tin theo chuyên mục, giới thiệu, danh sách Gấu vàng (xem trước), bức tường tên, văn nghệ, thư viện ảnh, liên hệ |
-| `/tin-tuc` | Danh sách bài, lọc chuyên mục |
-| `/tin-tuc/[slug]` | Chi tiết bài |
+| `/` | Màn hình đầu: banner slider theo địa điểm + dock đếm ngược + dải giải thưởng (vừa 1 màn hình, không cuộn). Sau đó: tin theo chuyên mục, về giải thưởng, danh sách Gấu vàng (xem trước), đám mây tên, văn nghệ, album ảnh, liên hệ |
+| `/tin-tuc` | Tất cả tin; `?chuyen-muc=<slug khác>` chuyển hướng sang `/<slug>` |
+| `/[category]` | Danh sách bài một chuyên mục (chuyên mục không tồn tại → 404) |
+| `/[category]/[slug]` | Chi tiết bài; sai chuyên mục → 308 về đường dẫn chuẩn |
+| `/tin-tuc/[slug]` | Bài thuộc chuyên mục tin-tuc; bài khác chuyển hướng 308 |
 | `/gau-vang` | Toàn bộ danh sách, `?nam=` và `?giai=<slug>` (giải không tồn tại → bỏ qua) |
 | `/api/public/[...path]` | Proxy GET chỉ-đọc (allowlist) cho component phía client |
 
 - Trang `force-dynamic`, fetch phía server tới `API_INTERNAL_URL` (Docker: `http://backend:8080`).
 - Ảnh do BE trả về URL tuyệt đối từ `PUBLIC_BASE_URL` → trình duyệt tải thẳng từ BE/GCS.
-- Hiệu ứng: `components/Hero.jsx` (timeline GSAP, chùm sáng, bụi vàng canvas, parallax chuột, đếm số), `Motion.jsx` (reveal `[data-reveal]` bằng ScrollTrigger.batch), NameWall, marquee giải, lightbox. Tôn trọng `prefers-reduced-motion`.
+- Hiệu ứng: `components/Hero.jsx` (timeline GSAP, pháo hoa + bụi vàng trên 1 canvas, parallax chuột), `Motion.jsx` (reveal `[data-reveal]` bằng ScrollTrigger.batch), NameWall, marquee giải, lightbox. Tôn trọng `prefers-reduced-motion`.
 
 ## Chữ tiếng Việt không ngắt bừa (`lib/text.js`)
 - `keep()` nối cụm từ/từ ghép trong danh sách `PHRASES` bằng NBSP, nối "năm 2026", số ≤3 chữ số với từ sau, tránh chữ mồ côi cuối dòng.
@@ -28,14 +30,34 @@
 ## Màu
 Xanh hoàng gia royal-950 #01085E, 900 #000C8A, 800 #0016A8, 700 #0A2FC4; vàng #FFE7A3 / #E2B45A / #A8752A; chữ trên nền xanh #B9CBFF; nền sáng #F2F5FF, chữ #0A1A78.
 
+## Banner chính (`Hero.jsx`)
+- Bố cục: `.hero` cao `100svh` (giới hạn theo tỉ lệ artboard), `.stage` dùng container query; `.artboard` = `min(100cqw, 100cqh × 3479/2159)` nên KV luôn đủ, không cắt; phần thừa hai bên lấp bằng ảnh nền mờ `.stage-ambient`.
+- Slider địa điểm: tự chuyển 7 giây, dừng khi rê chuột; mũi tên trên desktop, vuốt ngang trên điện thoại, tab địa điểm có thanh tiến trình. Banner riêng của địa điểm crossfade.
+- Pháo hoa thay spotlight: rocket bắn từ hai cánh sân khấu, nổ ở phần trên, có vòng nổ; bắn mỗi 1,1–2,4 giây.
+- Vệt sáng trắng (rộng 20%, nghiêng) quét hết chữ "GẤU VÀNG 2026" trong 7,5 giây.
+- Dải giải thưởng nằm trong hero; giải Huy chương sáng tạo dùng ảnh logo (`KV.hcstLogo`).
+
 ## Hiệu ứng chuyển động chính
-- Banner: 2 đèn spotlight (`.beam`) chiếu từ mép trên, quét ngược chiều nhau ±16–22°, mỗi chiều 5,2 giây; vệt sáng lướt chữ "GẤU VÀNG 2026" chu kỳ 11 giây (lướt ~6,5 giây rồi nghỉ).
 - Tiêu đề mỗi khối (`SecTitle`): khiên Gấu Vàng xoay quanh trục đứng 14 giây/vòng; có ảnh mặt sau lật lại để logo không bị ngược chữ.
-- Bức tường vinh danh: tên tự luân phiên sáng/tắt; rê chuột vào tên nào thì tên đó sáng ngay và không bị thay tên khác khi đang rê.
+- Bức tường vinh danh (`NameWall.jsx`): đám mây chữ quanh ảnh chữ "GẤU VÀNG 2026", tên đặt theo xoắn ốc Archimedes, 4 cỡ, một số tên dựng đứng, kiểm tra va chạm; tối đa 90 tên (mobile 34). Tên luân phiên sáng, đôi lúc thay tên khác vừa ô; rê chuột hiện tên giải và năm.
 - Mọi chuyển động tắt khi người dùng bật giảm chuyển động (prefers-reduced-motion).
+
+## Văn nghệ, album ảnh, footer
+- `Performances.jsx`: chữ giới thiệu bên trái, video bên phải (1 video lớn + lưới tối đa 6). Bấm mở popup trình phát.
+- `Gallery.jsx`: mỗi năm 1 album; bấm mở trình chiếu (phóng to 1–3x bằng nút/lăn chuột/nhấp đúp, kéo để xem, trước/sau, tự chạy 4 giây, dải ảnh nhỏ, phím Esc ← → + - space). Chú thích ảnh: chữ trắng nghiêng trên lớp phủ xanh navy.
+- Popup video và trình chiếu render qua `createPortal` vào `body` để không bị khung cha cắt hoặc bị tab bar mobile che.
+- Footer gọn 1 hàng: khiên, logo MISA (`/brand/misa-logo.webp`, nguyên bản `D:\Logo\Logo MISA.png`), menu, bản quyền.
+
+## Mobile và PWA
+- `AppShell.jsx`: thanh tab dưới cùng (Trang chủ, Tin tức, Gấu vàng, Văn nghệ, Liên hệ) dưới 900px; `body` chừa chỗ = 64px + safe-area.
+- `app/manifest.js` (standalone, màu #01085e, icon 192/512/maskable), `public/sw.js`: cache-first cho `/_next/static`, `/kv`, `/brand`, font; network-first cho trang (có bản dự phòng khi mất mạng); không cache `/api/`. Chỉ đăng ký trên https. Đổi `VERSION` khi cần xoá cache cũ.
 
 ## Danh sách Gấu vàng (`LaureateExplorer.jsx`)
 Dạng gọn: nhóm theo giải (xếp masonry), mỗi người một dòng tên. Rê chuột, focus bàn phím hoặc chạm để hiện thẻ nổi (mẫu thẻ "Đề cử": khung kính chân dung, chữ vàng tên giải, tên in hoa, chức danh, đơn vị). Esc hoặc chạm ra ngoài để đóng.
 
 ## CMS (`backend/admin/`)
-SPA HTML/JS thuần ở `/admin`: đăng nhập, tổng quan, bài viết (Quill, ảnh bìa, đính kèm, video, hẹn giờ), chuyên mục, thư viện file (kéo thả + dán link Drive), người đạt giải, giải, thư viện ảnh, cấu hình, tài khoản.
+SPA HTML/JS thuần ở `/admin`: đăng nhập, tổng quan, bài viết, chuyên mục, thư viện file (kéo thả + dán link Drive), địa điểm & banner, văn nghệ, người đạt giải, giải, album ảnh theo năm, cấu hình, tài khoản.
+- Popup xếp chồng (`modalStack`): chọn ảnh trong form không làm mất form.
+- Công cụ cắt ảnh (cropperjs v1, phục vụ cùng origin tại `/admin/vendor/cropper` vì CSP): tỉ lệ cố định theo FE — chân dung 3:4 (600×800), ảnh đại diện bài 16:9 (1200×675), ảnh video 16:9 (1280×720); xoay ±90/±5, lật, zoom. Ảnh đọc qua `GET /admin/media/:id/file`.
+- Soạn bài (Quill 2): dán từ Word giữ định dạng (căn đều, thụt lề, màu, gạch ngang, sub/sup); ảnh dán (`data:`, ảnh `file:///` lấy từ RTF, ảnh chụp màn hình) tự upload. `cleanHtml` chỉ giữ màu dạng hex/rgb.
+- Album: upload nhiều ảnh rồi nhập chú thích từng ảnh trước khi lưu.

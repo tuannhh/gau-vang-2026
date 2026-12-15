@@ -7,11 +7,18 @@ const { cleanHtml, slugify, toEmbedUrl } = require('../common/text');
 const { paged, offsetOf } = require('../common/pagination');
 const { notFound, badRequest } = require('../common/errors');
 
+/** Đường dẫn công khai của bài: /<slug chuyên mục>/<slug bài>; bài chưa phân loại nằm dưới /tin-tuc. */
+function postPath(categorySlug, slug) {
+  return `/${categorySlug || 'tin-tuc'}/${slug}`;
+}
+
 function toListDto(p) {
   return {
     id: p.id,
     title: p.title,
     slug: p.slug,
+    path: postPath(p.categorySlug, p.slug),
+    authorName: p.authorName || null,
     excerpt: p.excerpt,
     status: p.status,
     isFeatured: !!p.isFeatured,
@@ -36,7 +43,7 @@ async function normalizeInput(input, exceptId = 0) {
   if (input.categoryId && !(await categories.findById(input.categoryId))) throw badRequest('Chuyên mục không tồn tại');
   if (input.coverMediaId) {
     const m = await mediaRepo.findById(input.coverMediaId);
-    if (!m || !m.mimeType.startsWith('image/')) throw badRequest('Ảnh bìa không hợp lệ');
+    if (!m || !m.mimeType.startsWith('image/')) throw badRequest('Ảnh đại diện không hợp lệ');
   }
   if (input.videoUrl && !toEmbedUrl(input.videoUrl)) throw badRequest('Link video chỉ hỗ trợ YouTube hoặc Google Drive');
   const slug = input.slug ? await uniqueSlug(input.slug, exceptId) : await uniqueSlug(input.title, exceptId);
@@ -62,6 +69,7 @@ async function detail(id) {
 
 module.exports = {
   toListDto,
+  postPath,
   async adminList({ q, status, categoryId, page, limit }) {
     const { rows, total } = await posts.listPlain({ q, status, categoryId }, { limit, offset: offsetOf(page, limit), sort: 'updated' });
     return paged(rows.map(toListDto), total, page, limit);

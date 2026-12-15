@@ -5,12 +5,13 @@ Gốc: `/api/v1`. Response danh sách: `{ data, meta: { total, page, limit, tota
 ## Công khai `/api/v1/public` (CORS theo `CORS_ORIGINS`, rate limit 300/phút/IP, có Cache-Control)
 | Method | Path | Mô tả |
 |---|---|---|
-| GET | /site | Cấu hình trang, chuyên mục kèm bài mới, giải, thống kê, danh sách năm |
+| GET | /site | Cấu hình trang, chuyên mục kèm bài mới, giải, thống kê, danh sách năm, `locations` (địa điểm đang hiện: name, venue, eventAt ISO, bannerUrl) |
 | GET | /posts | Lọc `category`, `featured`, phân trang |
 | GET | /posts/:slug | Chi tiết + file đính kèm + bài liên quan; tăng lượt xem |
 | GET | /laureates | `year`, `award` |
 | GET | /laureates/names | Tên cho "bức tường tên" |
 | GET | /gallery | `year` |
+| GET | /performances | Video văn nghệ đang hiện (cache 60 giây) |
 
 ## Xác thực `/api/v1/auth`
 POST /login (giới hạn 10 lần/15 phút/IP), POST /logout, GET /me, POST /change-password.
@@ -21,10 +22,13 @@ POST /login (giới hạn 10 lần/15 phút/IP), POST /logout, GET /me, POST /ch
 | Tổng quan | GET /dashboard | editor+ |
 | Chuyên mục | GET, POST /categories; PUT, DELETE /categories/:id | editor+ |
 | Bài viết | GET, POST /posts; GET, PUT, DELETE /posts/:id | editor+ |
-| File | GET, POST /media (multipart `files`, tối đa 10); POST /media/import-drive `{url}`; PATCH, DELETE /media/:id | editor+ |
+| File | GET, POST /media (multipart `files`, tối đa 10; ảnh JPEG/PNG/WebP tự nén sang WebP); POST /media/import-drive `{url}`; PATCH, DELETE /media/:id | editor+ |
 | Giải | GET, POST /awards; PUT, DELETE /awards/:id | editor+ |
 | Người đạt giải | GET /laureates, GET /laureates/years, POST, PUT, DELETE /laureates/:id | editor+ |
-| Thư viện ảnh | GET, POST /gallery; PUT, DELETE /gallery/:id | editor+ |
+| Thư viện ảnh | GET, POST /gallery; POST /gallery/batch `{year, items:[{mediaId, caption}]}` (1–100); PUT, DELETE /gallery/:id | editor+ |
+| Địa điểm lễ | GET, POST /locations; PUT, DELETE /locations/:id (`eventAt` ISO có múi giờ) | editor+ |
+| Văn nghệ | GET, POST /performances; PUT, DELETE /performances/:id (link YouTube/Vimeo; tên trống thì lấy qua oEmbed) | editor+ |
+| File gốc cho công cụ cắt | GET /media/:id/file (trả bytes ảnh cùng origin) | editor+ |
 | Cấu hình | GET /settings; PUT /settings | PUT chỉ admin |
 | Tài khoản | GET, POST /users; PUT /users/:id | chỉ admin |
 

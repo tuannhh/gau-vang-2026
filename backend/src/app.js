@@ -21,7 +21,7 @@ function createApp() {
         directives: {
           defaultSrc: ["'self'"],
           imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
-          frameSrc: ['https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://drive.google.com'],
+          frameSrc: ['https://www.youtube-nocookie.com', 'https://www.youtube.com', 'https://drive.google.com', 'https://player.vimeo.com'],
           styleSrc: ["'self'", "'unsafe-inline'"],
           scriptSrc: ["'self'"],
         },
@@ -41,6 +41,7 @@ function createApp() {
   }
 
   // Trang quản trị CMS (HTML/JS thuần) + thư viện soạn thảo Quill tự host
+  app.use('/admin/vendor/cropper', express.static(path.join(path.dirname(require.resolve('cropperjs/package.json')), 'dist'), { maxAge: '7d' }));
   app.use('/admin/vendor/quill', express.static(path.join(path.dirname(require.resolve('quill/package.json')), 'dist'), { maxAge: '7d' }));
   app.use('/admin', express.static(path.join(__dirname, '..', 'admin'), { index: 'index.html', maxAge: config.isProd ? '1h' : 0 }));
   app.get('/', (req, res) => res.redirect('/admin/'));

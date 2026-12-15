@@ -16,6 +16,11 @@ const SETTING_DEFAULTS = {
   event_intro: 'Đêm vinh danh những cá nhân xuất sắc nhất của MISA — nơi mỗi nỗ lực bền bỉ được nhìn thấy, ghi nhận và lan toả.',
   event_date: '2027-01-14', // theo key visual: Hà Nội, ngày 14 tháng 01 năm 2027
   event_venue: 'Hà Nội',
+  honor_total: '', // để trống = tự đếm từ danh sách người đạt giải
+  honor_since: '2011',
+  perf_title: 'Văn nghệ Gấu vàng',
+  perf_intro:
+    'Không chỉ là nơi tôn vinh những cá nhân xuất sắc, Gấu vàng còn là sân khấu hội tụ tài năng, sự sáng tạo và tinh thần chiến binh, chiến tướng của người MISA. Qua mỗi mùa giải, các tiết mục văn nghệ được đầu tư công phu, dàn dựng sáng tạo và biểu diễn bởi chính những thành viên MISA đã mang đến những sắc màu độc đáo, những khoảnh khắc thăng hoa và cảm xúc đáng nhớ. Mỗi tiết mục không chỉ thể hiện tài năng, cá tính của các tập thể mà còn là minh chứng cho tinh thần đoàn kết, sự gắn kết và sức trẻ của MISA.\n\nCùng nhìn lại những màn trình diễn ấn tượng, những khoảnh khắc bùng nổ và cảm xúc khó quên trên sân khấu Gấu vàng qua các mùa!',
   stat_seasons: '21',
   stat_seasons_label: 'mùa giải',
   stat_laureates: '1000+',
@@ -29,6 +34,9 @@ const SETTING_DEFAULTS = {
   contact_phone: '',
   contact_note: 'Mọi thông tin góp ý về giải thưởng Gấu vàng, vui lòng gửi về hòm thư bên dưới.',
 };
+
+/** Đoạn đường dẫn đã dùng cho trang cố định của FE/BE */
+const RESERVED_SLUGS = new Set(['gau-vang', 'api', 'admin', 'media', 'kv', 'brand', 'van-nghe', 'hinh-anh', 'lien-he', 've-giai-thuong', 'tim-kiem', '_next']);
 
 function iconUrl(key) {
   return key ? storage.publicUrl(key) : null;
@@ -48,6 +56,8 @@ module.exports = {
   async saveCategory(id, input) {
     const slug = slugify(input.slug || input.name);
     if (!slug) throw badRequest('Tên chuyên mục không hợp lệ');
+    // Chuyên mục là đoạn đầu đường dẫn bài viết (/<chuyên mục>/<bài>) nên không được trùng trang cố định của website
+    if (RESERVED_SLUGS.has(slug)) throw conflict(`Slug "${slug}" trùng với trang có sẵn của website — hãy đặt slug khác`);
     const dup = await categories.findBySlug(slug);
     if (dup && dup.id !== id) throw conflict('Slug chuyên mục đã tồn tại');
     if (input.parentId) {
@@ -107,6 +117,14 @@ module.exports = {
       return { id };
     }
     return { id: await gallery.create(input) };
+  },
+  async addGalleryBatch(year, items) {
+    for (const it of items) await ensureImage(it.mediaId, `Ảnh #${it.mediaId}`);
+    const existing = (await gallery.list({ year })).length;
+    const ids = [];
+    let order = existing + 1;
+    for (const it of items) ids.push(await gallery.create({ year, mediaId: it.mediaId, caption: it.caption || null, sortOrder: order++, isVisible: true }));
+    return { ids };
   },
   async removeGallery(id) {
     if (!(await gallery.findById(id))) throw notFound('Không tìm thấy ảnh');

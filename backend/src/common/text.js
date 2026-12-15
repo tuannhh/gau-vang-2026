@@ -20,26 +20,35 @@ function randomKey(bytes = 16) {
   return crypto.randomBytes(bytes).toString('hex');
 }
 
-/** Lọc HTML nội dung bài viết theo allowlist — chống XSS khi FE render. */
+/** Lọc HTML nội dung bài viết theo allowlist — chống XSS khi FE render.
+ *  Giữ các định dạng Quill tạo ra (kể cả khi dán từ Word): căn lề, thụt dòng, cỡ chữ, màu chữ/nền, danh sách. */
+const COLOR = [/^#[0-9a-f]{3,8}$/i, /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/i];
+const BLOCK_CLASSES = ['ql-align-center', 'ql-align-right', 'ql-align-justify', 'lead', ...Array.from({ length: 8 }, (_, i) => `ql-indent-${i + 1}`)];
 function cleanHtml(html) {
   return sanitizeHtml(String(html || ''), {
     allowedTags: [
-      'p', 'br', 'h2', 'h3', 'h4', 'strong', 'b', 'em', 'i', 'u', 's', 'blockquote', 'ul', 'ol', 'li',
+      'p', 'br', 'h2', 'h3', 'h4', 'strong', 'b', 'em', 'i', 'u', 's', 'sub', 'sup', 'blockquote', 'ul', 'ol', 'li',
       'a', 'img', 'figure', 'figcaption', 'hr', 'span', 'iframe', 'pre', 'code',
     ],
     allowedAttributes: {
       a: ['href', 'target', 'rel'],
       img: ['src', 'alt', 'width', 'height'],
       iframe: ['src', 'width', 'height', 'allow', 'allowfullscreen', 'frameborder'],
-      span: ['class'],
-      p: ['class'],
+      span: ['class', 'style'],
+      strong: ['style'], em: ['style'], u: ['style'], s: ['style'],
+      p: ['class'], h2: ['class'], h3: ['class'], h4: ['class'], li: ['class', 'data-list'], blockquote: ['class'],
       '*': [],
     },
-    allowedClasses: { span: ['ql-size-large', 'ql-size-small', 'hl'], p: ['ql-align-center', 'ql-align-right', 'lead'] },
+    allowedClasses: {
+      span: ['ql-size-large', 'ql-size-small', 'ql-size-huge', 'hl'],
+      p: BLOCK_CLASSES, h2: BLOCK_CLASSES, h3: BLOCK_CLASSES, h4: BLOCK_CLASSES, li: BLOCK_CLASSES, blockquote: BLOCK_CLASSES,
+    },
+    allowedStyles: { '*': { color: COLOR, 'background-color': COLOR } },
     allowedSchemes: ['http', 'https', 'mailto'],
     allowedIframeHostnames: ['www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com', 'drive.google.com', 'player.vimeo.com'],
     transformTags: {
       a: sanitizeHtml.simpleTransform('a', { rel: 'noopener noreferrer' }, true),
+      h1: 'h2', // tiêu đề cấp 1 dán từ Word → cấp 2 (cấp 1 dành cho tiêu đề bài)
     },
   });
 }

@@ -64,12 +64,20 @@
   const qs = (o) => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '' && v != null)).toString();
 
   // ---------- Modal ----------
+  // Modal xếp chồng: mở hộp chọn ảnh / cắt ảnh từ trong 1 form sẽ quay lại đúng form đó (giữ nguyên dữ liệu đang nhập)
+  const modalStack = [];
   function openModal(content) {
     const body = $('#modalBody');
+    if (!$('#modal').classList.contains('hidden') && body.firstChild) modalStack.push(body.firstChild);
     body.replaceChildren(content);
     $('#modal').classList.remove('hidden');
   }
-  function closeModal() { $('#modal').classList.add('hidden'); $('#modalBody').replaceChildren(); }
+  function closeModal() {
+    const prev = modalStack.pop();
+    if (prev) { $('#modalBody').replaceChildren(prev); return; }
+    $('#modal').classList.add('hidden'); $('#modalBody').replaceChildren();
+  }
+  function closeAllModals() { modalStack.length = 0; closeModal(); }
   $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
   const confirmBox = (msg) => window.confirm(msg);
@@ -114,7 +122,7 @@
       grid.replaceChildren(...res.data.map((m) => {
         const item = h('div', { class: 'media-item selectable' }, mediaThumb(m), h('div', { class: 'meta', title: m.originalName }, m.originalName));
         item.addEventListener('click', () => {
-          if (!multiple) { onPick([m]); closeModal(); return; }
+          if (!multiple) { closeModal(); onPick([m]); return; }
           if (selected.has(m.id)) { selected.delete(m.id); item.classList.remove('selected'); } else { selected.set(m.id, m); item.classList.add('selected'); }
         });
         return item;
@@ -130,7 +138,7 @@
       grid,
       h('div', { class: 'modal-actions' },
         h('button', { class: 'btn', onclick: closeModal }, 'Đóng'),
-        multiple ? h('button', { class: 'btn btn-primary', onclick: () => { onPick([...selected.values()]); closeModal(); } }, 'Chọn các file đã đánh dấu') : null)));
+        multiple ? h('button', { class: 'btn btn-primary', onclick: () => { const picked = [...selected.values()]; closeModal(); onPick(picked); } }, 'Chọn các file đã đánh dấu') : null)));
     load();
   }
   function mediaThumb(m) {
@@ -139,12 +147,165 @@
       : h('div', { class: 'file-icon' }, (m.originalName.split('.').pop() || 'FILE').toUpperCase());
   }
 
+
+  // ---------- Cắt / xoay ảnh đúng tỉ lệ hiển thị trên website ----------
+  const RATIOS = {
+    portrait: { aspect: 3 / 4, w: 600, h: 800, label: 'Ảnh chân dung tỉ lệ 3:4 — xuất 600×800 px' },
+    thumb: { aspect: 16 / 9, w: 1200, h: 675, label: 'Ảnh đại diện tỉ lệ 16:9 — xuất 1200×675 px' },
+    video: { aspect: 16 / 9, w: 1280, h: 720, label: 'Thumbnail video tỉ lệ 16:9 — xuất 1280×720 px' },
+  };
+
+  async function uploadBlob(blob, name) {
+    const fd = new FormData();
+    fd.append('files', blob, name);
+    return (await api('/admin/media', { method: 'POST', form: fd })).data[0];
+  }
+
+  /** Mở công cụ cắt ảnh; trả về media mới (đã cắt) hoặc null nếu huỷ. */
+  function cropImage(media, preset) {
+    return new Promise((resolve) => {
+      const img = h('img', { alt: '' });
+      const stage = h('div', { class: 'crop-stage' }, img);
+      let cropper = null;
+      const tool = (label, title, fn) => h('button', { class: 'btn btn-sm', type: 'button', title, onclick: () => cropper && fn() }, label);
+      const save = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, 'Cắt và dùng ảnh này');
+      const cancel = () => { cropper?.destroy(); closeModal(); resolve(null); };
+      openModal(h('div', { class: 'crop-modal' },
+        h('h2', {}, 'Cắt ảnh'),
+        h('p', { class: 'muted' }, `${preset.label}. Kéo khung hoặc các góc để chọn vùng; kéo ảnh để di chuyển; lăn chuột để phóng to, thu nhỏ.`),
+        stage,
+        h('div', { class: 'toolbar crop-tools' },
+          tool('⟲ 90°', 'Xoay trái 90°', () => cropper.rotate(-90)), tool('⟳ 90°', 'Xoay phải 90°', () => cropper.rotate(90)),
+          tool('−5°', 'Xoay trái 5°', () => cropper.rotate(-5)), tool('+5°', 'Xoay phải 5°', () => cropper.rotate(5)),
+          tool('＋ Phóng to', 'Phóng to', () => cropper.zoom(0.1)), tool('－ Thu nhỏ', 'Thu nhỏ', () => cropper.zoom(-0.1)),
+          tool('⇋ Lật ngang', 'Lật ngang', () => cropper.scaleX(-(cropper.getData().scaleX || 1))),
+          tool('Đặt lại', 'Về ban đầu', () => cropper.reset())),
+        h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: cancel }, 'Huỷ'), save)));
+      img.addEventListener('load', () => {
+        cropper = new window.Cropper(img, { aspectRatio: preset.aspect, viewMode: 1, dragMode: 'move', autoCropArea: 0.92, responsive: true, toggleDragModeOnDblclick: false });
+        save.disabled = false;
+      }, { once: true });
+      img.addEventListener('error', () => toast('Không tải được ảnh để cắt', true), { once: true });
+      // Đọc ảnh qua API cùng domain: ảnh trên Cloud Storage (khác domain) sẽ chặn xuất canvas
+      img.src = `${API}/admin/media/${media.id}/file`;
+      save.addEventListener('click', () => busy(save, async () => {
+        const canvas = cropper.getCroppedCanvas({ width: preset.w, height: preset.h, fillColor: '#ffffff', imageSmoothingQuality: 'high' });
+        const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.9));
+        const base = String(media.originalName || 'anh').replace(/\.[^.]+$/, '').slice(0, 80);
+        const out = await uploadBlob(blob, `${base}-${preset.w}x${preset.h}.jpg`);
+        cropper.destroy(); closeModal(); toast('Đã cắt và lưu ảnh'); resolve(out);
+      }));
+    });
+  }
+
+  /** Chọn ảnh (tải lên / thư viện / Google Drive) rồi cắt theo tỉ lệ. */
+  function pickAndCrop(preset, onDone) {
+    mediaPicker({ onPick: async ([m]) => { const c = await cropImage(m, preset); if (c) onDone(c); } });
+  }
+
+  /** Khối chọn ảnh có nút Cắt lại — dùng cho ảnh chân dung, ảnh đại diện, thumbnail. */
+  function imageField({ get, set, preset, emptyText, previewStyle }) {
+    const box = h('div', { class: 'picker-preview' });
+    const render = () => {
+      const cur = get();
+      box.replaceChildren(
+        cur ? h('img', { src: cur.url, alt: '', style: previewStyle || '' }) : h('span', { class: 'muted' }, emptyText),
+        h('button', { class: 'btn btn-sm', type: 'button', onclick: () => pickAndCrop(preset, (m) => { set(m); render(); }) }, cur ? 'Đổi ảnh' : 'Chọn ảnh'),
+        cur && cur.id ? h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => { const c = await cropImage(cur, preset); if (c) { set(c); render(); } } }, 'Cắt / xoay lại') : null,
+        cur ? h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: () => { set(null); render(); } }, 'Bỏ') : null);
+    };
+    render();
+    return h('div', {}, box, h('span', { class: 'hint' }, preset.label));
+  }
+
+  // ---------- Dán nội dung từ Word / web: ảnh tự tải lên máy chủ ----------
+  function dataUriToBlob(uri) {
+    const m = /^data:([^;,]+)(;base64)?,(.*)$/s.exec(uri);
+    if (!m) return null;
+    const raw = m[2] ? atob(m[3]) : decodeURIComponent(m[3]);
+    const bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    return new Blob([bytes], { type: m[1] });
+  }
+
+  /** Word đặt ảnh dạng file:/// (trình duyệt không đọc được) trong HTML, còn dữ liệu ảnh thật nằm trong bản RTF (\pngblip / \jpegblip). */
+  function rtfImages(rtf) {
+    const out = [];
+    let i = 0;
+    while ((i = rtf.indexOf('{\\pict', i)) !== -1) {
+      let depth = 0;
+      let j = i;
+      for (; j < rtf.length; j++) {
+        const ch = rtf[j];
+        if (ch === '\\') { j++; continue; }
+        if (ch === '{') depth++;
+        else if (ch === '}' && --depth === 0) break;
+      }
+      const group = rtf.slice(i, j + 1);
+      i = j + 1;
+      const type = /\\pngblip/.test(group) ? 'image/png' : /\\jpegblip/.test(group) ? 'image/jpeg' : null;
+      if (!type) continue; // bản WMF dự phòng (\nonshppict) — bỏ qua
+      let body = group.slice(1, -1);
+      while (/\{[^{}]*\}/.test(body)) body = body.replace(/\{[^{}]*\}/g, '');
+      const hex = body.replace(/\\[a-z]+-?\d* ?/gi, '').replace(/[^0-9a-f]/gi, '');
+      if (hex.length < 200) continue;
+      const bytes = new Uint8Array(hex.length >> 1);
+      for (let k = 0; k < bytes.length; k++) bytes[k] = parseInt(hex.substr(k * 2, 2), 16);
+      out.push(new Blob([bytes], { type }));
+    }
+    return out;
+  }
+
+  function attachSmartPaste(quill) {
+    quill.root.addEventListener('paste', async (e) => {
+      const cd = e.clipboardData;
+      if (!cd) return;
+      const html = cd.getData('text/html');
+      const files = [...cd.files].filter((f) => f.type.startsWith('image/'));
+      const needsUpload = /<img[^>]+src\s*=\s*["']?(file:|data:)/i.test(html);
+      if (!needsUpload && !(files.length && !html)) return; // nội dung thường: để Quill tự xử lý, giữ định dạng
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const range = quill.getSelection(true);
+      toast('Đang tải ảnh trong nội dung dán lên máy chủ…');
+      try {
+        if (!html) { // dán ảnh chụp màn hình
+          let idx = range.index;
+          for (const f of files) { const m = await uploadBlob(f, f.name || 'anh-dan.png'); quill.insertEmbed(idx++, 'image', m.url, 'user'); }
+          quill.setSelection(idx, 0, 'user');
+          toast(`Đã chèn ${files.length} ảnh`);
+          return;
+        }
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const rtf = rtfImages(cd.getData('text/rtf') || '');
+        let r = 0; let up = 0; let lost = 0;
+        for (const img of doc.querySelectorAll('img')) {
+          const src = img.getAttribute('src') || '';
+          let blob = null;
+          if (src.startsWith('data:')) blob = dataUriToBlob(src);
+          else if (src.startsWith('file:')) blob = rtf[r++] || null;
+          else continue; // ảnh đã có link http(s): giữ nguyên
+          if (!blob) { img.remove(); lost++; continue; }
+          const ext = blob.type === 'image/jpeg' ? '.jpg' : blob.type === 'image/gif' ? '.gif' : blob.type === 'image/webp' ? '.webp' : '.png';
+          const m = await uploadBlob(blob, `anh-dan-${Date.now()}-${up}${ext}`);
+          img.setAttribute('src', m.url);
+          img.removeAttribute('width'); img.removeAttribute('height'); img.removeAttribute('style');
+          up++;
+        }
+        quill.clipboard.dangerouslyPasteHTML(range.index, doc.body.innerHTML, 'user');
+        toast(lost ? `Đã dán nội dung, tải lên ${up} ảnh; ${lost} ảnh không đọc được — hãy chèn lại thủ công` : `Đã dán nội dung và tải lên ${up} ảnh`, !!lost);
+      } catch (err) {
+        toast(err.message, true);
+      }
+    }, true);
+  }
+
   /** Khối tải lên: kéo-thả/chọn file + dán link Google Drive */
   function uploadPanel(onDone) {
     const fileInput = h('input', { type: 'file', multiple: true, class: 'hidden', accept: 'image/*,.pdf,.mp4,.docx,.xlsx,.pptx' });
     const zone = h('div', { class: 'dropzone' },
       h('p', {}, 'Kéo thả file vào đây hoặc ', h('button', { class: 'btn btn-sm', type: 'button', onclick: () => fileInput.click() }, 'Chọn file từ máy')),
-      h('p', { class: 'muted' }, 'Ảnh JPG/PNG/WEBP/GIF, PDF, MP4, DOCX/XLSX/PPTX — tối đa 25MB/file'));
+      h('p', { class: 'muted' }, 'Ảnh JPG/PNG/WEBP/GIF, PDF, MP4, DOCX/XLSX/PPTX — tối đa 25MB/file. Ảnh được tự động nén (WebP, tối đa 2560px) khi lưu.'));
     async function send(files) {
       if (!files.length) return;
       const fd = new FormData();
@@ -186,7 +347,7 @@
         h('div', { class: 'grid grid-4' },
           h('div', { class: 'card' }, h('div', { class: 'muted' }, 'Bài viết'), h('div', { class: 'stat' }, data.postTotal)),
           h('div', { class: 'card' }, h('div', { class: 'muted' }, 'Chuyên mục'), h('div', { class: 'stat' }, data.categoryTotal)),
-          h('div', { class: 'card' }, h('div', { class: 'muted' }, 'Lượt vinh danh'), h('div', { class: 'stat' }, data.laureates.total)),
+          h('div', { class: 'card' }, h('div', { class: 'muted' }, 'Gấu vàng xuất sắc'), h('div', { class: 'stat' }, data.laureates.total)),
           h('div', { class: 'card' }, h('div', { class: 'muted' }, 'Số năm có dữ liệu'), h('div', { class: 'stat' }, data.laureates.seasons))),
         h('div', { class: 'grid', style: 'grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:16px' },
           h('div', { class: 'card' }, h('h3', {}, 'Bài viết cập nhật gần đây'),
@@ -235,7 +396,7 @@
       const nameOf = (id) => cats.find((c) => c.id === id)?.name || '—';
       view.replaceChildren(
         h('div', { class: 'toolbar' }, h('h1', {}, 'Chuyên mục'), h('button', { class: 'btn btn-primary', onclick: () => categoryForm() }, '+ Thêm chuyên mục')),
-        h('p', { class: 'muted' }, 'Chuyên mục hiển thị trên trang chủ theo thứ tự. Kiểu "Video" dùng cho Văn nghệ (ưu tiên link YouTube/Drive), "Câu chuyện" hiển thị dạng tạp chí.'),
+        h('p', { class: 'muted' }, 'Chuyên mục hiển thị trên trang chủ theo thứ tự. Slug chuyên mục là phần đầu đường dẫn bài viết: /<slug chuyên mục>/<slug bài>. "Câu chuyện" hiển thị dạng tạp chí; video văn nghệ quản lý ở mục Văn nghệ.'),
         h('table', {}, h('thead', {}, h('tr', {}, ...['Tên', 'Slug', 'Chuyên mục cha', 'Kiểu', 'Bài', 'Hiển thị', 'Thứ tự', ''].map((t) => h('th', {}, t)))),
           h('tbody', {}, ...cats.map((c) => h('tr', {},
             h('td', {}, h('strong', {}, c.name)), h('td', {}, c.slug), h('td', {}, c.parentId ? nameOf(c.parentId) : '—'),
@@ -331,12 +492,8 @@
       awardSel.addEventListener('change', () => { state.awardId = awardSel.value; state.page = 1; load(); });
       q.addEventListener('input', () => { clearTimeout(q._t); q._t = setTimeout(() => { state.q = q.value; state.page = 1; load(); }, 300); });
       function laureateForm(l = {}) {
-        let photo = l.photoMediaId ? { id: l.photoMediaId, url: l.photoUrl } : null;
-        const preview = h('div', { class: 'picker-preview' });
-        const renderPhoto = () => preview.replaceChildren(photo ? h('img', { src: photo.url, alt: '', style: 'max-width:120px' }) : h('span', { class: 'muted' }, 'Chưa có ảnh'),
-          h('button', { class: 'btn btn-sm', type: 'button', onclick: () => mediaPicker({ onPick: ([m]) => { photo = m; renderPhoto(); } }) }, 'Chọn ảnh'),
-          photo ? h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: () => { photo = null; renderPhoto(); } }, 'Bỏ ảnh') : null);
-        renderPhoto();
+        let photo = l.photoMediaId ? { id: l.photoMediaId, url: l.photoUrl, originalName: l.fullName } : null;
+        const preview = imageField({ get: () => photo, set: (m) => { photo = m; }, preset: RATIOS.portrait, emptyText: 'Chưa có ảnh', previewStyle: 'width:120px;max-height:none;aspect-ratio:3/4' });
         const form = h('form', { class: 'form' },
           h('h2', {}, l.id ? 'Sửa người đạt giải' : 'Thêm người đạt giải'),
           h('div', { class: 'form-row' },
@@ -389,7 +546,7 @@
         openModal(form);
       }
       view.replaceChildren(h('div', { class: 'toolbar' }, h('h1', {}, 'Hạng mục giải thưởng'), h('button', { class: 'btn btn-primary', onclick: () => awardForm() }, '+ Thêm hạng mục')),
-        h('table', {}, h('thead', {}, h('tr', {}, ...['', 'Tên giải', 'Mô tả', 'Lượt trao', 'Thứ tự', ''].map((t) => h('th', {}, t)))),
+        h('table', {}, h('thead', {}, h('tr', {}, ...['', 'Tên giải', 'Mô tả', 'Gấu vàng xuất sắc', 'Thứ tự', ''].map((t) => h('th', {}, t)))),
           h('tbody', {}, ...awards.map((a) => h('tr', {},
             h('td', {}, a.iconUrl ? h('img', { class: 'thumb thumb-sq', src: a.iconUrl, alt: '' }) : ''),
             h('td', {}, h('strong', {}, a.name)), h('td', { class: 'muted' }, a.description || '—'), h('td', {}, a.laureateCount), h('td', {}, a.sortOrder),
@@ -400,24 +557,64 @@
               } }, 'Xoá')))))));
     },
 
-    // ---------- Ảnh qua các năm ----------
+    // ---------- Album ảnh theo năm ----------
     async gallery() {
       const { data } = await api('/admin/gallery');
-      function addItems() {
-        mediaPicker({ multiple: true, onPick: async (items) => {
-          const year = Number(prompt('Năm của các ảnh này?', String(new Date().getFullYear()))) || null;
-          let order = data.length + 1;
-          for (const m of items) await api('/admin/gallery', { method: 'POST', body: { mediaId: m.id, year, caption: m.altText || '', sortOrder: order++, isVisible: true } }).catch((e) => toast(e.message, true));
-          toast(`Đã thêm ${items.length} ảnh`); routes.gallery();
-        } });
+      const years = [...new Set(data.map((g) => g.year).filter(Boolean))].sort((a, b) => b - a);
+      const noYear = data.filter((g) => !g.year);
+
+      /** Bước 2: nhập chú thích cho từng ảnh rồi lưu vào album */
+      function captionStep(year, items) {
+        const rows = items.map((m) => ({ m, input: h('input', { placeholder: 'Chú thích (không bắt buộc)', maxlength: 300, value: m.altText || '' }) }));
+        const save = h('button', { class: 'btn btn-primary', type: 'button' }, `Lưu ${items.length} ảnh vào album ${year}`);
+        save.addEventListener('click', () => busy(save, async () => {
+          await api('/admin/gallery/batch', { method: 'POST', body: { year, items: rows.map((r) => ({ mediaId: r.m.id, caption: r.input.value.trim() || null })) } });
+          closeAllModals(); toast(`Đã thêm ${items.length} ảnh vào album ${year}`); routes.gallery();
+        }));
+        openModal(h('div', {}, h('h2', {}, `Album ${year} — chú thích ảnh`),
+          h('p', { class: 'muted' }, 'Chú thích hiện trên lớp nền xanh navy, chữ trắng nghiêng khi xem ảnh trên website. Có thể để trống.'),
+          h('div', { class: 'cap-list' }, ...rows.map((r) => h('div', { class: 'cap-row' }, h('img', { src: r.m.url, alt: '' }), r.input))),
+          h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: closeModal }, 'Huỷ'), save)));
       }
-      function editItem(g) {
-        const form = h('form', { class: 'form' }, h('h2', {}, 'Sửa ảnh'), h('img', { src: g.url, alt: '', style: 'max-height:220px;object-fit:contain' }),
-          h('div', { class: 'form-row' }, h('label', {}, 'Năm', h('input', { name: 'year', type: 'number', value: g.year || '' })), h('label', {}, 'Thứ tự', h('input', { name: 'sortOrder', type: 'number', value: g.sortOrder }))),
-          h('label', {}, 'Chú thích', h('input', { name: 'caption', value: g.caption || '', maxlength: 300 })),
-          h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isVisible', checked: g.isVisible }), 'Hiển thị'),
+
+      /** Bước 1: tải ảnh lên (hoặc chọn trong thư viện) cho album của 1 năm */
+      function addToAlbum(presetYear) {
+        const yearInput = h('input', { type: 'number', min: 2000, max: 2100, value: presetYear || new Date().getFullYear(), style: 'width:120px' });
+        const getYear = () => { const y = Number(yearInput.value); if (!(y >= 2000 && y <= 2100)) { toast('Năm không hợp lệ', true); return null; } return y; };
+        const fileInput = h('input', { type: 'file', multiple: true, accept: 'image/*', class: 'hidden' });
+        const zone = h('div', { class: 'dropzone' }, h('p', {}, 'Kéo thả ảnh vào đây hoặc ', h('button', { class: 'btn btn-sm', type: 'button', onclick: () => fileInput.click() }, 'Chọn ảnh từ máy')),
+          h('p', { class: 'muted' }, 'JPG/PNG/WEBP, tối đa 25MB/ảnh, tối đa 10 ảnh mỗi lần tải'));
+        async function send(files) {
+          const y = getYear(); if (!y || !files.length) return;
+          zone.classList.add('drag');
+          try {
+            const uploaded = [];
+            for (let i = 0; i < files.length; i += 10) {
+              const fd = new FormData();
+              for (const f of files.slice(i, i + 10)) fd.append('files', f);
+              uploaded.push(...(await api('/admin/media', { method: 'POST', form: fd })).data);
+            }
+            captionStep(y, uploaded.filter((m) => m.mimeType.startsWith('image/')));
+          } catch (e) { toast(e.message, true); } finally { zone.classList.remove('drag'); }
+        }
+        fileInput.addEventListener('change', () => send([...fileInput.files]));
+        zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag'); });
+        zone.addEventListener('dragleave', () => zone.classList.remove('drag'));
+        zone.addEventListener('drop', (e) => { e.preventDefault(); zone.classList.remove('drag'); send([...e.dataTransfer.files]); });
+        openModal(h('div', {}, h('h2', {}, 'Thêm ảnh vào album'),
+          h('label', {}, 'Năm của album ', yearInput), h('div', { style: 'height:10px' }), zone, fileInput,
           h('div', { class: 'modal-actions' },
-            h('button', { class: 'btn btn-danger', type: 'button', onclick: async () => { if (!confirmBox('Gỡ ảnh khỏi thư viện?')) return; await api(`/admin/gallery/${g.id}`, { method: 'DELETE' }); closeModal(); routes.gallery(); } }, 'Gỡ ảnh'),
+            h('button', { class: 'btn', type: 'button', onclick: () => { const y = getYear(); if (y) mediaPicker({ multiple: true, onPick: (items) => items.length && captionStep(y, items) }); } }, 'Chọn ảnh có sẵn trong thư viện'),
+            h('button', { class: 'btn', type: 'button', onclick: closeModal }, 'Đóng'))));
+      }
+
+      function editItem(g) {
+        const form = h('form', { class: 'form' }, h('h2', {}, 'Sửa ảnh'), h('img', { src: g.url, alt: '', style: 'max-height:240px;object-fit:contain;width:100%' }),
+          h('div', { class: 'form-row' }, h('label', {}, 'Năm (album)', h('input', { name: 'year', type: 'number', value: g.year || '' })), h('label', {}, 'Thứ tự trong album', h('input', { name: 'sortOrder', type: 'number', value: g.sortOrder }))),
+          h('label', {}, 'Chú thích', h('span', { class: 'hint' }, 'Hiện trên lớp nền navy, chữ trắng nghiêng'), h('input', { name: 'caption', value: g.caption || '', maxlength: 300 })),
+          h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isVisible', checked: g.isVisible }), 'Hiển thị trên website'),
+          h('div', { class: 'modal-actions' },
+            h('button', { class: 'btn btn-danger', type: 'button', onclick: async () => { if (!confirmBox('Gỡ ảnh khỏi album? (file vẫn còn trong Thư viện file)')) return; await api(`/admin/gallery/${g.id}`, { method: 'DELETE' }); closeModal(); routes.gallery(); } }, 'Gỡ khỏi album'),
             h('button', { class: 'btn', type: 'button', onclick: closeModal }, 'Huỷ'), h('button', { class: 'btn btn-primary', type: 'submit' }, 'Lưu')));
         form.addEventListener('submit', (e) => {
           e.preventDefault();
@@ -429,9 +626,109 @@
         });
         openModal(form);
       }
-      view.replaceChildren(h('div', { class: 'toolbar' }, h('h1', {}, 'Hình ảnh Gấu vàng qua các năm'), h('button', { class: 'btn btn-primary', onclick: addItems }, '+ Thêm ảnh')),
-        h('div', { class: 'media-grid' }, ...data.map((g) => h('div', { class: 'media-item selectable', onclick: () => editItem(g) },
-          h('img', { src: g.url, alt: '' }), h('div', { class: 'meta' }, `${g.year || '—'} · ${g.caption || ''}`), g.isVisible ? null : h('div', { class: 'meta muted' }, 'Đang ẩn')))));
+
+      const album = (title, year, items) => h('section', { class: 'album' },
+        h('div', { class: 'album-head' }, h('h3', {}, title), h('span', { class: 'muted' }, `${items.length} ảnh`), h('span', { style: 'flex:1' }),
+          year ? h('button', { class: 'btn btn-sm', onclick: () => addToAlbum(year) }, '+ Thêm ảnh vào album này') : null),
+        h('div', { class: 'media-grid' }, ...items.map((g) => h('div', { class: 'media-item selectable', onclick: () => editItem(g) },
+          h('img', { src: g.url, alt: '' }), h('div', { class: 'meta', title: g.caption || '' }, g.caption || h('span', { class: 'muted' }, 'Chưa có chú thích')),
+          g.isVisible ? null : h('div', { class: 'meta muted' }, 'Đang ẩn')))));
+
+      view.replaceChildren(
+        h('div', { class: 'toolbar' }, h('h1', {}, 'Album ảnh Gấu vàng theo năm'), h('button', { class: 'btn btn-primary', onclick: () => addToAlbum() }, '+ Tạo / thêm ảnh vào album')),
+        h('p', { class: 'muted' }, 'Mỗi năm là một album. Trên website, bấm vào album sẽ mở trình chiếu ảnh (phóng to, thu nhỏ, chuyển ảnh, tự chạy).'),
+        ...years.map((y) => album(`Album ${y}`, y, data.filter((g) => g.year === y))),
+        noYear.length ? album('Ảnh chưa gán năm (không hiện trên website)', null, noYear) : null,
+        data.length ? null : h('p', { class: 'muted' }, 'Chưa có album nào.'));
+    },
+
+    // ---------- Địa điểm tổ chức & banner ----------
+    async locations() {
+      const { data } = await api('/admin/locations');
+      const toLocal = (iso) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+      function locationForm(l = {}) {
+        let banner = l.bannerMediaId ? { id: l.bannerMediaId, url: l.bannerUrl } : null;
+        const preview = h('div', { class: 'picker-preview' });
+        const render = () => preview.replaceChildren(banner ? h('img', { src: banner.url, alt: '', style: 'max-width:260px' }) : h('span', { class: 'muted' }, 'Dùng nền sân khấu key visual chung'),
+          h('button', { class: 'btn btn-sm', type: 'button', onclick: () => mediaPicker({ onPick: ([m]) => { banner = m; render(); } }) }, banner ? 'Đổi ảnh' : 'Chọn ảnh nền riêng'),
+          banner ? h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: () => { banner = null; render(); } }, 'Bỏ') : null);
+        render();
+        const form = h('form', { class: 'form' }, h('h2', {}, l.id ? 'Sửa địa điểm' : 'Thêm địa điểm'),
+          h('div', { class: 'form-row' },
+            h('label', {}, 'Tên địa điểm (hiện trên banner)', h('input', { name: 'name', value: l.name || '', required: true, maxlength: 120, placeholder: 'Hà Nội' })),
+            h('label', {}, 'Ngày giờ tổ chức', h('span', { class: 'hint' }, 'Đồng hồ đếm ngược chạy tới thời điểm này'), h('input', { name: 'eventAt', type: 'datetime-local', value: l.eventAt ? toLocal(l.eventAt) : '', required: true }))),
+          h('div', { class: 'form-row' },
+            h('label', {}, 'Nơi tổ chức chi tiết (không bắt buộc)', h('input', { name: 'venue', value: l.venue || '', maxlength: 255, placeholder: 'Trung tâm Hội nghị…' })),
+            h('label', {}, 'Thứ tự slide', h('input', { name: 'sortOrder', type: 'number', value: l.sortOrder ?? data.length + 1 }))),
+          h('label', {}, 'Ảnh nền banner', h('span', { class: 'hint' }, 'Không bắt buộc. Nên dùng ảnh ngang 2560×1589 px (tỉ lệ key visual). Chữ, khiên và slogan vẫn giữ nguyên trên mọi slide.'), preview),
+          h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isVisible', checked: l.id ? l.isVisible : true }), 'Hiện slide này trên website'),
+          h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: closeModal }, 'Huỷ'), h('button', { class: 'btn btn-primary', type: 'submit' }, 'Lưu')));
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          busy(e.submitter, async () => {
+            const b = formData(form);
+            await api(l.id ? `/admin/locations/${l.id}` : '/admin/locations', { method: l.id ? 'PUT' : 'POST', body: { ...b, eventAt: new Date(b.eventAt).toISOString(), bannerMediaId: banner ? banner.id : null } });
+            closeModal(); toast('Đã lưu — website cập nhật sau tối đa 1 phút'); routes.locations();
+          });
+        });
+        openModal(form);
+      }
+      view.replaceChildren(
+        h('div', { class: 'toolbar' }, h('h1', {}, 'Địa điểm tổ chức & banner'), h('button', { class: 'btn btn-primary', onclick: () => locationForm() }, '+ Thêm địa điểm')),
+        h('p', { class: 'muted' }, 'Mỗi địa điểm là một slide của banner chính trang chủ. Các slide giống hệt nhau, chỉ khác địa điểm, ngày tổ chức và đồng hồ đếm ngược.'),
+        h('table', {}, h('thead', {}, h('tr', {}, ...['Ảnh nền', 'Địa điểm', 'Ngày giờ tổ chức', 'Thứ tự', 'Hiển thị', ''].map((t) => h('th', {}, t)))),
+          h('tbody', {}, ...data.map((l) => h('tr', { class: 'loc-row' },
+            h('td', {}, l.bannerUrl ? h('img', { src: l.bannerUrl, alt: '' }) : h('span', { class: 'muted' }, 'Nền chung')),
+            h('td', {}, h('strong', {}, l.name), l.venue ? h('div', { class: 'muted' }, l.venue) : null),
+            h('td', {}, fmtDate(l.eventAt)), h('td', {}, l.sortOrder),
+            h('td', {}, l.isVisible ? h('span', { class: 'badge ok' }, 'Hiện') : h('span', { class: 'badge' }, 'Ẩn')),
+            h('td', { class: 'actions' }, h('button', { class: 'btn btn-sm', onclick: () => locationForm(l) }, 'Sửa'), ' ',
+              h('button', { class: 'btn btn-sm btn-danger', onclick: async () => {
+                if (!confirmBox(`Xoá địa điểm "${l.name}"?`)) return;
+                await busy(null, async () => { await api(`/admin/locations/${l.id}`, { method: 'DELETE' }); toast('Đã xoá'); routes.locations(); });
+              } }, 'Xoá')))))));
+    },
+
+    // ---------- Văn nghệ ----------
+    async performances() {
+      const { data } = await api('/admin/performances');
+      function perfForm(v = {}) {
+        let thumb = v.thumbnailMediaId ? { id: v.thumbnailMediaId, url: v.thumbnailUrl, originalName: v.title } : null;
+        const thumbField = imageField({ get: () => thumb, set: (m) => { thumb = m; }, preset: RATIOS.video, emptyText: v.id && v.thumbnailUrl ? 'Đang dùng ảnh của YouTube/Vimeo' : 'Để trống = tự lấy ảnh từ YouTube/Vimeo', previewStyle: 'aspect-ratio:16/9;max-height:none;max-width:260px' });
+        const form = h('form', { class: 'form' }, h('h2', {}, v.id ? 'Sửa tiết mục' : 'Thêm tiết mục văn nghệ'),
+          h('label', {}, 'Link video', h('span', { class: 'hint' }, 'YouTube hoặc Vimeo, ví dụ https://youtu.be/… hoặc https://vimeo.com/…'), h('input', { name: 'videoUrl', value: v.videoUrl || '', required: true, maxlength: 500 })),
+          h('label', {}, 'Tên tiết mục', h('span', { class: 'hint' }, 'Để trống sẽ lấy tên video'), h('input', { name: 'title', value: v.title || '', maxlength: 255 })),
+          h('div', { class: 'form-row' },
+            h('label', {}, 'Năm (không bắt buộc)', h('input', { name: 'year', type: 'number', min: 2000, max: 2100, value: v.year || '' })),
+            h('label', {}, 'Thứ tự', h('input', { name: 'sortOrder', type: 'number', value: v.sortOrder ?? data.length + 1 }))),
+          h('label', {}, 'Ảnh thumbnail', thumbField),
+          v.id && !v.thumbnailMediaId && v.thumbnailUrl ? h('img', { src: v.thumbnailUrl, alt: '', style: 'width:220px;aspect-ratio:16/9;object-fit:cover;border-radius:8px' }) : null,
+          h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isVisible', checked: v.id ? v.isVisible : true }), 'Hiển thị trên website'),
+          h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: closeModal }, 'Huỷ'), h('button', { class: 'btn btn-primary', type: 'submit' }, 'Lưu')));
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          busy(e.submitter, async () => {
+            const b = formData(form);
+            await api(v.id ? `/admin/performances/${v.id}` : '/admin/performances', { method: v.id ? 'PUT' : 'POST', body: { ...b, thumbnailMediaId: thumb ? thumb.id : null } });
+            closeModal(); toast('Đã lưu tiết mục'); routes.performances();
+          });
+        });
+        openModal(form);
+      }
+      view.replaceChildren(
+        h('div', { class: 'toolbar' }, h('h1', {}, 'Văn nghệ Gấu vàng'), h('button', { class: 'btn btn-primary', onclick: () => perfForm() }, '+ Thêm tiết mục')),
+        h('p', { class: 'muted' }, 'Phần chữ giới thiệu bên trái sửa ở Cài đặt website → Văn nghệ.'),
+        h('table', {}, h('thead', {}, h('tr', {}, ...['Ảnh', 'Tiết mục', 'Nguồn', 'Năm', 'Thứ tự', 'Hiển thị', ''].map((t) => h('th', {}, t)))),
+          h('tbody', {}, ...data.map((v) => h('tr', { class: 'loc-row' },
+            h('td', {}, v.thumbnailUrl ? h('img', { src: v.thumbnailUrl, alt: '' }) : ''),
+            h('td', {}, h('a', { href: v.watchUrl, target: '_blank', rel: 'noopener' }, v.title)),
+            h('td', {}, v.provider === 'youtube' ? 'YouTube' : 'Vimeo'), h('td', {}, v.year || '—'), h('td', {}, v.sortOrder),
+            h('td', {}, v.isVisible ? h('span', { class: 'badge ok' }, 'Hiện') : h('span', { class: 'badge' }, 'Ẩn')),
+            h('td', { class: 'actions' }, h('button', { class: 'btn btn-sm', onclick: () => perfForm(v) }, 'Sửa'), ' ',
+              h('button', { class: 'btn btn-sm btn-danger', onclick: async () => {
+                if (!confirmBox(`Xoá tiết mục "${v.title}"?`)) return;
+                await busy(null, async () => { await api(`/admin/performances/${v.id}`, { method: 'DELETE' }); toast('Đã xoá'); routes.performances(); });
+              } }, 'Xoá')))))));
     },
 
     // ---------- Cài đặt ----------
@@ -440,20 +737,19 @@
       const field = (name, label, hint, type = 'input') => h('label', {}, label, hint ? h('span', { class: 'hint' }, hint) : null,
         type === 'textarea' ? h('textarea', { name, rows: 4 }, data[name] || '') : h('input', { name, value: data[name] || '', type: type === 'datetime' ? 'datetime-local' : 'text' }));
       const isAdmin = me.role === 'admin';
-      const ev = data.event_date ? new Date(data.event_date) : null;
-      const evLocal = ev && !Number.isNaN(ev.getTime()) ? new Date(ev.getTime() - ev.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
       const form = h('form', { class: 'form card' },
-        h('h3', {}, 'Head banner — Lễ trao giải'),
-        field('event_kicker', 'Dòng mở đầu (kicker)'),
-        field('event_title', 'Tiêu đề sự kiện'),
-        field('event_intro', 'Mô tả ngắn', null, 'textarea'),
-        h('div', { class: 'form-row' },
-          h('label', {}, 'Thời gian diễn ra', h('span', { class: 'hint' }, 'Có giá trị thì trang chủ hiện đồng hồ đếm ngược'), h('input', { name: 'event_date', type: 'datetime-local', value: evLocal })),
-          field('event_venue', 'Địa điểm')),
-        h('div', { class: 'form-row' }, field('stat_seasons', 'Số mùa giải'), field('stat_seasons_label', 'Nhãn'), field('stat_laureates', 'Số Gấu vàng'), field('stat_laureates_label', 'Nhãn')),
+        h('h3', {}, 'Head banner'),
+        h('p', { class: 'muted' }, 'Địa điểm, ngày giờ tổ chức và đồng hồ đếm ngược của từng slide sửa ở mục ', h('a', { href: '#/locations' }, 'Địa điểm & banner'), '.'),
+        field('event_intro', 'Mô tả ngắn dưới đồng hồ đếm ngược', null, 'textarea'),
         h('h3', {}, 'Về giải thưởng'),
         field('about_text', 'Giới thiệu', null, 'textarea'),
-        field('photo_years', 'Các năm hiển thị kèm ảnh chân dung', 'Ngăn cách bằng dấu phẩy, ví dụ: 2025,2024'),
+        h('div', { class: 'form-row' },
+          field('honor_total', 'Tổng số Gấu vàng xuất sắc', 'Để trống = tự đếm theo danh sách người đạt giải'),
+          field('honor_since', 'Vinh danh từ năm')),
+        h('div', { class: 'form-row' }, field('stat_seasons', 'Số mùa giải'), field('stat_seasons_label', 'Nhãn')),
+        h('h3', {}, 'Văn nghệ'),
+        field('perf_title', 'Tiêu đề khối'),
+        field('perf_intro', 'Đoạn giới thiệu', 'Xuống dòng 2 lần để tách đoạn', 'textarea'),
         h('h3', {}, 'Liên hệ'),
         h('div', { class: 'form-row' }, field('contact_name', 'Người liên hệ'), field('contact_title', 'Chức danh')),
         h('div', { class: 'form-row' }, field('contact_email', 'Hòm thư góp ý'), field('contact_phone', 'Điện thoại')),
@@ -463,7 +759,6 @@
         e.preventDefault();
         busy(e.submitter, async () => {
           const body = formData(form);
-          body.event_date = body.event_date ? new Date(body.event_date).toISOString() : '';
           await api('/admin/settings', { method: 'PUT', body });
           toast('Đã lưu cài đặt — website cập nhật sau tối đa 1 phút');
         });
@@ -510,20 +805,18 @@
   async function postEditor(id) {
     const cats = await loadCategories();
     const p = id ? (await api(`/admin/posts/${id}`)).data : { status: 'draft', attachments: [] };
-    let cover = p.cover ? { id: p.coverMediaId, url: p.cover.url } : null;
+    let cover = p.cover ? { id: p.coverMediaId, url: p.cover.url, originalName: p.slug || 'anh-dai-dien' } : null;
     let attachments = [...(p.attachments || [])];
 
     const title = h('input', { name: 'title', value: p.title || '', placeholder: 'Tiêu đề bài viết', required: true, maxlength: 255, style: 'font-size:22px;font-weight:700;padding:12px' });
     const excerpt = h('textarea', { name: 'excerpt', rows: 3, maxlength: 600, placeholder: 'Sa-pô: 1–2 câu tóm tắt hiển thị ở danh sách tin' }, p.excerpt || '');
     const editorEl = h('div', { id: 'editor' });
-    const coverBox = h('div', { class: 'picker-preview' });
+    const pasteHint = h('p', { class: 'muted', style: 'margin:0;font-size:13px' }, 'Mẹo: có thể dán thẳng nội dung từ Word — định dạng được giữ lại, ảnh trong bài tự tải lên máy chủ.');
+    const coverBox = imageField({ get: () => cover, set: (m) => { cover = m; }, preset: RATIOS.thumb, emptyText: 'Chưa có ảnh đại diện', previewStyle: 'aspect-ratio:16/9;max-height:none' });
     const attachBox = h('div', { class: 'chips' });
-    const renderCover = () => coverBox.replaceChildren(cover ? h('img', { src: cover.url, alt: '' }) : h('span', { class: 'muted' }, 'Chưa có ảnh bìa'),
-      h('button', { class: 'btn btn-sm', type: 'button', onclick: () => mediaPicker({ onPick: ([m]) => { cover = m; renderCover(); } }) }, cover ? 'Đổi ảnh' : 'Chọn ảnh bìa'),
-      cover ? h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: () => { cover = null; renderCover(); } }, 'Bỏ') : null);
     const renderAttach = () => attachBox.replaceChildren(...attachments.map((a) => h('span', { class: 'chip' }, a.originalName, h('button', { type: 'button', title: 'Gỡ', onclick: () => { attachments = attachments.filter((x) => x.id !== a.id); renderAttach(); } }, '×'))),
       h('button', { class: 'btn btn-sm', type: 'button', onclick: () => mediaPicker({ multiple: true, imagesOnly: false, onPick: (items) => { for (const m of items) if (!attachments.some((x) => x.id === m.id)) attachments.push(m); renderAttach(); } }) }, '+ Đính kèm file'));
-    renderCover(); renderAttach();
+    renderAttach();
 
     const pub = p.publishedAt ? new Date(p.publishedAt) : null;
     const pubLocal = pub ? new Date(pub.getTime() - pub.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
@@ -534,14 +827,15 @@
         h('label', {}, 'Chuyên mục', h('select', { name: 'categoryId' }, h('option', { value: '' }, '— Chưa phân loại —'), ...cats.map((c) => h('option', { value: c.id, selected: c.id === p.category?.id }, c.parentId ? `— ${c.name}` : c.name)))),
         h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'isFeatured', checked: p.isFeatured }), 'Tin nổi bật (lên đầu trang chủ)'),
         h('button', { class: 'btn btn-primary btn-block', type: 'submit' }, 'Lưu bài viết'),
-        p.slug && p.status === 'published' ? h('p', { class: 'muted' }, 'Đường dẫn: /tin-tuc/', p.slug) : null),
-      h('div', { class: 'card form' }, h('label', {}, 'Ảnh bìa', coverBox)),
+        p.path ? h('p', { class: 'muted' }, 'Đường dẫn: ', p.path) : null,
+        p.authorName ? h('p', { class: 'muted' }, 'Người viết: ', p.authorName) : null),
+      h('div', { class: 'card form' }, h('label', {}, 'Ảnh đại diện', coverBox)),
       h('div', { class: 'card form' },
-        h('label', {}, 'Link video (YouTube / Google Drive)', h('span', { class: 'hint' }, 'Dùng cho bài Văn nghệ'), h('input', { name: 'videoUrl', value: p.videoUrl || '', placeholder: 'https://youtu.be/…' })),
+        h('label', {}, 'Link video trong bài (YouTube / Google Drive)', h('span', { class: 'hint' }, 'Không bắt buộc — video hiện ở đầu bài'), h('input', { name: 'videoUrl', value: p.videoUrl || '', placeholder: 'https://youtu.be/…' })),
         h('label', {}, 'File đính kèm', attachBox),
         h('label', {}, 'Slug', h('input', { name: 'slug', value: p.slug || '', placeholder: 'tự tạo từ tiêu đề' }))));
 
-    const form = h('form', { class: 'editor-layout' }, h('div', { class: 'grid' }, title, excerpt, editorEl), side);
+    const form = h('form', { class: 'editor-layout' }, h('div', { class: 'grid' }, title, excerpt, pasteHint, editorEl), side);
     view.replaceChildren(h('div', { class: 'toolbar' }, h('h1', {}, id ? 'Sửa bài viết' : 'Viết bài mới'), h('a', { class: 'btn', href: '#/posts' }, '← Danh sách')), form);
 
     const quill = new window.Quill(editorEl, {
@@ -549,12 +843,13 @@
       placeholder: 'Nội dung bài viết…',
       modules: {
         toolbar: {
-          container: [[{ header: [2, 3, false] }], ['bold', 'italic', 'underline'], ['blockquote', { list: 'ordered' }, { list: 'bullet' }], [{ align: [] }], ['link', 'image', 'video'], ['clean']],
+          container: [[{ header: [2, 3, false] }], ['bold', 'italic', 'underline', 'strike'], [{ color: [] }, { background: [] }], ['blockquote', { list: 'ordered' }, { list: 'bullet' }, { indent: '-1' }, { indent: '+1' }], [{ align: [] }], ['link', 'image', 'video'], ['clean']],
           handlers: { image: () => mediaPicker({ onPick: ([m]) => { const r = quill.getSelection(true); quill.insertEmbed(r.index, 'image', m.url, 'user'); } }) },
         },
       },
     });
     if (p.contentHtml) quill.clipboard.dangerouslyPasteHTML(p.contentHtml); // HTML đã được server lọc allowlist khi lưu
+    attachSmartPaste(quill);
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -579,6 +874,7 @@
     const [, name = '', arg] = location.hash.replace(/^#/, '').split('/');
     for (const a of document.querySelectorAll('#nav a')) a.classList.toggle('active', a.dataset.route === name);
     const fn = routes[name] || routes[''];
+    closeAllModals();
     view.replaceChildren(h('p', { class: 'muted' }, 'Đang tải…'));
     try { await fn(arg); } catch (e) { view.replaceChildren(h('p', { class: 'form-error' }, e.message)); }
     view.focus({ preventScroll: true });

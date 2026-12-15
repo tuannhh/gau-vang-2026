@@ -8,6 +8,7 @@ const express = require('express');
 const posts = require('../services/post.service');
 const catalog = require('../services/catalog.service');
 const laureates = require('../services/laureate.service');
+const events = require('../services/event.service');
 const { parse, z, pageQuery, slug } = require('../common/validate');
 
 const router = express.Router();
@@ -20,12 +21,13 @@ function cache(seconds) {
 }
 
 router.get('/site', cache(60), async (req, res) => {
-  const [settings, categories, awards, stats, years] = await Promise.all([
+  const [settings, categories, awards, stats, years, locations] = await Promise.all([
     catalog.getSettings(),
     catalog.listCategories({ visibleOnly: true }),
     catalog.listAwards(),
     laureates.stats(),
     laureates.years(),
+    events.listLocations({ visibleOnly: true }),
   ]);
   res.json({
     data: {
@@ -34,6 +36,7 @@ router.get('/site', cache(60), async (req, res) => {
       awards: awards.map((a) => ({ id: a.id, name: a.name, slug: a.slug, description: a.description, iconUrl: a.iconUrl, laureateCount: a.laureateCount })),
       laureateStats: stats,
       years,
+      locations: locations.map(({ id, name, venue, eventAt, bannerUrl }) => ({ id, name, venue, eventAt, bannerUrl })),
     },
   });
 });
@@ -72,6 +75,11 @@ router.get('/laureates', cache(60), async (req, res) => {
 router.get('/laureates/names', cache(30), async (req, res) => {
   const { limit } = parse(z.object({ limit: z.coerce.number().int().min(1).max(120).default(60) }), req.query);
   res.json({ data: await laureates.randomNames(limit) });
+});
+
+router.get('/performances', cache(60), async (req, res) => {
+  const items = await events.listPerformances({ visibleOnly: true });
+  res.json({ data: items.map(({ id, title, provider, year, thumbnailUrl, embedUrl, watchUrl }) => ({ id, title, provider, year, thumbnailUrl, embedUrl, watchUrl })) });
 });
 
 router.get('/gallery', cache(60), async (req, res) => {

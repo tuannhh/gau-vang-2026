@@ -20,3 +20,8 @@
 | Cổng 8080 bận trên máy dev | Dịch vụ khác | `BACKEND_PORT=8140`, `FRONTEND_PORT=3140` trong `.env` |
 | Nhập thư mục Drive báo 0 file dù thư mục có file Excel | Bộ lọc thư mục chỉ nhận ảnh/PDF/MP4, lệch với upload thường; file bị loại không được báo | Dùng chung danh sách định dạng với upload, trả file không hỗ trợ vào `skipped` kèm lý do |
 | Dừng `next dev` nhưng cổng vẫn bận | Tiến trình con `start-server.js` còn sống | Tìm PID theo cổng rồi dừng |
+| Chọn ảnh trong popup form làm mất form đang nhập | CMS chỉ có 1 popup, mở thư viện ảnh thay nội dung popup | Popup xếp chồng (`modalStack`); thư viện đóng trước khi gọi `onPick` |
+| Công cụ cắt ảnh không tải được ảnh trên Cloud | Ảnh trên GCS khác origin → canvas bị "tainted" | Đọc ảnh qua `GET /admin/media/:id/file` (cùng origin) |
+| Popup video bị khung khác che, nền trình chiếu lộ nội dung phía sau | Popup nằm trong section có `transform`/stacking context | Render popup bằng `createPortal(…, document.body)`; nền trình chiếu đặc |
+| `next dev` báo ENOENT đường dẫn bị lặp 2 lần | Truyền thư mục dự án làm tham số trong khi cwd khác | Chạy `next dev` với cwd là `frontend/` |
+| sharp trên Alpine | Cần bản prebuilt linuxmusl | Giữ `package-lock.json` có các gói `@img/sharp-linuxmusl-*` |

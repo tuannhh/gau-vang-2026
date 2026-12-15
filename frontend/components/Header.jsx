@@ -10,7 +10,8 @@ const LEFT = [
   { href: '/#ve-giai-thuong', label: 'Về giải thưởng' },
 ];
 const RIGHT = [
-  { href: '/tin-tuc', label: 'Tin tức', match: (p) => p.startsWith('/tin-tuc') },
+  // Tin bài nằm ở /<chuyên mục>/<bài>: mọi trang không phải trang chủ / Gấu vàng đều thuộc mục Tin tức
+  { href: '/tin-tuc', label: 'Tin tức', match: (p) => p !== '/' && !p.startsWith('/gau-vang') },
   { href: '/gau-vang', label: 'Gấu vàng MISA', match: (p) => p.startsWith('/gau-vang') },
   { href: '/#lien-he', label: 'Liên hệ' },
 ];

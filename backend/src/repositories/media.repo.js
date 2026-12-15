@@ -35,8 +35,10 @@ module.exports = {
               (SELECT COUNT(*) FROM post_attachments WHERE media_id = ?) +
               (SELECT COUNT(*) FROM awards WHERE icon_media_id = ?) +
               (SELECT COUNT(*) FROM laureates WHERE photo_media_id = ?) +
-              (SELECT COUNT(*) FROM gallery_items WHERE media_id = ?) AS n`,
-      [id, id, id, id, id],
+              (SELECT COUNT(*) FROM gallery_items WHERE media_id = ?) +
+              (SELECT COUNT(*) FROM event_locations WHERE banner_media_id = ?) +
+              (SELECT COUNT(*) FROM performances WHERE thumbnail_media_id = ?) AS n`,
+      [id, id, id, id, id, id, id],
     );
     return r.n;
   },

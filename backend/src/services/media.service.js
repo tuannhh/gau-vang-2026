@@ -4,6 +4,7 @@
  * Loại file được nhận dựa trên "magic bytes" (nội dung thật), không tin phần mở rộng/Content-Type client gửi.
  */
 const { imageSize } = require('image-size');
+const { optimizeImage } = require('../common/image');
 const config = require('../config');
 const storage = require('../storage');
 const media = require('../repositories/media.repo');
@@ -50,11 +51,18 @@ function toDto(m) {
 async function store(buffer, { originalName, source, sourceRef, uploadedBy, altText }) {
   if (!buffer || !buffer.length) throw badRequest('File rỗng');
   if (buffer.length > config.storage.maxUploadMb * 1024 * 1024) throw tooLarge(`File vượt quá ${config.storage.maxUploadMb}MB`);
-  const type = detectType(buffer, originalName || '');
+  let type = detectType(buffer, originalName || '');
   if (!type) throw badRequest('Định dạng file không được hỗ trợ (chỉ nhận ảnh JPG/PNG/GIF/WEBP, PDF, MP4, DOCX/XLSX/PPTX)');
   let width = null;
   let height = null;
-  if (type.mime.startsWith('image/')) {
+  // Nén ảnh trước khi lưu: xoay đúng chiều, thu về tối đa 2560px, chuyển WebP, bỏ metadata (GPS, máy chụp)
+  const opt = await optimizeImage(buffer, type.mime);
+  if (opt) {
+    buffer = opt.buffer;
+    type = { mime: 'image/webp', ext: '.webp' };
+    originalName = String(originalName || 'anh').replace(/\.[a-z0-9]{2,5}$/i, '') + '.webp';
+    ({ width, height } = opt);
+  } else if (type.mime.startsWith('image/')) {
     try { ({ width, height } = imageSize(buffer)); } catch { /* ảnh lỗi kích thước vẫn cho lưu */ }
   }
   const key = await storage.save(buffer, { ext: type.ext, mime: type.mime });

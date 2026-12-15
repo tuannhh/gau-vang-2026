@@ -9,6 +9,8 @@ export const KV = {
   sloganAi: { src: '/kv/slogan-lam-chu-ai.webp', w: 336, h: 220 },
   sloganBenVung: { src: '/kv/slogan-phat-trien.webp', w: 610, h: 338 },
   misaTab: { src: '/kv/misa-tab.webp', w: 640, h: 301 },
+  misaLogo: { src: '/brand/misa-logo.webp', w: 720, h: 333 },
+  hcstLogo: { src: '/kv/awards/huy-chuong-sang-tao-logo.webp', w: 771, h: 614 },
 };
 
 // Chữ vàng 3D tên từng hạng mục giải (bộ ELEMENTS của key visual)
@@ -40,12 +42,31 @@ export function eventDateLine(dateStr, venue) {
   return venue ? `${venue}, ${text}` : text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Số ngày còn lại tới ngày diễn ra (tính theo giờ Việt Nam); null nếu chưa có ngày hoặc đã qua. */
-export function daysUntil(dateStr, now = Date.now()) {
-  const m = String(dateStr || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (!m) return null;
-  const eventStartVN = Date.UTC(+m[1], +m[2] - 1, +m[3]) - 7 * 3600 * 1000; // 00:00 giờ VN
-  const diff = eventStartVN - now;
-  if (diff <= 0) return null;
-  return Math.ceil(diff / 86400000);
+/** Ngày tháng năm theo giờ Việt Nam từ chuỗi ISO / "YYYY-MM-DD". */
+function vnDateParts(value) {
+  const m = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return { y: m[1], mo: m[2], d: m[3] };
+  const t = new Date(value);
+  if (Number.isNaN(t.getTime())) return null;
+  const vn = new Date(t.getTime() + 7 * 3600 * 1000);
+  const pad = (n) => String(n).padStart(2, '0');
+  return { y: String(vn.getUTCFullYear()), mo: pad(vn.getUTCMonth() + 1), d: pad(vn.getUTCDate()) };
+}
+
+/** Dòng dưới tiêu đề banner của 1 địa điểm: "Hà Nội, ngày 14 tháng 01 năm 2027". */
+export function locationLine(loc) {
+  const p = vnDateParts(loc.eventAt);
+  if (!p) return loc.name || '';
+  return eventDateLine(`${p.y}-${p.mo}-${p.d}`, loc.name);
+}
+
+/** Thời gian còn lại tới lúc bắt đầu: { d, h } — "còn 30 ngày 22 giờ". done=true khi đã tới giờ. */
+export function countdownParts(eventAt, now = Date.now()) {
+  const m = String(eventAt || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const target = m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) - 7 * 3600 * 1000 : new Date(eventAt).getTime();
+  if (Number.isNaN(target)) return { done: true, d: 0, h: 0 };
+  const diff = target - now;
+  if (diff <= 0) return { done: true, d: 0, h: 0 };
+  const hours = Math.floor(diff / 3600000);
+  return { done: false, d: Math.floor(hours / 24), h: hours % 24 };
 }

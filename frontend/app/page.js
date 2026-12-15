@@ -3,21 +3,21 @@ import Hero from '@/components/Hero';
 import LaureateExplorer from '@/components/LaureateExplorer';
 import NameWall from '@/components/NameWall';
 import Gallery from '@/components/Gallery';
-import { AwardStrip, NewsSection, AboutSection, PerformanceSection, ContactSection, SecTitle } from '@/components/Sections';
+import { NewsSection, AboutSection, ContactSection, SecTitle } from '@/components/Sections';
+import Performances from '@/components/Performances';
 
 export const dynamic = 'force-dynamic';
 
 export default async function HomePage() {
   const site = await getSite();
-  const { settings, categories, awards, laureateStats, years } = site;
+  const { settings, categories, awards, laureateStats, years, locations = [] } = site;
   const firstYear = years[0]?.year;
 
-  const videoCat = categories.find((c) => c.layout === 'video');
   const homeCats = categories.filter((c) => c.showOnHome && c.layout !== 'video' && !c.parentId);
 
   const [latest, perf, firstYearList, names, gallery, ...catLists] = await Promise.all([
     apiGet('/posts?limit=5'),
-    videoCat ? apiGet(`/posts?category=${videoCat.slug}&limit=3`) : null,
+    apiGet('/performances'),
     firstYear ? apiGet(`/laureates?year=${firstYear}&limit=200`) : null,
     apiGet('/laureates/names?limit=120'),
     apiGet('/gallery'),
@@ -31,8 +31,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <Hero settings={settings} />
-      <AwardStrip awards={awards} />
+      <Hero settings={settings} locations={locations} awards={awards} />
       <NewsSection posts={latest?.data || []} categories={categories} byCategory={byCategory} />
       <AboutSection settings={settings} awards={awards} stats={laureateStats} />
 
@@ -51,7 +50,7 @@ export default async function HomePage() {
       </section>
 
       <NameWall names={names?.data || []} />
-      <PerformanceSection category={videoCat} posts={perf?.data || []} />
+      <Performances title={settings.perf_title} intro={settings.perf_intro} items={perf?.data || []} />
       <Gallery items={gallery?.data || []} />
       <ContactSection settings={settings} />
     </>

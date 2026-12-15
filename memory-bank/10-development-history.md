@@ -23,6 +23,14 @@
 - Thêm `INTERNAL_API_TOKEN` để giới hạn tốc độ không chặn nhầm cả website khi đông khách.
 - Theo phản hồi: spotlight quét qua lại, vệt sáng chữ chậm hơn, khiên tiêu đề xoay chậm, bức tường sáng ngay khi rê chuột.
 
+## 2026-12-15 — Bản v3 (phản hồi lần 2 của người dùng)
+- Banner: pháo hoa thay spotlight; slider theo địa điểm (MISA tổ chức ở 5 nơi, khác ngày); đếm ngược theo ngày + giờ, sống; dock và dải giải nằm chung màn hình đầu; bỏ nút "Danh sách Gấu vàng"; vệt sáng mạnh, quét hết chữ; ảnh "Tận tâm" mới.
+- "Về giải thưởng": dùng cụm "Gấu Vàng xuất sắc"; "720 Gấu vàng xuất sắc MISA được vinh danh từ năm 2011" (số sửa ở `honor_total`); hàng cuối Huy chương sáng tạo | Bàn tay vàng.
+- Đám mây tên quanh "Gấu Vàng"; dải giải: Huy chương sáng tạo dùng ảnh logo; Văn nghệ bố cục như "Về giải thưởng" (chữ gốc của người dùng); album ảnh + trình chiếu; footer gọn với logo MISA chữ nhật; tiêu đề/sa-pô bỏ nối chữ cứng.
+- BE/CMS: đường dẫn `/<chuyên mục>/<bài>`, địa điểm + banner + giờ lễ, cắt/xoay ảnh theo tỉ lệ FE, video YouTube/Vimeo, album có chú thích, người viết bài, dán từ Word, "Ảnh đại diện".
+- Nén ảnh khi upload/nhập Drive (sharp → WebP), PWA + thanh tab mobile.
+- Mới chỉ có địa điểm Hà Nội 14/01/2027 18:00 (giờ là giả định); 4 địa điểm còn lại chờ ban tổ chức nhập ở CMS.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

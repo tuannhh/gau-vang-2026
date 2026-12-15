@@ -4,11 +4,13 @@ const db = require('./db');
 const LIST_COLS = `p.id, p.title, p.slug, p.excerpt, p.status, p.is_featured AS isFeatured, p.published_at AS publishedAt,
   p.video_url AS videoUrl, p.view_count AS viewCount, p.updated_at AS updatedAt,
   c.id AS categoryId, c.name AS categoryName, c.slug AS categorySlug, c.layout AS categoryLayout,
-  m.storage_key AS coverKey, m.alt_text AS coverAlt, m.width AS coverWidth, m.height AS coverHeight`;
+  m.storage_key AS coverKey, m.alt_text AS coverAlt, m.width AS coverWidth, m.height AS coverHeight,
+  u.display_name AS authorName`;
 
 const FROM = `FROM posts p
   LEFT JOIN categories c ON c.id = p.category_id
-  LEFT JOIN media m ON m.id = p.cover_media_id`;
+  LEFT JOIN media m ON m.id = p.cover_media_id
+  LEFT JOIN users u ON u.id = p.author_id`;
 
 /** Danh sách cột được phép sắp xếp (allowlist, không nhận tên cột tuỳ ý từ client) */
 const SORTS = { newest: 'p.published_at DESC, p.id DESC', updated: 'p.updated_at DESC', popular: 'p.view_count DESC, p.id DESC' };

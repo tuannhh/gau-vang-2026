@@ -7,6 +7,9 @@ const posts = require('../services/post.service');
 const catalog = require('../services/catalog.service');
 const laureates = require('../services/laureate.service');
 const mediaSvc = require('../services/media.service');
+const events = require('../services/event.service');
+const mediaRepo = require('../repositories/media.repo');
+const storage = require('../storage');
 const auth = require('../services/auth.service');
 const users = require('../repositories/user.repo');
 const { audit } = require('../repositories/misc.repo');
@@ -95,6 +98,14 @@ router.post('/media/import-drive', async (req, res) => {
   const { url } = parse(z.object({ url: text(500).min(10, 'Cần dán link Google Drive') }), req.body);
   res.status(201).json({ data: await mediaSvc.importFromDrive(url, req.user.id) });
 });
+// Trả nội dung ảnh cùng domain CMS để công cụ cắt ảnh đọc được pixel (ảnh trên bucket khác domain sẽ bị trình duyệt chặn)
+router.get('/media/:id/file', async (req, res) => {
+  const m = await mediaRepo.findById(idParam(req));
+  if (!m || !m.mimeType.startsWith('image/')) throw badRequest('Chỉ hỗ trợ file ảnh');
+  const buf = await storage.read(m.storageKey);
+  res.set({ 'Content-Type': m.mimeType, 'Cache-Control': 'private, max-age=600', 'X-Content-Type-Options': 'nosniff' });
+  res.send(buf);
+});
 router.patch('/media/:id', async (req, res) => {
   const { altText } = parse(z.object({ altText: text(255).optional().nullable() }), req.body);
   res.json({ data: await mediaSvc.updateAlt(idParam(req), altText) });
@@ -146,9 +157,47 @@ const gallerySchema = z.object({
 });
 router.use('/gallery', auditTrail('gallery'));
 router.get('/gallery', async (req, res) => res.json({ data: await catalog.listGallery({}) }));
+// Thêm nhiều ảnh vào album 1 năm trong 1 lần (ảnh vừa tải lên hoặc chọn từ thư viện)
+router.post('/gallery/batch', async (req, res) => {
+  const b = parse(z.object({
+    year: z.coerce.number().int().min(2000).max(2100),
+    items: z.array(z.object({ mediaId: id, caption: text(300).optional().nullable() })).min(1).max(100),
+  }), req.body);
+  res.status(201).json({ data: await catalog.addGalleryBatch(b.year, b.items) });
+});
 router.post('/gallery', async (req, res) => created(res, await catalog.saveGallery(0, parse(gallerySchema, req.body))));
 router.put('/gallery/:id', async (req, res) => res.json({ data: await catalog.saveGallery(idParam(req), parse(gallerySchema, req.body)) }));
 router.delete('/gallery/:id', async (req, res) => { await catalog.removeGallery(idParam(req)); res.status(204).end(); });
+
+// ---------------- Địa điểm lễ trao giải (slide banner + đếm ngược) ----------------
+const locationSchema = z.object({
+  name: text(120).min(1, 'Cần nhập tên địa điểm'),
+  venue: text(255).optional().nullable(),
+  eventAt: z.string().datetime({ offset: true, message: 'Cần chọn ngày giờ tổ chức' }),
+  bannerMediaId: optionalId,
+  sortOrder: z.coerce.number().int().min(-9999).max(9999).default(0),
+  isVisible: bool,
+});
+router.use('/locations', auditTrail('location'));
+router.get('/locations', async (req, res) => res.json({ data: await events.listLocations() }));
+router.post('/locations', async (req, res) => created(res, await events.saveLocation(0, parse(locationSchema, req.body))));
+router.put('/locations/:id', async (req, res) => res.json({ data: await events.saveLocation(idParam(req), parse(locationSchema, req.body)) }));
+router.delete('/locations/:id', async (req, res) => { await events.removeLocation(idParam(req)); res.status(204).end(); });
+
+// ---------------- Văn nghệ (video YouTube / Vimeo) ----------------
+const performanceSchema = z.object({
+  title: text(255).optional().default(''),
+  videoUrl: z.string().trim().url('Link video không hợp lệ').max(500),
+  thumbnailMediaId: optionalId,
+  year: z.union([z.coerce.number().int().min(2000).max(2100), z.literal(''), z.null()]).optional().transform((v) => (v === '' ? null : v ?? null)),
+  sortOrder: z.coerce.number().int().min(-9999).max(9999).default(0),
+  isVisible: bool,
+});
+router.use('/performances', auditTrail('performance'));
+router.get('/performances', async (req, res) => res.json({ data: await events.listPerformances() }));
+router.post('/performances', async (req, res) => created(res, await events.savePerformance(0, parse(performanceSchema, req.body))));
+router.put('/performances/:id', async (req, res) => res.json({ data: await events.savePerformance(idParam(req), parse(performanceSchema, req.body)) }));
+router.delete('/performances/:id', async (req, res) => { await events.removePerformance(idParam(req)); res.status(204).end(); });
 
 // ---------------- Cài đặt site (chỉ admin) ----------------
 router.get('/settings', async (req, res) => res.json({ data: await catalog.getSettings() }));

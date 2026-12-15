@@ -20,7 +20,9 @@ export function AwardStrip({ awards }) {
       <div className="track">
         {items.map((a, i) => (
           <div className="it" key={`${a.id}-${i}`} aria-hidden={i >= awards.length}>
-            <AwardName award={a} />
+            {a.slug === 'huy-chuong-sang-tao'
+              ? <img className="award-logo" src={KV.hcstLogo.src} width={KV.hcstLogo.w} height={KV.hcstLogo.h} alt={a.name} loading="lazy" />
+              : <AwardName award={a} />}
             <img className="sep" src={KV.shield.src} alt="" width="24" height="30" loading="lazy" />
           </div>
         ))}
@@ -59,11 +61,11 @@ function SectionHead({ id, title, desc, more }) {
 
 export function StoryItem({ p }) {
   return (
-    <Link className="story" href={`/tin-tuc/${p.slug}`} data-reveal>
+    <Link className="story" href={p.path} data-reveal>
       <div className="ph">{p.cover ? <img src={p.cover.url} alt={p.cover.alt} loading="lazy" /> : null}</div>
       <div className="tx">
         {p.category ? <span className="tag">{p.category.name}</span> : null}
-        <h3>{keep(p.title)}</h3>
+        <h3>{p.title}</h3>
         <span className="meta">{formatDate(p.publishedAt)}</span>
       </div>
     </Link>
@@ -78,12 +80,12 @@ export function NewsSection({ posts, categories, byCategory }) {
         <SectionHead id="tin-tuc-title" title="Tin tức Gấu vàng" desc="Cập nhật mới nhất về mùa giải 2026 và những câu chuyện phía sau danh hiệu." more={<Link className="link-more" href="/tin-tuc">Xem tất cả tin</Link>} />
         {lead ? (
           <div className="news-layout">
-            <Link className="lead-story" href={`/tin-tuc/${lead.slug}`} data-reveal>
+            <Link className="lead-story" href={lead.path} data-reveal>
               {lead.cover ? <img src={lead.cover.url} alt={lead.cover.alt} /> : null}
               <div className="body">
                 {lead.category ? <span className="tag">{lead.category.name}</span> : null}
-                <h3>{keep(lead.title)}</h3>
-                {lead.excerpt ? <p>{keep(lead.excerpt)}</p> : null}
+                <h3>{lead.title}</h3>
+                {lead.excerpt ? <p>{lead.excerpt}</p> : null}
                 <span className="meta">{formatDate(lead.publishedAt)}</span>
               </div>
             </Link>
@@ -97,10 +99,10 @@ export function NewsSection({ posts, categories, byCategory }) {
           <div className="cat-blocks">
             {byCategory.map(({ category, items }) => (
               <div className="cat-block" key={category.id} data-reveal>
-                <h3>{keep(category.name)} <Link className="more" href={`/tin-tuc?chuyen-muc=${category.slug}`}>Xem thêm</Link></h3>
+                <h3>{keep(category.name)} <Link className="more" href={`/${category.slug}`}>Xem thêm</Link></h3>
                 <ul>
                   {items.map((p) => (
-                    <li key={p.id}><Link href={`/tin-tuc/${p.slug}`}><h4>{keep(p.title)}</h4><span className="meta">{formatDate(p.publishedAt)}</span></Link></li>
+                    <li key={p.id}><Link href={p.path}><h4>{p.title}</h4><span className="meta">{formatDate(p.publishedAt)}</span></Link></li>
                   ))}
                 </ul>
               </div>
@@ -112,10 +114,22 @@ export function NewsSection({ posts, categories, byCategory }) {
   );
 }
 
+/** Thứ tự ô giải ở khối Về giải thưởng: hàng cuối là Huy chương sáng tạo (trái) – Bàn tay vàng (phải). */
+const LAST_ROW = ['huy-chuong-sang-tao', 'ban-tay-vang'];
+function aboutOrder(awards) {
+  const tail = LAST_ROW.map((slug) => awards.find((a) => a.slug === slug)).filter(Boolean);
+  return [...awards.filter((a) => !LAST_ROW.includes(a.slug)), ...tail];
+}
+
 export function AboutSection({ settings, awards, stats }) {
   // Nhấn mạnh tên giải thưởng trong đoạn giới thiệu
   const text = settings.about_text || '';
   const parts = text.split(/(Gấu vàng MISA)/);
+  const total = Number(String(settings.honor_total || '').replace(/\D/g, '')) || stats.total || 0;
+  const since = settings.honor_since || stats.firstYear || '';
+  const ordered = aboutOrder(awards);
+  // Lưới 2 cột: nếu số giải lẻ, ô đầu tiên trải rộng 2 cột để hàng cuối luôn đủ 2 ô
+  const spanFirst = ordered.length % 2 === 1;
   return (
     <section className="section deep" id="ve-giai-thuong" aria-labelledby="about-title">
       <img className="about-shield" src={KV.shield.src} alt="" width={KV.shield.w} height={KV.shield.h} aria-hidden="true" loading="lazy" />
@@ -127,38 +141,15 @@ export function AboutSection({ settings, awards, stats }) {
           </p>
           <div className="facts" data-reveal>
             <div className="fact"><b>{awards.length}</b><span>hạng mục giải thưởng</span></div>
-            <div className="fact"><b>{stats.total ? stats.total.toLocaleString('vi-VN') : '—'}</b><span>lượt vinh danh từ {stats.firstYear || '—'} đến nay</span></div>
+            <div className="fact"><b>{total ? total.toLocaleString('vi-VN') : '—'}</b><span>Gấu vàng xuất sắc MISA được vinh danh{since ? ` từ năm ${since}` : ''}</span></div>
           </div>
         </div>
         <div className="awards-grid">
-          {awards.map((a) => (
-            <Link className="award-card" key={a.id} href={`/gau-vang?giai=${a.slug}`} data-reveal>
+          {ordered.map((a, i) => (
+            <Link className={`award-card${spanFirst && i === 0 ? ' wide' : ''}`} key={a.id} href={`/gau-vang?giai=${a.slug}`} data-reveal>
               <AwardName award={a} />
-              <span className="ct"><b>{a.laureateCount}</b> lượt trao</span>
+              <span className="ct"><b>{a.laureateCount}</b> Gấu vàng xuất sắc</span>
               {a.description ? <span className="ds">{keep(a.description)}</span> : null}
-            </Link>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export function PerformanceSection({ category, posts }) {
-  if (!category || !posts.length) return null;
-  return (
-    <section className="section dark" id="van-nghe" aria-labelledby="van-nghe-title">
-      <div className="container">
-        <SectionHead id="van-nghe-title" title={category.name} desc={category.description} more={<Link className="link-more" href={`/tin-tuc?chuyen-muc=${category.slug}`}>Xem tất cả</Link>} />
-        <div className="perf-grid">
-          {posts.map((p) => (
-            <Link className="perf" key={p.id} href={`/tin-tuc/${p.slug}`} data-reveal>
-              <div className="frame">
-                {p.cover ? <img src={p.cover.url} alt={p.cover.alt} loading="lazy" /> : null}
-                <span className="play" aria-hidden="true"><i /></span>
-              </div>
-              <h3>{keep(p.title)}</h3>
-              {p.excerpt ? <p>{keep(p.excerpt)}</p> : null}
             </Link>
           ))}
         </div>

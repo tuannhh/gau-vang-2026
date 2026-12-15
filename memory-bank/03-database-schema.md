@@ -17,6 +17,11 @@ Migration: `backend/migrations/*.sql`, chạy bởi `scripts/migrate.js` (khoá 
 
 Mọi thời gian lưu UTC (`timezone: 'Z'` trong pool). FE hiển thị theo Asia/Ho_Chi_Minh.
 
+## Bảng thêm ở migration 002
+- `event_locations`: lễ trao giải theo từng địa điểm (name, venue, `event_at` DATETIME **UTC**, `banner_media_id` → media, sort_order, is_visible). Bảng rỗng thì seed 1 dòng Hà Nội 2027-01-14 11:00 UTC (18:00 giờ VN; giờ là giả định).
+- `performances`: video văn nghệ (title, video_url, provider youtube/vimeo, video_id, `thumbnail_media_id` → media, provider_thumb_url, year, sort_order, is_visible).
+- `media.usage()` tính cả 2 khoá ngoại trên để chặn xoá file đang dùng.
+
 ## Seed (`npm run seed`, idempotent)
 `docker compose --profile tools run --rm seed`: tạo admin từ `ADMIN_EMAIL/ADMIN_PASSWORD`, 11 giải kèm icon, 720 người đạt giải, 4 chuyên mục, 7 bài mẫu, 7 ảnh thư viện (chú thích "ảnh minh hoạ"). Bài và ảnh mẫu là ảnh AI — cần thay bằng ảnh thật.
 
