@@ -36,7 +36,7 @@ router.get('/site', cache(60), async (req, res) => {
       awards: awards.map((a) => ({ id: a.id, name: a.name, slug: a.slug, description: a.description, iconUrl: a.iconUrl, laureateCount: a.laureateCount })),
       laureateStats: stats,
       years,
-      locations: locations.map(({ id, name, venue, eventAt, bannerUrl }) => ({ id, name, venue, eventAt, bannerUrl })),
+      locations: locations.map(({ id, name, venue, address, eventAt, bannerUrl }) => ({ id, name, venue, address, eventAt, bannerUrl })),
     },
   });
 });

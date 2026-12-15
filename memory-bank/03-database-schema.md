@@ -18,7 +18,7 @@ Migration: `backend/migrations/*.sql`, chạy bởi `scripts/migrate.js` (khoá 
 Mọi thời gian lưu UTC (`timezone: 'Z'` trong pool). FE hiển thị theo Asia/Ho_Chi_Minh.
 
 ## Bảng thêm ở migration 002
-- `event_locations`: lễ trao giải theo từng địa điểm (name, venue, `event_at` DATETIME **UTC**, `banner_media_id` → media, sort_order, is_visible). Bảng rỗng thì seed 1 dòng Hà Nội 2027-01-14 11:00 UTC (18:00 giờ VN; giờ là giả định).
+- `event_locations`: lễ trao giải theo từng địa điểm (name, venue = nơi tổ chức, `address` = địa chỉ (migration 003), `event_at` DATETIME **UTC**, `banner_media_id` → media, sort_order, is_visible). Bảng rỗng thì seed 1 dòng Hà Nội 2027-01-14 11:00 UTC (18:00 giờ VN; giờ là giả định). Migration 003 điền Hà Nội: Nhà hát Quân đội – 130 đường Hồ Tùng Mậu, Phú Diễn, Hà Nội (chỉ khi còn trống).
 - `performances`: video văn nghệ (title, video_url, provider youtube/vimeo, video_id, `thumbnail_media_id` → media, provider_thumb_url, year, sort_order, is_visible).
 - `media.usage()` tính cả 2 khoá ngoại trên để chặn xoá file đang dùng.
 

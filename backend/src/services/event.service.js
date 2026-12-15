@@ -17,6 +17,7 @@ function locationDto(l) {
     id: l.id,
     name: l.name,
     venue: l.venue,
+    address: l.address,
     eventAt: l.eventAt instanceof Date ? l.eventAt.toISOString() : l.eventAt,
     sortOrder: l.sortOrder,
     isVisible: !!l.isVisible,

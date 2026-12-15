@@ -5,7 +5,7 @@ const db = require('./db');
 const locations = {
   list: ({ visibleOnly } = {}) =>
     db.query(
-      `SELECT l.id, l.name, l.venue, l.event_at AS eventAt, l.sort_order AS sortOrder, l.is_visible AS isVisible,
+      `SELECT l.id, l.name, l.venue, l.address, l.event_at AS eventAt, l.sort_order AS sortOrder, l.is_visible AS isVisible,
         l.banner_media_id AS bannerMediaId, m.storage_key AS bannerKey
        FROM event_locations l LEFT JOIN media m ON m.id = l.banner_media_id
        ${visibleOnly ? 'WHERE l.is_visible = 1' : ''}
@@ -14,15 +14,15 @@ const locations = {
   findById: (id) => db.one('SELECT id FROM event_locations WHERE id = ?', [id]),
   create: async (l) => {
     const r = await db.query(
-      'INSERT INTO event_locations (name, venue, event_at, banner_media_id, sort_order, is_visible) VALUES (?,?,?,?,?,?)',
-      [l.name, l.venue ?? null, l.eventAt, l.bannerMediaId ?? null, l.sortOrder, l.isVisible ? 1 : 0],
+      'INSERT INTO event_locations (name, venue, address, event_at, banner_media_id, sort_order, is_visible) VALUES (?,?,?,?,?,?,?)',
+      [l.name, l.venue ?? null, l.address ?? null, l.eventAt, l.bannerMediaId ?? null, l.sortOrder, l.isVisible ? 1 : 0],
     );
     return r.insertId;
   },
   update: (id, l) =>
     db.query(
-      'UPDATE event_locations SET name=?, venue=?, event_at=?, banner_media_id=?, sort_order=?, is_visible=? WHERE id=?',
-      [l.name, l.venue ?? null, l.eventAt, l.bannerMediaId ?? null, l.sortOrder, l.isVisible ? 1 : 0, id],
+      'UPDATE event_locations SET name=?, venue=?, address=?, event_at=?, banner_media_id=?, sort_order=?, is_visible=? WHERE id=?',
+      [l.name, l.venue ?? null, l.address ?? null, l.eventAt, l.bannerMediaId ?? null, l.sortOrder, l.isVisible ? 1 : 0, id],
     ),
   remove: (id) => db.query('DELETE FROM event_locations WHERE id = ?', [id]),
 };

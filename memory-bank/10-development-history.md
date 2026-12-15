@@ -31,6 +31,12 @@
 - Nén ảnh khi upload/nhập Drive (sharp → WebP), PWA + thanh tab mobile.
 - Mới chỉ có địa điểm Hà Nội 14/01/2027 18:00 (giờ là giả định); 4 địa điểm còn lại chờ ban tổ chức nhập ở CMS.
 
+## 2026-12-15 — Bản v4 (phản hồi lần 3)
+- Tường vinh danh làm lại: chữ "GẤU VÀNG" ở tâm, tên trên quỹ đạo elip + luồng sáng quay (thay đám mây chữ).
+- Banner: bỏ blur 2 bên, lấp bằng ảnh lật gương. Dock: bỏ nút "Tin Lễ trao giải", thêm địa chỉ, đồng hồ ô số lăn có phút/giây và màn số chạy lùi.
+- Địa điểm có thêm trường địa chỉ (migration 003); Hà Nội = Nhà hát Quân đội – 130 đường Hồ Tùng Mậu, Phú Diễn, Hà Nội.
+- Đoạn "Về giải thưởng" căn đều 2 bên; dải giải: Huy chương sáng tạo có cả logo và chữ.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

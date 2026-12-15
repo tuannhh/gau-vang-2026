@@ -3,7 +3,7 @@
 ## Next.js (`frontend/`)
 | Route | Nội dung |
 |---|---|
-| `/` | Màn hình đầu: banner slider theo địa điểm + dock đếm ngược + dải giải thưởng (vừa 1 màn hình, không cuộn). Sau đó: tin theo chuyên mục, về giải thưởng, danh sách Gấu vàng (xem trước), đám mây tên, văn nghệ, album ảnh, liên hệ |
+| `/` | Màn hình đầu: banner slider theo địa điểm + dock đếm ngược + dải giải thưởng (vừa 1 màn hình, không cuộn). Sau đó: tin theo chuyên mục, về giải thưởng, danh sách Gấu vàng (xem trước), bức tường vinh danh (quỹ đạo tên), văn nghệ, album ảnh, liên hệ |
 | `/tin-tuc` | Tất cả tin; `?chuyen-muc=<slug khác>` chuyển hướng sang `/<slug>` |
 | `/[category]` | Danh sách bài một chuyên mục (chuyên mục không tồn tại → 404) |
 | `/[category]/[slug]` | Chi tiết bài; sai chuyên mục → 308 về đường dẫn chuẩn |
@@ -31,15 +31,16 @@
 Xanh hoàng gia royal-950 #01085E, 900 #000C8A, 800 #0016A8, 700 #0A2FC4; vàng #FFE7A3 / #E2B45A / #A8752A; chữ trên nền xanh #B9CBFF; nền sáng #F2F5FF, chữ #0A1A78.
 
 ## Banner chính (`Hero.jsx`)
-- Bố cục: `.hero` cao `100svh` (giới hạn theo tỉ lệ artboard), `.stage` dùng container query; `.artboard` = `min(100cqw, 100cqh × 3479/2159)` nên KV luôn đủ, không cắt; phần thừa hai bên lấp bằng ảnh nền mờ `.stage-ambient`.
-- Slider địa điểm: tự chuyển 7 giây, dừng khi rê chuột; mũi tên trên desktop, vuốt ngang trên điện thoại, tab địa điểm có thanh tiến trình. Banner riêng của địa điểm crossfade.
+- Bố cục: `.hero` cao `100svh` (giới hạn theo tỉ lệ artboard), `.stage` dùng container query; `.artboard` = `min(100cqw, 100cqh × 3479/2159)` nên KV luôn đủ, không cắt; phần thừa (2 bên hoặc phía trên) lấp bằng chính ảnh nền lật gương (`.bg-wing` l/r/t trong `StageBg`), giữ nét — người dùng không muốn blur.
+- Slider địa điểm: tự chuyển 7 giây, dừng khi rê chuột; mũi tên trên desktop, vuốt ngang trên điện thoại, tab địa điểm (góc dưới phải sân khấu, mobile nằm dưới khiên) có thanh tiến trình.
+- Dock: "Lễ trao giải tại <tên>" + nơi tổ chức – địa chỉ (chỉ xuống dòng ở dấu phẩy), đồng hồ ô số vàng ngày/giờ (to) + phút/giây (nhỏ). Khi xuất hiện số chạy lùi từ +12 ngày về giá trị thật trong 1,9 giây, sau đó nhảy từng giây kiểu đồng hồ cơ (`Digit`). Không còn nút "Tin Lễ trao giải" và đoạn giới thiệu. Banner riêng của địa điểm crossfade.
 - Pháo hoa thay spotlight: rocket bắn từ hai cánh sân khấu, nổ ở phần trên, có vòng nổ; bắn mỗi 1,1–2,4 giây.
 - Vệt sáng trắng (rộng 20%, nghiêng) quét hết chữ "GẤU VÀNG 2026" trong 7,5 giây.
-- Dải giải thưởng nằm trong hero; giải Huy chương sáng tạo dùng ảnh logo (`KV.hcstLogo`).
+- Dải giải thưởng nằm trong hero; giải Huy chương sáng tạo dùng ảnh logo (`KV.hcstLogo`) kèm chữ vàng tên giải.
 
 ## Hiệu ứng chuyển động chính
 - Tiêu đề mỗi khối (`SecTitle`): khiên Gấu Vàng xoay quanh trục đứng 14 giây/vòng; có ảnh mặt sau lật lại để logo không bị ngược chữ.
-- Bức tường vinh danh (`NameWall.jsx`): đám mây chữ quanh ảnh chữ "GẤU VÀNG 2026", tên đặt theo xoắn ốc Archimedes, 4 cỡ, một số tên dựng đứng, kiểm tra va chạm; tối đa 90 tên (mobile 34). Tên luân phiên sáng, đôi lúc thay tên khác vừa ô; rê chuột hiện tên giải và năm.
+- Bức tường vinh danh (`NameWall.jsx`): chữ "GẤU VÀNG" (`KV.titleGauVang`, cắt từ ảnh tiêu đề, bỏ "2026" vì tên là của các năm trước) ở tâm; tên xếp trên 3 quỹ đạo elip (cỡ 20/17,5/15,5 px, mobile 15/13,5/12,5), giãn góc tối thiểu và kiểm tra va chạm, mỗi người 1 lần. Luồng sáng (conic-gradient) quay quanh tâm 9 giây/vòng, tên được quét qua bừng vàng rồi dịu; ô vừa dịu đôi lúc đổi tên khác. Chỉ chạy khi khối trong màn hình; rê chuột/chạm dừng quét, hiện giải và năm.
 - Mọi chuyển động tắt khi người dùng bật giảm chuyển động (prefers-reduced-motion).
 
 ## Văn nghệ, album ảnh, footer

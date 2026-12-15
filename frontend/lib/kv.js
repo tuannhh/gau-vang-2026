@@ -5,6 +5,7 @@ export const KV = {
   shield: { src: '/kv/shield.webp', w: 900, h: 1143 },
   titleTop: { src: '/kv/title-le-trao-giai.webp', w: 1400, h: 226 },
   titleMain: { src: '/kv/title-gau-vang-2026.webp', w: 2200, h: 285 },
+  titleGauVang: { src: '/kv/title-gau-vang.webp', w: 1422, h: 285 }, // cắt từ titleMain, bỏ "2026"
   sloganTanTam: { src: '/kv/slogan-tan-tam.webp', w: 585, h: 317 },
   sloganAi: { src: '/kv/slogan-lam-chu-ai.webp', w: 336, h: 220 },
   sloganBenVung: { src: '/kv/slogan-phat-trien.webp', w: 610, h: 338 },
@@ -60,13 +61,14 @@ export function locationLine(loc) {
   return eventDateLine(`${p.y}-${p.mo}-${p.d}`, loc.name);
 }
 
-/** Thời gian còn lại tới lúc bắt đầu: { d, h } — "còn 30 ngày 22 giờ". done=true khi đã tới giờ. */
+/** Thời gian còn lại tới lúc bắt đầu: { d, h, m, s } — "còn 30 ngày 22 giờ 15 phút 08 giây". done=true khi đã tới giờ. */
 export function countdownParts(eventAt, now = Date.now()) {
-  const m = String(eventAt || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  const target = m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) - 7 * 3600 * 1000 : new Date(eventAt).getTime();
-  if (Number.isNaN(target)) return { done: true, d: 0, h: 0 };
+  const zero = { done: true, d: 0, h: 0, m: 0, s: 0 };
+  const ymd = String(eventAt || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const target = ymd ? Date.UTC(+ymd[1], +ymd[2] - 1, +ymd[3]) - 7 * 3600 * 1000 : new Date(eventAt).getTime();
+  if (Number.isNaN(target)) return zero;
   const diff = target - now;
-  if (diff <= 0) return { done: true, d: 0, h: 0 };
-  const hours = Math.floor(diff / 3600000);
-  return { done: false, d: Math.floor(hours / 24), h: hours % 24 };
+  if (diff <= 0) return zero;
+  const secs = Math.floor(diff / 1000);
+  return { done: false, d: Math.floor(secs / 86400), h: Math.floor(secs / 3600) % 24, m: Math.floor(secs / 60) % 60, s: secs % 60 };
 }

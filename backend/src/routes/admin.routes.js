@@ -173,6 +173,7 @@ router.delete('/gallery/:id', async (req, res) => { await catalog.removeGallery(
 const locationSchema = z.object({
   name: text(120).min(1, 'Cần nhập tên địa điểm'),
   venue: text(255).optional().nullable(),
+  address: text(255).optional().nullable(),
   eventAt: z.string().datetime({ offset: true, message: 'Cần chọn ngày giờ tổ chức' }),
   bannerMediaId: optionalId,
   sortOrder: z.coerce.number().int().min(-9999).max(9999).default(0),

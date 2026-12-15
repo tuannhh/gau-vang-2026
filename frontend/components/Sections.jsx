@@ -21,7 +21,12 @@ export function AwardStrip({ awards }) {
         {items.map((a, i) => (
           <div className="it" key={`${a.id}-${i}`} aria-hidden={i >= awards.length}>
             {a.slug === 'huy-chuong-sang-tao'
-              ? <img className="award-logo" src={KV.hcstLogo.src} width={KV.hcstLogo.w} height={KV.hcstLogo.h} alt={a.name} loading="lazy" />
+              ? (
+                <span className="award-hcst">
+                  <img className="award-logo" src={KV.hcstLogo.src} width={KV.hcstLogo.w} height={KV.hcstLogo.h} alt="" loading="lazy" />
+                  <AwardName award={a} />
+                </span>
+              )
               : <AwardName award={a} />}
             <img className="sep" src={KV.shield.src} alt="" width="24" height="30" loading="lazy" />
           </div>

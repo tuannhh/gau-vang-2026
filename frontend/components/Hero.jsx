@@ -3,7 +3,6 @@
 // Mỗi địa điểm tổ chức là 1 slide: hình giữ nguyên, chỉ khác dòng địa điểm – ngày và đồng hồ đếm ngược.
 // Banner + đồng hồ + dải giải thưởng vừa trọn màn hình đầu tiên.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KV, locationLine, countdownParts } from '@/lib/kv';
@@ -125,23 +124,91 @@ function useSkyEffects(canvasRef) {
   }, [canvasRef]);
 }
 
-/** Đồng hồ đếm ngược chạy theo giây tới giờ tổ chức của địa điểm đang chọn. */
-function Countdown({ loc }) {
-  const [now, setNow] = useState(null); // null khi render phía server → tránh lệch giờ khi hydrate
+/** 1 chữ số lăn kiểu đồng hồ cơ: số mới trượt từ trên xuống, số cũ trượt ra phía dưới (đang đếm ngược). */
+function Digit({ v }) {
+  const prev = useRef(v);
+  const [old, setOld] = useState(null);
   useEffect(() => {
-    setNow(Date.now());
-    const id = setInterval(() => setNow(Date.now()), 15000); // giờ đổi đúng lúc, không cần chạy từng giây
-    return () => clearInterval(id);
-  }, []);
-  const parts = now == null ? null : countdownParts(loc.eventAt, now);
-  if (parts && parts.done) return <p className="cd-done">Lễ trao giải đã diễn ra</p>;
-  // Hiển thị "Còn 30 ngày 22 giờ" — số giờ tự giảm theo thời gian thực
+    if (prev.current !== v) { setOld(prev.current); prev.current = v; }
+  }, [v]);
   return (
-    <p className="countdown" role="timer" aria-label={parts ? `Còn ${parts.d} ngày ${parts.h} giờ tới Lễ trao giải tại ${loc.name}` : 'Đồng hồ đếm ngược'}>
-      <span className="cd-k">Còn</span>
-      <b className="cd-n">{parts ? parts.d : '--'}</b><span className="cd-k">ngày</span>
-      <b className="cd-n">{parts ? String(parts.h).padStart(2, '0') : '--'}</b><span className="cd-k">giờ</span>
-    </p>
+    <span className="dg">
+      <span className="dg-in" key={`n${v}`}>{v}</span>
+      {old != null && old !== v ? <span className="dg-out" key={`o${old}${v}`}>{old}</span> : null}
+    </span>
+  );
+}
+
+function Unit({ value, label, size }) {
+  const digits = value == null ? ['-', '-'] : String(value).padStart(2, '0').split('');
+  return (
+    <span className={`cd-unit ${size}`}>
+      <span className="cd-digits">{digits.map((d, i) => <Digit key={digits.length - i} v={d} />)}</span>
+      <span className="cd-label">{label}</span>
+    </span>
+  );
+}
+
+/** "Nhà hát Quân đội – 130 đường Hồ Tùng Mậu, Phú Diễn, Hà Nội": chỉ xuống dòng ở dấu phẩy / gạch nối, không cắt giữa tên riêng. */
+const addrLine = (loc) => [loc.venue, ...String(loc.address || '').split(/\s*,\s*/)]
+  .filter(Boolean)
+  .map((seg) => seg.trim().replace(/\s+/g, '\u00a0'))
+  .reduce((acc, seg, i) => (i === 0 ? seg : `${acc}${i === 1 && loc.venue ? ' – ' : ', '}${seg}`), '');
+
+const ROLL_MS = 1900;            // thời gian màn "số chạy" lúc mở trang
+const ROLL_EXTRA = 12 * 86400e3; // số chạy từ (thời gian còn lại + 12 ngày) về đúng giá trị
+
+/** Đồng hồ đếm ngược tới giờ tổ chức của địa điểm đang chọn: số chạy lùi khi xuất hiện, sau đó nhảy từng giây. */
+function Countdown({ loc, delay }) {
+  const [p, setP] = useState(null); // null khi render phía server → tránh lệch giờ khi hydrate
+  const [rolling, setRolling] = useState(true);
+  const delayMs = useRef(delay); // giữ độ trễ lúc gắn (mỗi địa điểm gắn lại 1 lần nhờ key), re-render không chạy lại màn số chạy
+  useEffect(() => {
+    let raf = 0; let tick = 0; let wait = 0;
+    const live = () => setP(countdownParts(loc.eventAt, Date.now()));
+    const settle = () => { setRolling(false); live(); tick = setInterval(live, 1000); };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { settle(); return () => clearInterval(tick); }
+    setP(countdownParts(loc.eventAt, Date.now() - ROLL_EXTRA));
+    wait = setTimeout(() => {
+      const t0 = performance.now();
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / ROLL_MS);
+        const ease = 1 - (1 - k) ** 4; // chạy nhanh rồi chậm dần khi về đích
+        setP(countdownParts(loc.eventAt, Date.now() - ROLL_EXTRA * (1 - ease)));
+        if (k < 1) raf = requestAnimationFrame(step); else settle();
+      };
+      raf = requestAnimationFrame(step);
+    }, delayMs.current);
+    return () => { clearTimeout(wait); cancelAnimationFrame(raf); clearInterval(tick); };
+  }, [loc.eventAt]);
+
+  if (p && p.done) return <p className="cd-done">Lễ trao giải đã diễn ra</p>;
+  return (
+    <div
+      className={`countdown${rolling ? ' rolling' : ''}`}
+      role="timer"
+      aria-label={p && !rolling ? `Còn ${p.d} ngày ${p.h} giờ tới Lễ trao giải tại ${loc.name}` : 'Đồng hồ đếm ngược tới Lễ trao giải'}
+    >
+      <Unit value={p?.d} label="ngày" size="lg" />
+      <i className="cd-sep" aria-hidden="true" />
+      <Unit value={p?.h} label="giờ" size="lg" />
+      <i className="cd-sep" aria-hidden="true" />
+      <Unit value={p?.m} label="phút" size="sm" />
+      <i className="cd-sep sm" aria-hidden="true" />
+      <Unit value={p?.s} label="giây" size="sm" />
+    </div>
+  );
+}
+
+/** Ảnh nền sân khấu + 3 "cánh" là chính ảnh đó lật gương, nối liền mép trái/phải/trên khi màn hình khác tỉ lệ KV (không làm mờ). */
+function StageBg({ src, on, priority = false }) {
+  return (
+    <div className={`stage-bg${on ? ' on' : ''}`}>
+      <img className="bg-main" src={src} alt="" {...(priority ? { width: KV.stage.w, height: KV.stage.h, fetchPriority: 'high' } : {})} />
+      <img className="bg-wing l" src={src} alt="" />
+      <img className="bg-wing r" src={src} alt="" />
+      <img className="bg-wing t" src={src} alt="" />
+    </div>
   );
 }
 
@@ -149,6 +216,7 @@ export default function Hero({ settings, locations = [], awards = [] }) {
   const root = useRef(null);
   const sky = useRef(null);
   const touch = useRef(null);
+  const first = useRef(true); // màn "số chạy" lần đầu đợi banner hiện xong
   useSkyEffects(sky);
   const slides = locations.length ? locations : [{ id: 0, name: settings.event_venue || 'Hà Nội', eventAt: settings.event_date, bannerUrl: null }];
   const [active, setActive] = useState(0);
@@ -201,6 +269,7 @@ export default function Hero({ settings, locations = [], awards = [] }) {
     return () => ctx.revert();
   }, []);
 
+  useEffect(() => { first.current = false; }, [active]);
   const loc = slides[active];
   return (
     <section
@@ -221,12 +290,10 @@ export default function Hero({ settings, locations = [], awards = [] }) {
           if (Math.abs(dx) > 50) go(active + (dx < 0 ? 1 : -1));
         }}
       >
-        {/* Nền phủ kín 2 bên khi màn hình rộng hơn tỉ lệ key visual */}
-        <img className="stage-ambient" src={KV.stage.src} alt="" aria-hidden="true" />
         <div className="artboard">
           <div className="stage-bgs" aria-hidden="true">
-            <Img a={KV.stage} className={`stage-bg${loc.bannerUrl ? '' : ' on'}`} fetchPriority="high" />
-            {slides.map((s, i) => (s.bannerUrl ? <img key={s.id} className={`stage-bg${i === active ? ' on' : ''}`} src={s.bannerUrl} alt="" /> : null))}
+            <StageBg src={KV.stage.src} on={!loc.bannerUrl} priority />
+            {slides.map((s, i) => (s.bannerUrl ? <StageBg key={s.id} src={s.bannerUrl} on={i === active} /> : null))}
           </div>
           <canvas className="sky" ref={sky} aria-hidden="true" />
           <span className="floor-ring" aria-hidden="true" />
@@ -256,17 +323,6 @@ export default function Hero({ settings, locations = [], awards = [] }) {
           <>
             <button type="button" className="slide-nav prev" aria-label="Địa điểm trước" onClick={() => go(active - 1)}>‹</button>
             <button type="button" className="slide-nav next" aria-label="Địa điểm sau" onClick={() => go(active + 1)}>›</button>
-          </>
-        ) : null}
-      </div>
-
-      <div className="hero-dock">
-        <div className="container dock-in">
-          <div className="dock-when">
-            <span className="dock-k">Lễ trao giải tại <b>{loc.name}</b></span>
-            <Countdown key={loc.id} loc={loc} />
-          </div>
-          {many ? (
             <div className="loc-tabs" role="tablist" aria-label="Chọn địa điểm tổ chức">
               {slides.map((s, i) => (
                 <button key={s.id} type="button" role="tab" aria-selected={i === active} className="loc-tab" onClick={() => go(i)}>
@@ -275,8 +331,23 @@ export default function Hero({ settings, locations = [], awards = [] }) {
                 </button>
               ))}
             </div>
-          ) : <p className="dock-intro">{settings.event_intro}</p>}
-          <Link className="btn btn-gold dock-cta" href="/su-kien-2026">Tin Lễ trao giải</Link>
+          </>
+        ) : null}
+      </div>
+
+      <div className="hero-dock">
+        <div className="container dock-in">
+          <div className="dock-where" aria-live="polite">
+            <p className="dock-k">Lễ trao giải tại <b>{loc.name}</b></p>
+            {loc.venue || loc.address ? (
+              <p className="dock-addr">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z" /></svg>
+                <span>{addrLine(loc)}</span>
+              </p>
+            ) : null}
+          </div>
+          <span className="dock-rule" aria-hidden="true" />
+          <Countdown key={loc.id} loc={loc} delay={first.current ? 1500 : 150} />
         </div>
       </div>
       <AwardStrip awards={awards} />

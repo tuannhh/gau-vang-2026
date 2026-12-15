@@ -5,7 +5,7 @@ Gốc: `/api/v1`. Response danh sách: `{ data, meta: { total, page, limit, tota
 ## Công khai `/api/v1/public` (CORS theo `CORS_ORIGINS`, rate limit 300/phút/IP, có Cache-Control)
 | Method | Path | Mô tả |
 |---|---|---|
-| GET | /site | Cấu hình trang, chuyên mục kèm bài mới, giải, thống kê, danh sách năm, `locations` (địa điểm đang hiện: name, venue, eventAt ISO, bannerUrl) |
+| GET | /site | Cấu hình trang, chuyên mục kèm bài mới, giải, thống kê, danh sách năm, `locations` (địa điểm đang hiện: name, venue, address, eventAt ISO, bannerUrl) |
 | GET | /posts | Lọc `category`, `featured`, phân trang |
 | GET | /posts/:slug | Chi tiết + file đính kèm + bài liên quan; tăng lượt xem |
 | GET | /laureates | `year`, `award` |
