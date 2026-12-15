@@ -1,6 +1,7 @@
-# Cloud Build: bỏ các thư mục nặng/sinh ra lúc chạy, giống .dockerignore
-node_modules
-storage
-test
+# Cloud Build: bỏ các thư mục nặng/sinh ra lúc chạy, giống .dockerignore.
+# Dấu / ở đầu: chỉ bỏ thư mục ở gốc (không có / thì gcloud bỏ cả src/storage)
+/node_modules
+/storage
+/test
 .env
 *.log

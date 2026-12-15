@@ -27,7 +27,7 @@ Máy hiện tại: BE http://localhost:8140 (CMS `/admin`), FE http://localhost:
 - Project `prapplication-479309`, vùng `asia-southeast1`.
 - Website: https://gau-vang-web-ksesady2lq-as.a.run.app — CMS: https://gau-vang-api-ksesady2lq-as.a.run.app/admin
 - Triển khai lại: `.\scripts\deploy-cloudrun.ps1 -Tag vN` (build bằng Cloud Build rồi deploy BE và FE; thêm `-Seed` để chạy job seed).
-- Bản đang chạy: `v3` (2026-12-15). Migration chạy tự động khi container BE khởi động (khoá `GET_LOCK`), nên bản v3 không cần `-Seed`.
+- Bản đang chạy: `v3b` (2026-12-15). Migration chạy tự động khi container BE khởi động (khoá `GET_LOCK`), nên bản v3 không cần `-Seed`.
 
 | Thành phần | Tên | Ghi chú |
 |---|---|---|
