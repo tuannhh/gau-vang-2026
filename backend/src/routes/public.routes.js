@@ -73,7 +73,7 @@ router.get('/laureates', cache(60), async (req, res) => {
 });
 
 router.get('/laureates/names', cache(30), async (req, res) => {
-  const { limit } = parse(z.object({ limit: z.coerce.number().int().min(1).max(120).default(60) }), req.query);
+  const { limit } = parse(z.object({ limit: z.coerce.number().int().min(1).max(1000).default(60) }), req.query);
   res.json({ data: await laureates.randomNames(limit) });
 });
 

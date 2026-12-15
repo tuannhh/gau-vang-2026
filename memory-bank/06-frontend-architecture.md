@@ -3,7 +3,7 @@
 ## Next.js (`frontend/`)
 | Route | Nội dung |
 |---|---|
-| `/` | Màn hình đầu: banner slider theo địa điểm + dock đếm ngược + dải giải thưởng (vừa 1 màn hình, không cuộn). Sau đó: tin theo chuyên mục, về giải thưởng, danh sách Gấu vàng (xem trước), bức tường vinh danh (quỹ đạo tên), văn nghệ, album ảnh, liên hệ |
+| `/` | Màn hình đầu: banner slider theo địa điểm + dock đếm ngược + dải giải thưởng (vừa 1 màn hình, không cuộn). Sau đó: tin theo chuyên mục, về giải thưởng, danh sách Gấu vàng (xem trước), bức tường vinh danh (màn LED toàn bộ tên), văn nghệ, album ảnh, liên hệ |
 | `/tin-tuc` | Tất cả tin; `?chuyen-muc=<slug khác>` chuyển hướng sang `/<slug>` |
 | `/[category]` | Danh sách bài một chuyên mục (chuyên mục không tồn tại → 404) |
 | `/[category]/[slug]` | Chi tiết bài; sai chuyên mục → 308 về đường dẫn chuẩn |
@@ -40,7 +40,7 @@ Xanh hoàng gia royal-950 #01085E, 900 #000C8A, 800 #0016A8, 700 #0A2FC4; vàng 
 
 ## Hiệu ứng chuyển động chính
 - Tiêu đề mỗi khối (`SecTitle`): khiên Gấu Vàng xoay quanh trục đứng 14 giây/vòng; có ảnh mặt sau lật lại để logo không bị ngược chữ.
-- Bức tường vinh danh (`NameWall.jsx`): chữ "GẤU VÀNG" (`KV.titleGauVang`, cắt từ ảnh tiêu đề, bỏ "2026" vì tên là của các năm trước) ở tâm; tên xếp trên 3 quỹ đạo elip (cỡ 20/17,5/15,5 px, mobile 15/13,5/12,5), giãn góc tối thiểu và kiểm tra va chạm, mỗi người 1 lần. Luồng sáng (conic-gradient) quay quanh tâm 9 giây/vòng, tên được quét qua bừng vàng rồi dịu; ô vừa dịu đôi lúc đổi tên khác. Chỉ chạy khi khối trong màn hình; rê chuột/chạm dừng quét, hiện giải và năm.
+- Bức tường vinh danh (`NameWall.jsx`), kiểu màn LED sân khấu: trang chủ lấy TOÀN BỘ tên (`/laureates/names?limit=1000`, gồm cả Bàn tay vàng), gộp theo họ tên, xáo ngẫu nhiên ở trình duyệt mỗi lượt xem, chia 15 hàng (mobile 13) chạy ngang ngược chiều (~22 px/giây), tên lấp lánh ngẫu nhiên, vệt sáng vàng quét chéo. Tâm: chữ "GẤU VÀNG" (`KV.titleGauVang`, bỏ "2026") dưới đèn rọi. Mỗi 4,8 giây một tên trên tường bừng sáng, bản sao bay (WAAPI) ra giữa, phóng to thành tên lớn kèm chữ vàng 3D tên giải + các năm đạt giải, tia lấp lánh bung ra. Bấm tên trên tường để đưa lên sân khấu; rê chuột dừng hàng đó. Tạm dừng khi khối ra khỏi màn hình. Dòng mô tả dùng `honorSummary()` (lib/kv.js) giống khối "Về giải thưởng".
 - Mọi chuyển động tắt khi người dùng bật giảm chuyển động (prefers-reduced-motion).
 
 ## Văn nghệ, album ảnh, footer

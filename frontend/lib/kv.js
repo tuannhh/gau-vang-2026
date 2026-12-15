@@ -72,3 +72,10 @@ export function countdownParts(eventAt, now = Date.now()) {
   const secs = Math.floor(diff / 1000);
   return { done: false, d: Math.floor(secs / 86400), h: Math.floor(secs / 3600) % 24, m: Math.floor(secs / 60) % 60, s: secs % 60 };
 }
+
+/** Số Gấu vàng đã vinh danh và năm bắt đầu: ưu tiên cấu hình CMS (honor_total, honor_since), trống thì đếm từ dữ liệu. */
+export function honorSummary(settings = {}, stats = {}) {
+  const total = Number(String(settings.honor_total || '').replace(/\D/g, '')) || stats.total || 0;
+  const since = settings.honor_since || stats.firstYear || '';
+  return { total, since };
+}

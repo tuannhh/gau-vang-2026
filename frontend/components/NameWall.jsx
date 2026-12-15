@@ -1,151 +1,163 @@
 'use client';
-// Bức tường vinh danh: chữ vàng 3D "GẤU VÀNG" ở tâm, tên các Gấu vàng các năm trước xếp trên những quỹ đạo elip quanh.
-// Một luồng sáng sân khấu quay quanh tâm: tên nào được quét qua thì bừng vàng rồi dịu lại,
-// thỉnh thoảng ô vừa dịu đổi sang tên người khác. Rê chuột / chạm vào tên: dừng quét + hiện giải thưởng, năm.
-import { useEffect, useRef, useState } from 'react';
+// Bức tường vinh danh kiểu màn LED sân khấu:
+// - Nền: TOÀN BỘ tên Gấu vàng các năm (xáo ngẫu nhiên mỗi lần mở trang) chạy thành nhiều hàng ngang ngược chiều,
+//   vệt sáng vàng quét qua, tên lấp lánh ngẫu nhiên.
+// - Tâm: chữ vàng 3D "GẤU VÀNG" dưới luồng đèn rọi. Cứ vài giây một cái tên trên tường bừng sáng, bay ra giữa
+//   sân khấu, phóng to kèm chữ vàng tên giải và năm. Bấm vào tên bất kỳ trên tường để đưa người đó lên sân khấu.
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { SecTitle } from '@/components/Sections';
-import { KV } from '@/lib/kv';
+import { KV, awardArt } from '@/lib/kv';
 
-const FONT = (px) => `700 ${px}px Inter, system-ui, sans-serif`;
-const SWEEP_MS = 9000; // 1 vòng quét
-const LIT_SPAN = 0.55; // rad: tên còn sáng trong khoảng này phía sau luồng sáng
+const FEATURE_MS = 4800; // mỗi lượt xướng danh
+const FLY_MS = 1150;
 
-/** Đặt tên lên các quỹ đạo elip quanh chữ ở tâm, không chồng lên nhau và không ra ngoài khung. */
-function layoutOrbit(names, w, h, measure) {
-  const seen = new Set();
-  names = names.filter((x) => !seen.has(x.fullName) && seen.add(x.fullName)); // 1 người đạt nhiều năm chỉ hiện 1 lần
-  const small = w < 640;
-  const titleW = Math.min(w * (small ? 0.66 : 0.42), 560);
-  const titleH = titleW * (KV.titleGauVang.h / KV.titleGauVang.w);
-  const cx = w / 2; const cy = h / 2;
-  const center = { x: cx - titleW / 2, y: cy - titleH / 2, w: titleW, h: titleH };
-  const sizes = small ? [15, 13.5, 12.5] : [20, 17.5, 15.5];
-  const n = sizes.length;
-  const rxIn = Math.min(titleW / 2 + (small ? 10 : 70), w / 2 - 60);
-  const ryIn = titleH / 2 + (small ? 34 : 44);
-  const rxOut = w / 2 - (small ? 50 : 90);
-  const ryOut = h / 2 - 20;
-  const rings = sizes.map((size, k) => ({
-    size,
-    rx: rxIn + ((rxOut - rxIn) * k) / (n - 1),
-    ry: ryIn + ((ryOut - ryIn) * k) / (n - 1),
-  }));
-
-  const padX = small ? 16 : 44; // khoảng cách giữa 2 tên cùng hàng — thưa để thấy rõ từng quỹ đạo
-  const padY = small ? 6 : 10;
-  const rects = [{ x: center.x - 6, y: center.y - 8, w: center.w + 12, h: center.h + 16 }];
-  const hit = (r) => rects.some((o) => r.x < o.x + o.w + padX && r.x + r.w + padX > o.x && r.y < o.y + o.h + padY && r.y + r.h + padY > o.y);
-  const items = [];
-  let next = 0;
-  rings.forEach((ring, k) => {
-    const start = k * 0.9 + 0.3;
-    for (let a = 0; a < Math.PI * 2 && next < names.length; a += 0.012) {
-      const th = start + a;
-      const x = cx + ring.rx * Math.cos(th);
-      const y = cy + ring.ry * Math.sin(th);
-      const tw = measure(names[next].fullName, ring.size) + 2;
-      const th2 = ring.size * 1.25;
-      const rect = { x: x - tw / 2, y: y - th2 / 2, w: tw, h: th2 };
-      if (rect.x < 4 || rect.y < 2 || rect.x + rect.w > w - 4 || rect.y + rect.h > h - 2 || hit(rect)) continue;
-      rects.push(rect);
-      items.push({ ...names[next], x, y, size: ring.size, ring: k, maxW: tw, angle: Math.atan2(y - cy, x - cx) });
-      next += 1;
-      a += small ? 0.3 : 0.24; // giãn góc tối thiểu: 2 bên elip không bị xếp thành cột dọc
-    }
-  });
-  return { items, center, rings, cx, cy, used: next };
+/** Gộp các lần đạt giải theo họ tên (1 người có thể đạt nhiều năm), giải gần nhất đứng đầu. */
+function groupPeople(names) {
+  const map = new Map();
+  for (const n of names) {
+    const p = map.get(n.fullName) || { fullName: n.fullName, honors: [] };
+    p.honors.push({ awardName: n.awardName, awardSlug: n.awardSlug, year: n.year });
+    map.set(n.fullName, p);
+  }
+  const people = [...map.values()];
+  people.forEach((p) => p.honors.sort((a, b) => b.year - a.year)); // giải gần nhất đứng đầu
+  return people;
 }
 
-export default function NameWall({ names }) {
-  const box = useRef(null);
-  const beam = useRef(null);
-  const spans = useRef([]);
-  const [orbit, setOrbit] = useState(null);
-  const [hover, setHover] = useState(-1);
-  const hoverRef = useRef(-1);
-  hoverRef.current = hover;
-  const orbitRef = useRef(null);
-  orbitRef.current = orbit;
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
-  // Dựng bố cục khi font Inter đã tải và khi khung đổi kích thước
+/** Tên giải trên sân khấu: chữ vàng 3D của key visual, giải chưa có ảnh thì dùng chữ. */
+function FeatAward({ honor }) {
+  const art = honor.awardSlug ? awardArt(honor.awardSlug) : null;
+  return art
+    ? <img className="feat-art" src={art.src} width={art.w} height={art.h} alt={honor.awardName} />
+    : <span className="feat-award-text">{honor.awardName}</span>;
+}
+
+export default function NameWall({ names, summary }) {
+  const hall = useRef(null);
+  const featName = useRef(null);
+  const timers = useRef(new Set());
+  const [rows, setRows] = useState(null);
+  const [feat, setFeat] = useState(null);
+  const featKey = useRef(0);
+
+  const stats = { total: summary?.total || names.length, since: summary?.since || null };
+
+  // Xáo ngẫu nhiên ở trình duyệt (mỗi lượt xem một thứ tự khác) rồi chia đều thành các hàng chạy
   useEffect(() => {
-    if (!names.length || !box.current) return undefined;
-    const ctx = document.createElement('canvas').getContext('2d');
-    const measure = (text, px) => { ctx.font = FONT(px); return ctx.measureText(text).width; };
-    let lastW = 0; let alive = true; let t;
-    const run = () => {
-      const el = box.current;
-      if (!el || !alive) return;
-      const w = el.clientWidth; const h = el.clientHeight;
-      if (Math.abs(w - lastW) < 24) return;
-      lastW = w;
-      setOrbit({ w, h, ...layoutOrbit(names, w, h, measure) });
-    };
-    (document.fonts?.ready || Promise.resolve()).then(run);
-    const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(run, 200); });
-    ro.observe(box.current);
-    return () => { alive = false; ro.disconnect(); clearTimeout(t); };
+    if (!names.length) return;
+    const people = shuffle(groupPeople(names));
+    const small = window.innerWidth < 640;
+    const count = small ? 13 : 15;
+    const per = Math.ceil(people.length / count);
+    const list = Array.from({ length: count }, (_, r) => {
+      const items = people.slice(r * per, (r + 1) * per).map((p, k) => ({ ...p, id: r * per + k }));
+      const chars = items.reduce((s, p) => s + p.fullName.length, 0);
+      const px = chars * (small ? 7 : 8.6) + items.length * (small ? 30 : 46); // bề rộng ước tính 1 vòng
+      const speed = (small ? 16 : 22) + (r % 4) * 4; // px/giây — đủ chậm để đọc được
+      return { items, dur: Math.round(px / speed), rev: r % 2 === 1 };
+    });
+    setRows({ list, people: people.map((p, i) => ({ ...p, id: i })) });
+    setFeat({ person: people[0], key: 0 });
   }, [names]);
 
-  // Luồng sáng quay quanh tâm; chỉ chạy khi khối đang trong màn hình, dừng khi rê chuột vào tên
-  const orbitW = orbit?.w;
-  useEffect(() => {
-    if (!orbitW || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const measureCtx = document.createElement('canvas').getContext('2d');
-    let raf = 0; let last = 0; let phase = -Math.PI / 2; let visible = false;
-    let pool = orbitRef.current.used;
-    const wasLit = [];
+  const later = useCallback((fn, ms) => {
+    const t = setTimeout(() => { timers.current.delete(t); fn(); }, ms);
+    timers.current.add(t);
+  }, []);
 
-    const swapName = (i) => {
-      setOrbit((o) => {
-        if (!o || !o.items[i] || i === hoverRef.current) return o;
-        const slot = o.items[i];
-        const shown = new Set(o.items.map((x) => x.fullName));
-        measureCtx.font = FONT(slot.size);
-        for (let k = 0; k < names.length; k++) {
-          const cand = names[(pool + k) % names.length];
-          if (shown.has(cand.fullName) || measureCtx.measureText(cand.fullName).width + 2 > slot.maxW) continue;
-          pool = (pool + k + 1) % names.length;
-          const items = o.items.slice();
-          items[i] = { ...slot, fullName: cand.fullName, awardName: cand.awardName, year: cand.year, swap: (slot.swap || 0) + 1 };
-          return { ...o, items };
-        }
-        return o;
-      });
-    };
-
-    const frame = (t) => {
-      const dt = Math.min(50, t - (last || t)); last = t;
-      if (hoverRef.current < 0) phase += (dt / SWEEP_MS) * Math.PI * 2;
-      if (beam.current) beam.current.style.transform = `translate(-50%, -50%) rotate(${phase + Math.PI / 2}rad)`;
-      const items = orbitRef.current?.items || [];
-      for (let i = 0; i < items.length; i++) {
-        const el = spans.current[i];
-        if (!el) continue;
-        // khoảng góc từ tên tới luồng sáng, tính ngược chiều quay (tên vừa được quét qua thì còn sáng)
-        let d = (phase - items[i].angle) % (Math.PI * 2);
-        if (d < 0) d += Math.PI * 2;
-        const lit = d < LIT_SPAN || i === hoverRef.current;
-        if (el.classList.contains('lit') !== lit) el.classList.toggle('lit', lit);
-        if (wasLit[i] && !lit && names.length > items.length && Math.random() < 0.3) swapName(i);
-        wasLit[i] = lit;
+  /** Chọn 1 tên trên tường (hoặc tên được bấm), cho bừng sáng rồi bay ra sân khấu. */
+  const callName = useCallback((forced) => {
+    const box = hall.current;
+    if (!box || !rows) return;
+    const hr = box.getBoundingClientRect();
+    const cx = hr.left + hr.width / 2; const cy = hr.top + hr.height / 2;
+    let el = forced || null;
+    if (!el) {
+      const all = box.querySelectorAll('.hn');
+      for (let k = 0; k < 50 && !el; k++) {
+        const c = all[Math.floor(Math.random() * all.length)];
+        const r = c.getBoundingClientRect();
+        if (r.left < hr.left + 40 || r.right > hr.right - 40 || r.top < hr.top + 10 || r.bottom > hr.bottom - 10) continue;
+        const dx = (r.left + r.width / 2 - cx) / (hr.width * 0.3);
+        const dy = (r.top + r.height / 2 - cy) / (hr.height * 0.32);
+        if (dx * dx + dy * dy < 1.3) continue; // không lấy tên đang nằm sau khu sân khấu
+        el = c;
       }
-      raf = requestAnimationFrame(frame);
+    }
+    if (!el) return;
+    const person = rows.people[Number(el.dataset.p)];
+    if (!person) return;
+    el.classList.add('pick');
+    later(() => el.classList.remove('pick'), 1600);
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const show = () => { featKey.current += 1; setFeat({ person, key: featKey.current }); };
+    const target = featName.current?.getBoundingClientRect();
+    if (reduce || !target) { show(); return; }
+
+    // Bản sao của tên bay từ tường tới vị trí tên trên sân khấu, phóng to dần rồi tan vào tên mới
+    const r = el.getBoundingClientRect();
+    const fs = parseFloat(getComputedStyle(el).fontSize);
+    const fly = document.createElement('span');
+    fly.className = 'hall-fly';
+    fly.textContent = person.fullName;
+    fly.style.left = `${r.left - hr.left}px`;
+    fly.style.top = `${r.top - hr.top}px`;
+    fly.style.fontSize = `${fs}px`;
+    box.appendChild(fly);
+    const tx = cx - (r.left + r.width / 2);
+    const ty = target.top + target.height / 2 - (r.top + r.height / 2);
+    const scale = parseFloat(getComputedStyle(featName.current).fontSize) / fs;
+    const anim = fly.animate([
+      { transform: 'translate(0, 0) scale(1)', opacity: 0.2 },
+      { transform: 'translate(0, 0) scale(1.25)', opacity: 1, offset: 0.18 },
+      { transform: `translate(${tx * 0.55}px, ${ty * 0.55 - 30}px) scale(${1 + (scale - 1) * 0.55})`, opacity: 1, offset: 0.62 },
+      { transform: `translate(${tx}px, ${ty}px) scale(${scale})`, opacity: 0 },
+    ], { duration: FLY_MS, easing: 'cubic-bezier(.55, 0, .25, 1)' });
+    anim.onfinish = () => fly.remove();
+    anim.oncancel = () => fly.remove();
+    later(show, FLY_MS * 0.78);
+  }, [rows, later]);
+
+  // Nhịp xướng danh + tên lấp lánh; chỉ chạy khi khối trong màn hình và tab đang mở
+  useEffect(() => {
+    const box = hall.current;
+    if (!rows || !box) return undefined;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let featTimer = 0; let twTimer = 0; let visible = false;
+    const stop = () => { clearInterval(featTimer); clearInterval(twTimer); box.classList.add('paused'); };
+    const start = () => {
+      stop();
+      if (!visible || document.hidden) return;
+      box.classList.remove('paused');
+      featTimer = setInterval(() => callName(), reduce ? FEATURE_MS * 1.4 : FEATURE_MS);
+      if (reduce) return;
+      const all = box.querySelectorAll('.hn');
+      twTimer = setInterval(() => {
+        const el = all[Math.floor(Math.random() * all.length)];
+        el.classList.add('tw');
+        later(() => el.classList.remove('tw'), 1800);
+      }, 140);
     };
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting;
-      cancelAnimationFrame(raf); last = 0;
-      if (visible && !document.hidden) raf = requestAnimationFrame(frame);
-    });
-    io.observe(box.current);
-    const onVis = () => { cancelAnimationFrame(raf); last = 0; if (visible && !document.hidden) raf = requestAnimationFrame(frame); };
-    document.addEventListener('visibilitychange', onVis);
-    return () => { cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener('visibilitychange', onVis); };
-  }, [orbitW, names]);
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }, { threshold: 0.2 });
+    io.observe(box);
+    document.addEventListener('visibilitychange', start);
+    const pending = timers.current;
+    return () => { stop(); io.disconnect(); document.removeEventListener('visibilitychange', start); pending.forEach(clearTimeout); pending.clear(); };
+  }, [rows, callName, later]);
 
   if (!names.length) return null;
-  const hv = orbit && hover >= 0 ? orbit.items[hover] : null;
-  const diag = orbit ? Math.hypot(orbit.w, orbit.h) : 0;
+  const p = feat?.person;
+  const years = p ? [...new Set(p.honors.map((h) => h.year))].sort((a, b) => a - b).join(' · ') : '';
   return (
     <section className="section dark wall" aria-labelledby="wall-title">
       <img className="wall-bg" src="/kv/stage.jpg" alt="" width="2560" height="1589" loading="lazy" aria-hidden="true" />
@@ -153,44 +165,53 @@ export default function NameWall({ names }) {
         <div className="sec-head" data-reveal>
           <div>
             <SecTitle id="wall-title">Bức tường vinh danh</SecTitle>
-            <p style={{ marginTop: 10 }}>Những cái tên đã làm nên lịch sử Gấu&nbsp;vàng&nbsp;MISA.</p>
+            <p style={{ marginTop: 10 }}>
+              {stats.total.toLocaleString('vi-VN')}&nbsp;Gấu vàng xuất sắc MISA được vinh danh{stats.since ? <> từ năm&nbsp;{stats.since}</> : null}. Mỗi cái tên là một câu chuyện.
+            </p>
           </div>
         </div>
-        <div className="orbit" ref={box} aria-hidden="true" onPointerLeave={() => setHover(-1)}>
-          {orbit ? (
-            <>
-              <svg className="orbit-rings" width={orbit.w} height={orbit.h} aria-hidden="true">
-                {orbit.rings.map((r, k) => <ellipse key={k} cx={orbit.cx} cy={orbit.cy} rx={r.rx} ry={r.ry} />)}
-              </svg>
-              <span ref={beam} className="orbit-beam" style={{ left: orbit.cx, top: orbit.cy, width: diag, height: diag }} />
-              <span className="orbit-glow" style={{ left: orbit.cx, top: orbit.cy, width: orbit.center.w * 1.5, height: orbit.center.h * 3.2 }} />
-              <span className="orbit-title" style={{ left: orbit.center.x, top: orbit.center.y, width: orbit.center.w }}>
-                <img src={KV.titleGauVang.src} width={KV.titleGauVang.w} height={KV.titleGauVang.h} alt="" />
-                <span className="shine" />
-              </span>
-              {orbit.items.map((c, i) => (
-                <span
-                  key={`${i}-${c.swap || 0}`}
-                  ref={(el) => { spans.current[i] = el; }}
-                  className={`orbit-name r${c.ring}${hover === i ? ' lit' : ''}`}
-                  style={{ left: c.x, top: c.y, fontSize: c.size, '--d': `${(i % 24) * 45}ms` }}
-                  onPointerEnter={() => setHover(i)}
-                  onClick={() => setHover(i)}
-                >
-                  {c.fullName}
-                </span>
-              ))}
-              {hv ? (
-                <div className="cloud-tip" style={{ left: Math.min(Math.max(hv.x, 110), orbit.w - 110), top: hv.y + hv.size * 0.75 + 6 }}>
-                  <b>{hv.fullName}</b>
-                  <span>{hv.awardName} · {hv.year}</span>
-                </div>
-              ) : null}
-            </>
-          ) : null}
-        </div>
-        <p className="sr-only">Bức tường hiển thị tên các cá nhân đạt giải Gấu vàng qua các năm. Xem danh sách đầy đủ ở trang Gấu vàng MISA.</p>
       </div>
+
+      <div className="hall paused" ref={hall}>
+        <div className="hall-rows" aria-hidden="true">
+          {rows?.list.map((row, r) => (
+            <div className="hall-row" key={r}>
+              <div className={`hall-track${row.rev ? ' rev' : ''}`} style={{ animationDuration: `${row.dur}s` }}>
+                {[0, 1].map((copy) => row.items.map((it) => (
+                  <span key={`${copy}-${it.id}`} className="hn" data-p={it.id} onClick={(e) => callName(e.currentTarget)}>{it.fullName}</span>
+                )))}
+              </div>
+            </div>
+          ))}
+        </div>
+        <span className="hall-sweep" aria-hidden="true" />
+        <span className="hall-vignette" aria-hidden="true" />
+
+        <div className="hall-stage">
+          <span className="hall-cone" aria-hidden="true" />
+          <span className="hall-title">
+            <img src={KV.titleGauVang.src} width={KV.titleGauVang.w} height={KV.titleGauVang.h} alt="Gấu Vàng" />
+            <span className="shine" aria-hidden="true" />
+          </span>
+          <div className="feat">
+            <p className="feat-name" ref={featName}>
+              {p ? <span key={feat.key} className="feat-name-in">{p.fullName}</span> : ' '}
+            </p>
+            {p ? (
+              <div className="feat-meta" key={feat.key}>
+                <FeatAward honor={p.honors[0]} />
+                <span className="feat-year">{years}</span>
+              </div>
+            ) : <div className="feat-meta" />}
+            {p && feat.key > 0 ? (
+              <span className="feat-burst" key={`b${feat.key}`} aria-hidden="true">
+                {Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--a': `${(i / 14) * 360}deg`, '--r': `${70 + (i % 3) * 26}px` }} />)}
+              </span>
+            ) : null}
+          </div>
+        </div>
+      </div>
+      <p className="sr-only">Bức tường hiển thị tên các cá nhân đạt giải Gấu vàng qua các năm. Xem danh sách đầy đủ ở trang Gấu vàng MISA.</p>
     </section>
   );
 }

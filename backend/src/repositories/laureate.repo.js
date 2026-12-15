@@ -25,10 +25,10 @@ module.exports = {
   },
   years: () =>
     db.query(`SELECT l.year, COUNT(*) AS total, SUM(l.photo_media_id IS NOT NULL) AS withPhoto FROM laureates l GROUP BY l.year ORDER BY l.year DESC`),
-  /** Ngẫu nhiên N tên cho "bức tường vinh danh" */
+  /** Ngẫu nhiên N tên cho "bức tường vinh danh" (trang chủ lấy toàn bộ để tường hiện đủ người) */
   randomNames: (limit) =>
-    db.queryRaw(`SELECT l.full_name AS fullName, l.year, a.name AS awardName FROM laureates l JOIN awards a ON a.id = l.award_id
-      WHERE a.slug <> 'ban-tay-vang' ORDER BY RAND() LIMIT ?`, [limit]),
+    db.queryRaw(`SELECT l.full_name AS fullName, l.year, a.name AS awardName, a.slug AS awardSlug FROM laureates l JOIN awards a ON a.id = l.award_id
+      ORDER BY RAND() LIMIT ?`, [limit]),
   stats: () => db.one('SELECT COUNT(*) AS total, COUNT(DISTINCT year) AS seasons, MIN(year) AS firstYear FROM laureates'),
   findById: (id) => db.one(`SELECT ${COLS} ${FROM} WHERE l.id = ?`, [id]),
   create: async (l) => {

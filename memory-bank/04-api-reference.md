@@ -9,7 +9,7 @@ Gốc: `/api/v1`. Response danh sách: `{ data, meta: { total, page, limit, tota
 | GET | /posts | Lọc `category`, `featured`, phân trang |
 | GET | /posts/:slug | Chi tiết + file đính kèm + bài liên quan; tăng lượt xem |
 | GET | /laureates | `year`, `award` |
-| GET | /laureates/names | Tên cho "bức tường tên" |
+| GET | /laureates/names?limit= | Tên ngẫu nhiên cho bức tường vinh danh (mặc định 60, tối đa 1000; fullName, year, awardName, awardSlug) |
 | GET | /gallery | `year` |
 | GET | /performances | Video văn nghệ đang hiện (cache 60 giây) |
 

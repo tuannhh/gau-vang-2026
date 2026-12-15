@@ -1,7 +1,7 @@
 // Các khối trang chủ render phía server (không cần JS phía trình duyệt).
 import Link from 'next/link';
 import { keep, formatDate } from '@/lib/text';
-import { KV, awardArt } from '@/lib/kv';
+import { KV, awardArt, honorSummary } from '@/lib/kv';
 
 /** Tên giải: chữ vàng 3D từ bộ key visual, giải mới chưa có ảnh thì dùng chữ thường. */
 export function AwardName({ award, className = '' }) {
@@ -130,8 +130,7 @@ export function AboutSection({ settings, awards, stats }) {
   // Nhấn mạnh tên giải thưởng trong đoạn giới thiệu
   const text = settings.about_text || '';
   const parts = text.split(/(Gấu vàng MISA)/);
-  const total = Number(String(settings.honor_total || '').replace(/\D/g, '')) || stats.total || 0;
-  const since = settings.honor_since || stats.firstYear || '';
+  const { total, since } = honorSummary(settings, stats);
   const ordered = aboutOrder(awards);
   // Lưới 2 cột: nếu số giải lẻ, ô đầu tiên trải rộng 2 cột để hàng cuối luôn đủ 2 ô
   const spanFirst = ordered.length % 2 === 1;

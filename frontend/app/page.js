@@ -5,6 +5,7 @@ import NameWall from '@/components/NameWall';
 import Gallery from '@/components/Gallery';
 import { NewsSection, AboutSection, ContactSection, SecTitle } from '@/components/Sections';
 import Performances from '@/components/Performances';
+import { honorSummary } from '@/lib/kv';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ export default async function HomePage() {
     apiGet('/posts?limit=5'),
     apiGet('/performances'),
     firstYear ? apiGet(`/laureates?year=${firstYear}&limit=200`) : null,
-    apiGet('/laureates/names?limit=120'),
+    apiGet('/laureates/names?limit=1000'),
     apiGet('/gallery'),
     ...homeCats.map((c) => apiGet(`/posts?category=${c.slug}&limit=3`)),
   ]);
@@ -49,7 +50,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <NameWall names={names?.data || []} />
+      <NameWall names={names?.data || []} summary={honorSummary(settings, laureateStats)} />
       <Performances title={settings.perf_title} intro={settings.perf_intro} items={perf?.data || []} />
       <Gallery items={gallery?.data || []} />
       <ContactSection settings={settings} />

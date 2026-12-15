@@ -37,6 +37,10 @@
 - Địa điểm có thêm trường địa chỉ (migration 003); Hà Nội = Nhà hát Quân đội – 130 đường Hồ Tùng Mậu, Phú Diễn, Hà Nội.
 - Đoạn "Về giải thưởng" căn đều 2 bên; dải giải: Huy chương sáng tạo có cả logo và chữ.
 
+## 2026-12-15 — Bản v5
+- Người dùng thấy tường vinh danh ít tên, cố định và "chưa wow": làm lại thành màn LED toàn bộ 720 lượt (565 người) xáo ngẫu nhiên, tên được xướng bay ra sân khấu giữa kèm giải + năm. Bỏ loại trừ Bàn tay vàng khỏi tường.
+- 4 địa điểm còn lại: ban tổ chức chưa chốt, chưa nhập.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.
