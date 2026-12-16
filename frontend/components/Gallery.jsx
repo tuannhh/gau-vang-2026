@@ -97,7 +97,7 @@ function Slideshow({ album, onClose }) {
   );
 }
 
-export default function Gallery({ items }) {
+export default function Gallery({ items, intro }) {
   const albums = useMemo(() => {
     const by = new Map();
     for (const g of items) { if (!g.year) continue; if (!by.has(g.year)) by.set(g.year, []); by.get(g.year).push(g); }
@@ -113,7 +113,7 @@ export default function Gallery({ items }) {
         <div className="sec-head" data-reveal>
           <div>
             <SecTitle id="gallery-title">Hình ảnh Gấu&nbsp;vàng qua các năm</SecTitle>
-            <p style={{ marginTop: 10 }}>Mỗi mùa giải là một album. Bấm vào album để xem trình chiếu.</p>
+            {intro ? <p style={{ marginTop: 10 }}>{intro}</p> : null}
           </div>
         </div>
         <div className="albums">

@@ -6,7 +6,7 @@
 //   sân khấu, phóng to kèm chữ vàng tên giải và năm. Bấm vào tên bất kỳ trên tường để đưa người đó lên sân khấu.
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { SecTitle } from '@/components/Sections';
-import { KV, awardArt } from '@/lib/kv';
+import { KV, awardArt, fillHonor } from '@/lib/kv';
 
 const FEATURE_MS = 4800; // mỗi lượt xướng danh
 const FLY_MS = 1150;
@@ -59,7 +59,7 @@ function FeatAward({ honor }) {
     : <span className="feat-award-text">{honor.awardName}</span>;
 }
 
-export default function NameWall({ names, summary }) {
+export default function NameWall({ names, summary, intro }) {
   const hall = useRef(null);
   const featName = useRef(null);
   const timers = useRef(new Set());
@@ -184,9 +184,7 @@ export default function NameWall({ names, summary }) {
         <div className="sec-head" data-reveal>
           <div>
             <SecTitle id="wall-title">Bức tường vinh danh</SecTitle>
-            <p style={{ marginTop: 10 }}>
-              {stats.total.toLocaleString('vi-VN')}&nbsp;Gấu vàng xuất sắc MISA được vinh danh{stats.since ? <> từ năm&nbsp;{stats.since}</> : null}. Mỗi cái tên là một câu chuyện.
-            </p>
+            {intro ? <p style={{ marginTop: 10 }}>{fillHonor(intro, stats)}</p> : null}
           </div>
         </div>
       </div>

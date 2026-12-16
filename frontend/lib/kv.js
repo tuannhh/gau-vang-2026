@@ -86,6 +86,23 @@ export function fullYears(years = [], since) {
   return out;
 }
 
+/** Dòng mô tả dưới tiêu đề các khối trang chủ (sửa trong CMS > Cài đặt); trống thì dùng câu mặc định. */
+export const SECTION_INTRO = {
+  news: 'Cập nhật mới nhất về mùa giải 2026 và những câu chuyện phía sau danh hiệu.',
+  wall: '{total} Gấu vàng xuất sắc MISA được vinh danh từ năm {since}. Mỗi cái tên là một câu chuyện.',
+  gallery: 'Mỗi mùa giải là một album. Bấm vào album để xem trình chiếu.',
+};
+export function sectionIntro(settings = {}, key) {
+  return String(settings[`${key}_intro`] || SECTION_INTRO[key] || '').trim();
+}
+/** Điền {total}, {since} vào câu mô tả tường vinh danh; số và năm không tách khỏi chữ đi kèm khi xuống dòng. */
+export function fillHonor(text, { total, since }) {
+  return String(text)
+    .replace(/\{total\}\s*/g, total ? `${Number(total).toLocaleString('vi-VN')}\u00a0` : '')
+    .replace(/\s*từ năm \{since\}/g, since ? ` từ năm\u00a0${since}` : '')
+    .replace(/\{since\}/g, since || '');
+}
+
 /** Chữ của khối "Danh sách Gấu vàng qua các năm" (sửa trong CMS > Cài đặt). */
 export function laureatesText(settings = {}) {
   return {

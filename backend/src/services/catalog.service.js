@@ -18,6 +18,9 @@ const SETTING_DEFAULTS = {
   event_venue: 'Hà Nội',
   honor_total: '', // để trống = tự đếm từ danh sách người đạt giải
   honor_since: '2011',
+  news_intro: 'Cập nhật mới nhất về mùa giải 2026 và những câu chuyện phía sau danh hiệu.',
+  wall_intro: '{total} Gấu vàng xuất sắc MISA được vinh danh từ năm {since}. Mỗi cái tên là một câu chuyện.',
+  gallery_intro: 'Mỗi mùa giải là một album. Bấm vào album để xem trình chiếu.',
   laureates_title: 'Danh sách Gấu vàng qua các năm',
   laureates_intro: 'Chọn năm, rê chuột hoặc chạm vào từng cá nhân để xem chức danh và đơn vị.',
   laureates_empty: 'Dữ liệu đang cập nhật.',

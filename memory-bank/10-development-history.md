@@ -51,6 +51,11 @@
 - Danh sách theo năm: nhãn "Năm", thêm 2011/2015 "Dữ liệu đang cập nhật", mô tả 1 dòng, sửa chữ trên CMS.
 - Văn nghệ: video hàng ngang trượt được, popup to + nền mờ, sửa lỗi đóng popup thì mất video.
 
+## 2026-12-16 — Bản v8
+- Văn nghệ: chữ trắng trải ngang, chữ vàng xuống dưới, sát khối Bức tường hơn. Dòng mô tả phụ các khối 1 dòng, sửa được trên CMS.
+- Sao lấp lánh nhiều hơn, rải khắp banner. Footer bỏ menu, đổi "Tập đoàn MISA".
+- Tối ưu điện thoại: cỡ tiêu đề, căn trái đoạn giới thiệu, ô giải và album 2 cột. Trang /gau-vang lấy năm bắt đầu từ CMS.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { apiGet, getSite } from '@/lib/api';
 import LaureateExplorer from '@/components/LaureateExplorer';
-import { fullYears, laureatesText } from '@/lib/kv';
+import { fullYears, laureatesText, honorSummary } from '@/lib/kv';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Danh sách Gấu vàng qua các năm' };
@@ -27,8 +27,8 @@ export default async function LaureatesPage({ searchParams }) {
       <section className="page-hero">
         <div className="container">
           <nav className="crumbs" aria-label="Đường dẫn"><Link href="/">Trang chủ</Link><span>/</span><span>Gấu vàng MISA</span></nav>
-          <h1>Danh sách Gấu&nbsp;vàng qua các năm</h1>
-          <p>{laureateStats.total.toLocaleString('vi-VN')} lượt vinh danh ở {awards.length} hạng mục, từ năm {laureateStats.firstYear} đến nay.</p>
+          <h1>{lt.title.replace('Gấu vàng', 'Gấu\u00a0vàng')}</h1>
+          <p>{laureateStats.total.toLocaleString('vi-VN')} lượt vinh danh ở {awards.length} hạng mục, từ năm {honorSummary(settings, laureateStats).since} đến nay.</p>
         </div>
       </section>
       <section className="section royal" style={{ paddingTop: 48 }}>

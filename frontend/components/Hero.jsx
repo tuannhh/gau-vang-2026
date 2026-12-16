@@ -26,7 +26,7 @@ function useSkyEffects(canvasRef) {
     let dust = []; let orbs = []; const glints = []; let nextGlint = 2500;
     const stars = []; let nextStar = 600;
 
-    // Vẽ sẵn 2 mẫu đốm sáng (vàng, xanh) rồi chỉ drawImage mỗi khung hình
+    // Vẽ sẵn 3 mẫu đốm sáng (vàng, xanh) rồi chỉ drawImage mỗi khung hình
     const sprite = (rgb) => {
       const c = document.createElement('canvas'); c.width = c.height = 128;
       const g = c.getContext('2d').createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -77,14 +77,15 @@ function useSkyEffects(canvasRef) {
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
       }
 
-      // Sao lấp lánh: ít (tối đa 7 cùng lúc), hiện ngẫu nhiên rồi tắt, tránh vùng chữ + khiên ở giữa
+      // Sao lấp lánh: tối đa 16 cùng lúc (điện thoại 9), hiện ngẫu nhiên rồi tắt
       nextStar -= dt;
-      if (nextStar <= 0 && stars.length < (w < 700 ? 4 : 7)) {
+      if (nextStar <= 0 && stars.length < (w < 700 ? 9 : 16)) {
+        // rải khắp màn hình; chỉ né ô chữ "GẤU VÀNG 2026" để sao không đè lên chữ
         let x; let y; let tries = 0;
-        do { x = Math.random() * w; y = Math.random() * h * 0.82; tries += 1; }
-        while (tries < 8 && x > w * 0.3 && x < w * 0.7 && y > h * 0.12 && y < h * 0.78);
-        stars.push({ x, y, r: 5 + Math.random() * 9, life: 0, dur: 1100 + Math.random() * 1300, rot: Math.random() * 0.6 });
-        nextStar = 350 + Math.random() * 900;
+        do { x = Math.random() * w; y = Math.random() * h * 0.92; tries += 1; }
+        while (tries < 6 && x > w * 0.32 && x < w * 0.68 && y > h * 0.2 && y < h * 0.4);
+        stars.push({ x, y, r: 4 + Math.random() * 9, life: 0, dur: 1000 + Math.random() * 1400, rot: Math.random() * 0.6 });
+        nextStar = 140 + Math.random() * 420;
       }
       for (let i = stars.length - 1; i >= 0; i--) {
         const s = stars[i];

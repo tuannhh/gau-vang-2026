@@ -120,7 +120,7 @@ button { font: inherit; color: inherit; }
 .stage-bg .bg-wing.l { left: auto; right: 100%; transform: scaleX(-1); }
 .stage-bg .bg-wing.r { left: 100%; transform: scaleX(-1); }
 .stage-bg .bg-wing.t { top: auto; bottom: 100%; transform: scaleY(-1); }
-.sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.sky { position: absolute; left: 50%; bottom: 0; width: 100vw; height: 100cqh; translate: -50% 0; pointer-events: none; } /* phủ cả khung banner (cqh của .stage), không chỉ vùng ảnh */
 .floor-ring { position: absolute; left: 50%; top: 88.5%; width: 25%; aspect-ratio: 4.4 / 1; translate: -50% -50%; border-radius: 50%; border: 2px solid rgba(255, 226, 160, .75); box-shadow: 0 0 34px rgba(255, 205, 120, .65), inset 0 0 26px rgba(255, 205, 120, .45); mix-blend-mode: screen; opacity: .85; pointer-events: none; }
 .kv-title { position: absolute; left: 0; right: 0; top: 17.2%; display: flex; flex-direction: column; align-items: center; margin: 0; }
 .kv-top { width: 32%; filter: drop-shadow(0 4px 14px rgba(0, 10, 80, .5)); }
@@ -197,6 +197,7 @@ button { font: inherit; color: inherit; }
   .hero { height: auto; min-height: calc(100svh - 64px - env(safe-area-inset-bottom)); max-height: none; }
   .stage { container-type: normal; display: flex; flex-direction: column; }
   .stage-bg .bg-wing { display: none; }
+  .sky { left: 0; top: 0; bottom: auto; width: 100%; height: 100%; translate: none; }
   .artboard { position: relative; left: auto; bottom: auto; translate: none; flex: 1; width: 100%; aspect-ratio: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 84px 4vw 34px; container-type: normal; }
   .stage-bg img { object-position: 50% 100%; }
   .kv-title { position: static; width: 100%; }
@@ -239,9 +240,8 @@ button { font: inherit; color: inherit; }
 .section.deep { background: radial-gradient(1100px 620px at 85% 0%, var(--royal-700), var(--royal-900) 55%, var(--royal-950)); overflow: hidden; }
 .section.dark { background: var(--royal-950); }
 .sec-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px 32px; margin-bottom: clamp(28px, 4vw, 48px); }
-.sec-head p { max-width: 36em; color: var(--ink-soft); text-wrap: balance; }
+.sec-head p { color: var(--ink-soft); text-wrap: pretty; } /* 1 dòng khi đủ chỗ, chỉ xuống dòng trên màn hẹp */
 .royal .sec-head p, .deep .sec-head p, .dark .sec-head p { color: var(--sky); }
-.sec-head p.one-line { max-width: none; text-wrap: pretty; }
 .sec-title { display: flex; align-items: center; gap: 14px; }
 .sec-title .mark { flex: none; position: relative; width: 34px; perspective: 260px; filter: drop-shadow(0 4px 10px rgba(0, 20, 120, .35)); }
 .sec-title .mark-spin { display: block; position: relative; transform-style: preserve-3d; animation: mark-spin 14s linear infinite; }
@@ -300,7 +300,8 @@ button { font: inherit; color: inherit; }
 .about-text .fact span { display: block; margin-top: 4px; color: var(--sky); font-size: var(--fs-sm); line-height: 1.45; }
 .awards-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .award-card.wide { grid-column: 1 / -1; }
-@media (max-width: 520px) { .awards-grid { grid-template-columns: 1fr; } }
+/* Điện thoại: giữ 2 cột cho 11 ô giải để không phải cuộn quá dài */
+@media (max-width: 520px) { .awards-grid { gap: 10px; } .award-card { padding: 16px 14px 14px; gap: 8px; border-radius: 14px; } .award-card .award-art { height: 16px; } .award-card .ct { font-size: .8rem; } }
 .award-card { position: relative; display: grid; gap: 10px; align-content: start; padding: 22px 20px 18px; border-radius: 18px; background: var(--glass); border: 1px solid var(--glass-line); overflow: hidden; transition: transform .45s var(--ease-out), border-color .45s, box-shadow .45s; }
 .award-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255, 231, 163, .18) 50%, transparent 70%); background-size: 250% 100%; background-position: 130% 0; transition: background-position .9s var(--ease-out); pointer-events: none; }
 .award-card:hover { transform: translateY(-6px); border-color: rgba(255, 220, 150, .6); box-shadow: 0 24px 40px rgba(0, 0, 60, .35); }
@@ -433,10 +434,12 @@ button { font: inherit; color: inherit; }
 }
 
 /* ============ Văn nghệ — chữ trái, video phải (như khối Về giải thưởng) ============ */
+#van-nghe { padding-top: clamp(28px, 4vw, 52px); } /* sát khối Bức tường vinh danh phía trên (cùng nền tối) */
+.wall { padding-bottom: clamp(40px, 5vw, 64px); }
 .perf-head { display: grid; gap: 22px; margin-bottom: clamp(28px, 4vw, 44px); }
-.perf-cols { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(24px, 4vw, 64px); align-items: end; }
+.perf-cols { display: grid; gap: 18px; }
 .perf-body { display: grid; gap: 14px; }
-.perf-p { color: #dfe6ff; font-size: var(--fs-lg); line-height: 1.7; max-width: 68ch; text-align: justify; hyphens: auto; }
+.perf-p { color: #dfe6ff; font-size: var(--fs-lg); line-height: 1.7; text-align: justify; }
 .perf-call { color: var(--gold-hi); font-size: var(--fs-lg); line-height: 1.6; font-weight: 700; padding-left: 18px; border-left: 3px solid; border-image: var(--gold-edge) 1; }
 /* Hàng video trượt ngang: 3 thẻ/khung trên desktop, 2 trên tablet, ~1,2 trên điện thoại */
 .perf-rail { position: relative; }
@@ -466,7 +469,6 @@ button { font: inherit; color: inherit; }
 @keyframes vm-fade { from { opacity: 0; } }
 @keyframes vm-pop { from { opacity: 0; transform: translateY(16px) scale(.97); } }
 @media (max-width: 1000px) { .perf-track { grid-auto-columns: calc((100% - var(--gap)) / 2); } }
-@media (max-width: 900px) { .perf-cols { grid-template-columns: 1fr; align-items: start; } }
 @media (max-width: 600px) { .perf-track { --gap: 14px; grid-auto-columns: 82%; } .pv-t { font-size: .95rem; } .perf-p { text-align: left; } .video-modal { padding: 60px 10px 16px; } }
 @media (prefers-reduced-motion: reduce) { .video-modal, .vm-box { animation: none; } }
 
@@ -523,13 +525,10 @@ button { font: inherit; color: inherit; }
 
 /* ============ Footer gọn ============ */
 .site-footer { position: relative; color: var(--sky); font-size: var(--fs-sm); background: var(--royal-950); border-top: 1px solid rgba(255, 220, 150, .3); }
-.foot { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 32px; padding: 20px 0; }
+.foot { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px 32px; padding: 20px 0; }
 .foot-brand { display: flex; align-items: center; gap: 14px; }
 .foot-shield { width: 40px; filter: drop-shadow(0 0 14px rgba(90, 160, 255, .45)); }
 .foot-misa { width: 120px; }
-.foot-nav { display: flex; gap: 8px 22px; flex-wrap: wrap; flex: 1; justify-content: center; }
-.foot-nav a { color: #fff; font-weight: 600; }
-.foot-nav a:hover { color: var(--gold-hi); }
 .foot-copy { margin: 0; font-size: var(--fs-xs); color: var(--sky-dim); }
 @media (max-width: 760px) { .foot { flex-direction: column; text-align: center; gap: 14px; padding: 22px 0; } }
 
@@ -605,4 +604,26 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .js [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* ============ Điện thoại: chữ gọn, không hở chữ, ít cuộn ============ */
+@media (max-width: 640px) {
+  .sec-title h2 { font-size: 1.7rem; }
+  .sec-head { margin-bottom: 22px; }
+  .sec-head p { font-size: .95rem; }
+  .about-text .big { font-size: 1.02rem; text-align: left; }   /* căn đều 2 bên trên màn hẹp làm hở chữ */
+  .about-text .facts { margin-top: 22px; gap: 10px; }
+  .about-text .fact { padding: 14px; }
+  .about-text .fact b { font-size: 1.8rem; }
+  .perf-p, .perf-call { font-size: 1rem; line-height: 1.6; }
+  .perf-call { padding-left: 14px; }
+  #van-nghe { padding-top: 20px; }
+  .wall { padding-bottom: 28px; }
+}
+@media (max-width: 520px) {
+  .albums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; } /* 2 album/hàng thay vì 1 album chiếm cả màn hình */
+  .album-card { gap: 10px; }
+  .album-card .stack { margin: 6px 6px 0; }
+  .album-meta { flex-direction: column; align-items: flex-start; gap: 0; padding: 0 2px; }
+  .album-meta b { font-size: 1.15rem; }
 }

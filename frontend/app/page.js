@@ -5,7 +5,7 @@ import NameWall from '@/components/NameWall';
 import Gallery from '@/components/Gallery';
 import { NewsSection, AboutSection, ContactSection, SecTitle } from '@/components/Sections';
 import Performances from '@/components/Performances';
-import { honorSummary, fullYears, laureatesText } from '@/lib/kv';
+import { honorSummary, fullYears, laureatesText, sectionIntro } from '@/lib/kv';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,7 +34,7 @@ export default async function HomePage() {
   return (
     <>
       <Hero settings={settings} locations={locations} awards={awards} />
-      <NewsSection posts={latest?.data || []} categories={categories} byCategory={byCategory} />
+      <NewsSection posts={latest?.data || []} categories={categories} byCategory={byCategory} intro={sectionIntro(settings, 'news')} />
       <AboutSection settings={settings} awards={awards} stats={laureateStats} />
 
       <section className="section royal" id="gau-vang" aria-labelledby="gau-vang-title">
@@ -42,7 +42,7 @@ export default async function HomePage() {
           <div className="sec-head" data-reveal>
             <div>
               <SecTitle id="gau-vang-title">{lt.title.replace('Gấu vàng', 'Gấu\u00a0vàng')}</SecTitle>
-              <p className="one-line" style={{ marginTop: 10 }}>{lt.intro}</p>
+              <p style={{ marginTop: 10 }}>{lt.intro}</p>
             </div>
           </div>
           {firstYear ? (
@@ -51,9 +51,9 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <NameWall names={names?.data || []} summary={honorSummary(settings, laureateStats)} />
+      <NameWall names={names?.data || []} summary={honorSummary(settings, laureateStats)} intro={sectionIntro(settings, 'wall')} />
       <Performances title={settings.perf_title} intro={settings.perf_intro} items={perf?.data || []} />
-      <Gallery items={gallery?.data || []} />
+      <Gallery items={gallery?.data || []} intro={sectionIntro(settings, 'gallery')} />
       <ContactSection settings={settings} />
     </>
   );

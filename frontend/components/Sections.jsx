@@ -80,12 +80,12 @@ export function StoryItem({ p }) {
   );
 }
 
-export function NewsSection({ posts, categories, byCategory }) {
+export function NewsSection({ posts, categories, byCategory, intro }) {
   const [lead, ...rest] = posts;
   return (
     <section className="section" id="tin-tuc" aria-labelledby="tin-tuc-title">
       <div className="container">
-        <SectionHead id="tin-tuc-title" title="Tin tức Gấu vàng" desc="Cập nhật mới nhất về mùa giải 2026 và những câu chuyện phía sau danh hiệu." more={<Link className="link-more" href="/tin-tuc">Xem tất cả tin</Link>} />
+        <SectionHead id="tin-tuc-title" title="Tin tức Gấu vàng" desc={intro} more={<Link className="link-more" href="/tin-tuc">Xem tất cả tin</Link>} />
         {lead ? (
           <div className="news-layout">
             <Link className="lead-story" href={lead.path} data-reveal>

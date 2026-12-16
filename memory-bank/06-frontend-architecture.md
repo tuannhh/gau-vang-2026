@@ -34,7 +34,7 @@ Xanh hoàng gia royal-950 #01085E, 900 #000C8A, 800 #0016A8, 700 #0A2FC4; vàng 
 - Bố cục: `.hero` cao `100svh` (giới hạn theo tỉ lệ artboard), `.stage` dùng container query; `.artboard` = `min(100cqw, 100cqh × 3479/2159)` nên KV luôn đủ, không cắt; phần thừa (2 bên hoặc phía trên) lấp bằng chính ảnh nền lật gương (`.bg-wing` l/r/t trong `StageBg`), giữ nét — người dùng không muốn blur.
 - Slider địa điểm: tự chuyển 7 giây, dừng khi rê chuột; mũi tên trên desktop, vuốt ngang trên điện thoại, tab địa điểm (góc dưới phải sân khấu, mobile nằm dưới khiên) có thanh tiến trình.
 - Dock: "Lễ trao giải tại <tên>" + nơi tổ chức – địa chỉ (chỉ xuống dòng ở dấu phẩy), đồng hồ ô số vàng ngày/giờ (to) + phút/giây (nhỏ). Khi xuất hiện số chạy lùi từ +12 ngày về giá trị thật trong 1,9 giây, sau đó nhảy từng giây kiểu đồng hồ cơ (`Digit`). Không còn nút "Tin Lễ trao giải" và đoạn giới thiệu. Banner riêng của địa điểm crossfade.
-- Nền banner chuyển động nhẹ (PR yêu cầu bỏ pháo hoa): đốm bokeh vàng/xanh trôi, bụi vàng bay lên, sao 4 cánh lấp lánh ngẫu nhiên (tối đa 7, tránh vùng chữ + khiên), tia sáng mảnh 5–9 giây/lần — 1 canvas `.sky`.
+- Nền banner chuyển động nhẹ (PR yêu cầu bỏ pháo hoa): đốm bokeh vàng/xanh trôi, bụi vàng bay lên, sao 4 cánh lấp lánh ngẫu nhiên khắp màn hình (tối đa 16, điện thoại 9; chỉ né ô chữ "GẤU VÀNG 2026"); canvas `.sky` phủ cả khung `.stage` (100vw × 100cqh), không chỉ vùng ảnh, tia sáng mảnh 5–9 giây/lần — 1 canvas `.sky`.
 - Tải nhanh: ảnh nền dùng `stage-1280.webp`/`stage-1920.webp` (srcset, preload trong `<head>` bằng `preload()` của react-dom), khiên/chữ dùng bản `-v2.webp`, biểu tượng khiên nhỏ `shield-icon.webp`. `.stage-bgs` có ảnh mờ 32px nhúng sẵn trong CSS để không hiện nền đen khi ảnh thật đang tải. `/kv/*`, `/brand/*` cache 7 ngày (next.config) — thay ảnh thì đổi tên file.
 - Header: logo Gấu Vàng (`/brand/logo-gau-vang.png`, từ D:\Logo) luôn hiện góc trái; trên banner (chưa cuộn) ẩn menu, chỉ có logo + tab MISA (`clamp(168px, 13vw, 260px)`). Đã cuộn: menu hiện, hai nhóm thu vào thẳng mép chữ "GẤU VÀNG 2026" (Header.jsx đo `.artboard`/`.kv-main`, đặt `--bar-x`; chỉ khi đủ chỗ cho menu), trang khác căn theo khung nội dung.
 - Vệt sáng trắng (rộng 20%, nghiêng) quét hết chữ "GẤU VÀNG 2026" trong 7,5 giây.
@@ -46,10 +46,12 @@ Xanh hoàng gia royal-950 #01085E, 900 #000C8A, 800 #0016A8, 700 #0A2FC4; vàng 
 - Mọi chuyển động tắt khi người dùng bật giảm chuyển động (prefers-reduced-motion).
 
 ## Văn nghệ, album ảnh, footer
-- `Performances.jsx`: chữ giới thiệu ở trên (đoạn cuối là câu kêu gọi chữ vàng bên phải), video xếp 1 hàng ngang trượt được (3 thẻ/khung desktop, 2 tablet, 82% điện thoại; nút ‹ › khi có nhiều hơn). Popup trình phát to tới 1480px, nền là trang phía sau làm mờ. `VideoCard` phải khai báo ngoài component cha — khai báo bên trong làm thẻ bị dựng lại và ẩn (lỗi "đóng popup mất video").
+- `Performances.jsx`: chữ giới thiệu ở trên, trải hết chiều ngang khung; đoạn cuối (câu kêu gọi chữ vàng) nằm ngay dưới; khoảng cách với Bức tường vinh danh thu hẹp, video xếp 1 hàng ngang trượt được (3 thẻ/khung desktop, 2 tablet, 82% điện thoại; nút ‹ › khi có nhiều hơn). Popup trình phát to tới 1480px, nền là trang phía sau làm mờ. `VideoCard` phải khai báo ngoài component cha — khai báo bên trong làm thẻ bị dựng lại và ẩn (lỗi "đóng popup mất video").
 - `Gallery.jsx`: mỗi năm 1 album; bấm mở trình chiếu (phóng to 1–3x bằng nút/lăn chuột/nhấp đúp, kéo để xem, trước/sau, tự chạy 4 giây, dải ảnh nhỏ, phím Esc ← → + - space). Chú thích ảnh: chữ trắng nghiêng trên lớp phủ xanh navy.
 - Popup video và trình chiếu render qua `createPortal` vào `body` để không bị khung cha cắt hoặc bị tab bar mobile che.
-- Footer gọn 1 hàng: khiên, logo MISA (`/brand/misa-logo.webp`, nguyên bản `D:\Logo\Logo MISA.png`), menu, bản quyền.
+- Footer gọn 1 hàng: khiên, logo MISA (`/brand/misa-logo.webp`, nguyên bản `D:\Logo\Logo MISA.png`) bên trái, "© năm Tập đoàn MISA" bên phải; không có menu.
+- Dòng mô tả dưới tiêu đề các khối luôn 1 dòng khi đủ chỗ (`.sec-head p` không giới hạn bề rộng) và sửa trên CMS > Cài đặt: `news_intro`, `wall_intro` (có `{total}`, `{since}`), `gallery_intro`, `laureates_intro` (`sectionIntro`, `fillHonor` trong lib/kv.js).
+- Điện thoại (≤640/520px): tiêu đề khối 1.7rem, đoạn Về giải thưởng căn trái, ô giải thưởng và album ảnh 2 cột.
 
 ## Mobile và PWA
 - `AppShell.jsx`: thanh tab dưới cùng (Trang chủ, Tin tức, Gấu vàng, Văn nghệ, Liên hệ) dưới 900px; `body` chừa chỗ = 64px + safe-area.
