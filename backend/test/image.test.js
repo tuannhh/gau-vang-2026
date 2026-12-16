@@ -27,6 +27,30 @@ test('[BUG B09] ảnh có EXIF/GPS không bao giờ được lưu nguyên bản 
   assert.equal((await sharp(r.buffer).metadata()).exif, undefined);
 });
 
+/** JPEG thường (đủ lớn) có GPS, để cắt cụt/làm hỏng mô phỏng ảnh mà sharp đọc lỗi. */
+async function jpegWithGps() {
+  const raw = Buffer.alloc(400 * 400 * 3);
+  for (let i = 0; i < raw.length; i++) raw[i] = (i * 2654435761) >>> 24;
+  return sharp(raw, { raw: { width: 400, height: 400, channels: 3 } }).jpeg({ quality: 70 })
+    .withExif({ IFD0: { Make: 'TestCam' }, IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '21/1 1/1 0/1' } }).toBuffer();
+}
+const hasExif = async (buf) => Boolean((await sharp(buf, { failOn: 'none' }).metadata()).exif);
+
+test('[BUG R2-03] JPEG cắt cụt (sharp chế độ chặt báo lỗi) có GPS: vẫn bỏ metadata, không trả bản gốc', async () => {
+  const jpg = await jpegWithGps();
+  const cut = jpg.subarray(0, Math.floor(jpg.length * 0.6));
+  assert.ok(await hasExif(cut), 'mẫu phải còn EXIF');
+  const r = await optimizeImage(cut, 'image/jpeg');
+  assert.ok(r, 'trả null = lưu nguyên ảnh có GPS');
+  assert.equal(await hasExif(r.buffer), false);
+});
+
+test('[BUG R2-03] JPEG hỏng hẳn (sharp không đọc được): từ chối 400, không trả bản gốc', async () => {
+  const jpg = await jpegWithGps();
+  const junk = Buffer.concat([jpg.subarray(0, 600), Buffer.alloc(3000, 0x41)]);
+  await assert.rejects(optimizeImage(junk, 'image/jpeg'), (e) => e.status === 400);
+});
+
 test('ảnh không có metadata và nén không nhỏ hơn: giữ bản gốc (null)', async () => {
   const tiny = await sharp({ create: { width: 8, height: 8, channels: 3, background: '#123456' } }).webp({ quality: 10 }).toBuffer();
   assert.equal(await optimizeImage(tiny, 'image/webp'), null);

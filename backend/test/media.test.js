@@ -2,6 +2,9 @@
 const h = require('./helpers/harness');
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const sharp = require('sharp');
 
 let E;
 before(async () => {
@@ -92,4 +95,22 @@ test('[P1-3] lỗi DB ở file thứ 2 của lô: gỡ cả file thứ 1 đã l�
   } finally {
     await h.sql('DROP TRIGGER IF EXISTS t_fail_media');
   }
+});
+
+test('[BUG R2-03] tải JPEG cắt cụt có GPS: byte thật trong kho không còn EXIF; JPEG hỏng hẳn: 400, không lưu', async () => {
+  const raw = Buffer.alloc(400 * 400 * 3);
+  for (let i = 0; i < raw.length; i++) raw[i] = (i * 2654435761) >>> 24;
+  const jpg = await sharp(raw, { raw: { width: 400, height: 400, channels: 3 } }).jpeg({ quality: 70 })
+    .withExif({ IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '21/1 1/1 0/1' } }).toBuffer();
+  const r = await upload([[jpg.subarray(0, Math.floor(jpg.length * 0.6)), 'cut.jpg']]);
+  assert.equal(r.status, 201);
+  const stored = fs.readFileSync(path.join(h.STORAGE_DIR, 'public', r.body.data[0].storageKey));
+  assert.equal((await sharp(stored, { failOn: 'none' }).metadata()).exif, undefined, 'kho đang giữ ảnh còn GPS');
+
+  const beforeCount = await mediaCount();
+  const beforeFiles = h.storedFiles().length;
+  const bad = await upload([[Buffer.concat([jpg.subarray(0, 600), Buffer.alloc(3000, 0x41)]), 'hong.jpg']]);
+  assert.equal(bad.status, 400);
+  assert.equal(await mediaCount(), beforeCount);
+  assert.equal(h.storedFiles().length, beforeFiles);
 });
