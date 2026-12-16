@@ -74,3 +74,7 @@ SPA HTML/JS thuần ở `/admin`: đăng nhập, tổng quan, bài viết, chuy�
 - `og:image` = thumbnail (kèm width/height), `og:type=article`, `og:url` theo `metadataBase` (`SITE_URL`).
 - Nút "Chia sẻ lên Facebook" (`components/ShareFacebook.jsx`): link `facebook.com/sharer/sharer.php?u=<SITE_URL + path>` mở cửa sổ nhỏ, không nhúng SDK Facebook. Có ở đầu bài và cuối bài.
 - Bỏ màu nền chữ: CMS bỏ nút tô nền và lọc nền khi dán; BE `cleanHtml` không giữ `background-color`; CSS `.prose [style*="background"]` vô hiệu nền còn sót.
+
+## Nút cuộn lên đầu (v10)
+- `components/ToTop.jsx`, gắn trong `app/layout.js`: nút tròn 44px góc dưới phải (điện thoại 40px, nằm trên thanh điều hướng dưới), hiện khi cuộn quá 80% chiều cao màn hình.
+- Vòng vàng quanh nút chạy theo tiến trình cuộn trang (`stroke-dashoffset`, cập nhật bằng requestAnimationFrame). Nền xanh đậm + viền vàng để nổi trên cả khối nền sáng và nền tối. Tôn trọng `prefers-reduced-motion`.

@@ -9,6 +9,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Motion from '@/components/Motion';
 import AppShell from '@/components/AppShell';
+import ToTop from '@/components/ToTop';
 
 // Đọc lúc chạy (không dùng NEXT_PUBLIC_ vì Next.js gắn cứng giá trị đó lúc build)
 const siteUrl = process.env.SITE_URL || 'http://localhost:3140';
@@ -35,6 +36,7 @@ export default function RootLayout({ children }) {
         <Footer />
         <Motion />
         <AppShell />
+        <ToTop />
       </body>
     </html>
   );

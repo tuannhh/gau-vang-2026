@@ -61,6 +61,9 @@
 - Bỏ "highlight" khi dán nội dung từ trang khác (lọc màu nền chữ ở CMS, BE và nội dung cũ).
 - Thêm nút "Chia sẻ lên Facebook" ở đầu và cuối bài.
 
+## 2026-12-16 — Bản v10
+- Thêm nút cuộn lên đầu trang, có vòng tiến trình chạy theo vị trí cuộn.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.
