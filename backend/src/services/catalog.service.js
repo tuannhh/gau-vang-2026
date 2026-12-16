@@ -1,5 +1,6 @@
 'use strict';
 /** Chuyên mục, hạng mục giải thưởng, thư viện ảnh, cài đặt site. */
+const db = require('../repositories/db');
 const categories = require('../repositories/category.repo');
 const awards = require('../repositories/award.repo');
 const mediaRepo = require('../repositories/media.repo');
@@ -117,11 +118,13 @@ module.exports = {
   },
   async addGalleryBatch(year, items) {
     for (const it of items) await ensureImage(it.mediaId, `Ảnh #${it.mediaId}`);
-    const existing = (await gallery.list({ year })).length;
-    const ids = [];
-    let order = existing + 1;
-    for (const it of items) ids.push(await gallery.create({ year, mediaId: it.mediaId, caption: it.caption || null, sortOrder: order++, isVisible: true }));
-    return { ids };
+    // Cả lô cùng commit hoặc cùng rollback: không để album có nửa lô ảnh khi lỗi giữa chừng
+    return db.withTransaction(async (tx) => {
+      let order = (await gallery.countByYear(year, tx)) + 1;
+      const ids = [];
+      for (const it of items) ids.push(await gallery.create({ year, mediaId: it.mediaId, caption: it.caption || null, sortOrder: order++, isVisible: true }, tx));
+      return { ids };
+    });
   },
   async removeGallery(id) {
     if (!(await gallery.findById(id))) throw notFound('Không tìm thấy ảnh');

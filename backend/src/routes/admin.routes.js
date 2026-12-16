@@ -98,9 +98,7 @@ router.get('/media', async (req, res) => {
 });
 router.post('/media', upload.array('files', 10), async (req, res) => {
   if (!req.files?.length) throw badRequest('Chưa chọn file');
-  const out = [];
-  for (const f of req.files) out.push(await mediaSvc.upload(f, req.user.id));
-  res.status(201).json({ data: out });
+  res.status(201).json({ data: await mediaSvc.uploadMany(req.files, req.user.id) });
 });
 router.post('/media/import-drive', async (req, res) => {
   const { url } = parse(z.object({ url: text(500).min(10, 'Cần dán link Google Drive') }), req.body);

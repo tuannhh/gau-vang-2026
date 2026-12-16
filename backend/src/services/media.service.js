@@ -50,12 +50,18 @@ function toDto(m) {
   return { ...m, url: storage.publicUrl(m.storageKey) };
 }
 
-/** Lưu buffer đã kiểm tra vào storage + DB; dùng chung cho upload, Drive và seed. */
-async function store(buffer, { originalName, source, sourceRef, uploadedBy, altText }) {
+/** Kiểm tra file có lưu được không (rỗng, quá cỡ, định dạng) — không ghi gì. Trả loại file nhận diện được. */
+function checkStorable(buffer, originalName) {
   if (!buffer || !buffer.length) throw badRequest('File rỗng');
   if (buffer.length > config.storage.maxUploadMb * 1024 * 1024) throw tooLarge(`File vượt quá ${config.storage.maxUploadMb}MB`);
-  let type = detectType(buffer, originalName || '');
+  const type = detectType(buffer, originalName || '');
   if (!type) throw badRequest('Định dạng file không được hỗ trợ (chỉ nhận ảnh JPG/PNG/GIF/WEBP, PDF, MP4, DOCX/XLSX/PPTX)');
+  return type;
+}
+
+/** Lưu buffer đã kiểm tra vào storage + DB; dùng chung cho upload, Drive và seed. */
+async function store(buffer, { originalName, source, sourceRef, uploadedBy, altText }) {
+  let type = checkStorable(buffer, originalName);
   let width = null;
   let height = null;
   // Nén ảnh trước khi lưu: xoay đúng chiều, thu về tối đa 2560px, chuyển WebP, bỏ metadata (GPS, máy chụp)
@@ -83,6 +89,30 @@ async function store(buffer, { originalName, source, sourceRef, uploadedBy, altT
 
 async function upload(file, userId) {
   return store(file.buffer, { originalName: file.originalname, source: 'upload', uploadedBy: userId });
+}
+
+/**
+ * Tải nhiều file trong 1 lần: kiểm tra TẤT CẢ trước khi lưu file nào (1 file sai → không lưu gì, báo đúng file).
+ * Nếu lỗi hệ thống giữa chừng (kho/DB) thì gỡ các file đã lưu của lần này rồi báo lỗi — không để lô dở dang.
+ */
+async function uploadMany(files, userId) {
+  files.forEach((f) => {
+    try { checkStorable(f.buffer, f.originalname); } catch (err) {
+      err.message = `${cleanName(f.originalname)}: ${err.message}`;
+      throw err;
+    }
+  });
+  const done = [];
+  try {
+    for (const f of files) done.push(await upload(f, userId));
+    return done;
+  } catch (err) {
+    for (const m of done) {
+      await media.remove(m.id).catch((e) => log.warn('Không gỡ được bản ghi file của lô lỗi', { id: m.id, error: e.message }));
+      await storage.remove(m.storageKey).catch((e) => log.warn('Không xoá được file của lô lỗi', { key: m.storageKey, error: e.message }));
+    }
+    throw err;
+  }
 }
 
 /** Nhập 1 file hoặc cả thư mục Google Drive từ link chia sẻ. */
@@ -163,4 +193,4 @@ async function remove(id) {
   await storage.remove(m.storageKey).catch(() => {});
 }
 
-module.exports = { upload, importFromDrive, importFromUrl, localizeImages, list, remove, store, toDto, detectType };
+module.exports = { upload, uploadMany, importFromDrive, importFromUrl, localizeImages, list, remove, store, toDto, detectType };

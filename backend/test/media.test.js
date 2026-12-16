@@ -78,3 +78,18 @@ test('GET /media/:id/file chỉ trả ảnh, tài liệu bị từ chối', asyn
   const pdf = (await upload([[Buffer.from('%PDF-1.4\n%test\n'), 'doc.pdf']])).body.data[0];
   assert.equal((await h.api('GET', `/api/v1/admin/media/${pdf.id}/file`, { cookie: E.cookie })).status, 400);
 });
+
+test('[P1-3] lỗi DB ở file thứ 2 của lô: gỡ cả file thứ 1 đã lưu (bản ghi + file trong kho)', async () => {
+  await h.sql(`CREATE TRIGGER t_fail_media BEFORE INSERT ON media FOR EACH ROW
+    BEGIN IF NEW.original_name LIKE 'fail%' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'injected'; END IF; END`);
+  try {
+    const beforeCount = await mediaCount();
+    const beforeFiles = h.storedFiles().length;
+    const r = await upload([[await h.pngBuffer(110, 110), 'first.png'], [await h.pngBuffer(111, 111), 'fail.png']]);
+    assert.equal(r.status, 500);
+    assert.equal(await mediaCount(), beforeCount, 'còn bản ghi của lô lỗi');
+    assert.equal(h.storedFiles().length, beforeFiles, 'còn file mồ côi trong kho');
+  } finally {
+    await h.sql('DROP TRIGGER IF EXISTS t_fail_media');
+  }
+});
