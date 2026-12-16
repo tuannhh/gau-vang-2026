@@ -20,4 +20,4 @@
 - `common/xlsx.js` tự đọc/ghi .xlsx bằng `fflate` (không phụ thuộc gói khác). Không dùng exceljs (kéo theo unzipper có lỗi Zip Slip, archiver/uuid có lỗ hổng) hay SheetJS bản npm (prototype pollution).
 - Chỉ giải nén các phần cần (workbook, rels, sharedStrings, worksheets), giới hạn 20 MB/phần và 40 MB tổng sau giải nén (chặn zip bomb), không ghi ra đĩa; file gửi lên tối đa 2 MB (multer).
 - Import tài khoản chỉ admin; file chứa mật khẩu nên CMS nhắc xoá file sau khi import.
-- Còn tồn: `npm audit` báo sharp 0.34.5 (lỗ hổng libvips, cần lên ≥ 0.35.5) và quill 2.0.3 (mức thấp, XSS khi export HTML — nội dung vẫn qua sanitize-html phía máy chủ).
+- v16: backend lên sharp 0.35.6 (libvips 8.18.8) — hết lỗ hổng libvips. Còn tồn: quill 2.0.3 (mức thấp, XSS khi export HTML — nội dung vẫn qua sanitize-html phía máy chủ).

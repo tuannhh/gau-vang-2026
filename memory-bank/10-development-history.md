@@ -84,6 +84,9 @@
 - Web: hiển thị font và bảng trong bài.
 - Tài khoản: import danh sách từ Excel kèm file mẫu (xem trước → tạo), `common/xlsx.js` thay cho exceljs.
 
+## 2026-12-16 — Bản v16
+- Backend nâng sharp 0.34.5 → 0.35.6 (vá lỗ hổng libvips CVE-2026-33327/33328/35590/35591). Đã thử nén JPEG có EXIF xoay, PNG trong suốt, ảnh nhỏ, GIF, file hỏng: hành vi như cũ.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.
