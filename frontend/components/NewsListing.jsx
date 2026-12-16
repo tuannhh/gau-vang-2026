@@ -31,9 +31,9 @@ export default async function NewsListing({ site, cat, page, basePath }) {
       <section className="section" style={{ paddingTop: 40 }}>
         <div className="container">
           <div className="cat-tabs" role="navigation" aria-label="Chuyên mục">
-            <Link className="chip" href="/tin-tuc" aria-pressed={!cat}>Tất cả</Link>
+            <Link className="chip" href="/tin-tuc" aria-current={!cat ? 'page' : undefined}>Tất cả</Link>
             {site.categories.filter((c) => !c.parentId).map((c) => (
-              <Link key={c.id} className="chip" href={categoryHref(c.slug)} aria-pressed={cat?.id === c.id}>{c.name} <span className="c">{c.postCount}</span></Link>
+              <Link key={c.id} className="chip" href={categoryHref(c.slug)} aria-current={cat?.id === c.id ? 'page' : undefined}>{c.name} <span className="c" aria-label={`${c.postCount} bài`}>{c.postCount}</span></Link>
             ))}
           </div>
           {posts.length ? (
@@ -48,7 +48,8 @@ export default async function NewsListing({ site, cat, page, basePath }) {
                 </Link>
               ))}
             </div>
-          ) : <p className="empty">Chuyên mục chưa có bài viết.</p>}
+          ) : res ? <p className="empty">Chuyên mục chưa có bài viết.</p>
+            : <p className="empty" role="alert">Chưa tải được danh sách tin. Vui lòng tải lại trang sau ít phút.</p>}
           {meta && meta.totalPages > 1 ? (
             <nav className="pager" aria-label="Phân trang">
               {page > 1 ? <Link href={href(page - 1)}>Trang trước</Link> : <span>Trang trước</span>}

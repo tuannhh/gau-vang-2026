@@ -6,6 +6,8 @@ export const dynamic = 'force-dynamic';
 
 async function findCategory(slug) {
   const site = await getSite();
+  // BE gián đoạn: không biết chuyên mục có tồn tại không → báo lỗi tạm thời (500), không trả 404
+  if (site.unavailable) throw new Error('Không tải được dữ liệu chuyên mục');
   return { site, cat: site.categories.find((c) => c.slug === slug) || null };
 }
 

@@ -24,7 +24,9 @@ export async function GET(req, { params }) {
       signal: AbortSignal.timeout(8000),
     });
     const body = await res.text();
-    return new Response(body, { status: res.status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'public, max-age=30' } });
+    // Chỉ cho trình duyệt/CDN giữ phản hồi thành công; lỗi (429, 5xx) không được cache như dữ liệu
+    const cacheControl = res.ok ? 'public, max-age=30' : 'no-store';
+    return new Response(body, { status: res.status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cacheControl } });
   } catch {
     return Response.json({ error: { message: 'Máy chủ nội dung tạm thời không phản hồi' } }, { status: 502 });
   }
