@@ -56,6 +56,11 @@
 - Sao lấp lánh nhiều hơn, rải khắp banner. Footer bỏ menu, đổi "Tập đoàn MISA".
 - Tối ưu điện thoại: cỡ tiêu đề, căn trái đoạn giới thiệu, ô giải và album 2 cột. Trang /gau-vang lấy năm bắt đầu từ CMS.
 
+## 2026-12-16 — Bản v9
+- Tách ảnh bài viết: "Ảnh thumbnail" 1200×630 (danh sách tin + chia sẻ Facebook) và "Ảnh đầu bài" không bắt buộc, vừa chiều ngang bài. Tin chính trang chủ hiện trọn ảnh 1.91:1.
+- Bỏ "highlight" khi dán nội dung từ trang khác (lọc màu nền chữ ở CMS, BE và nội dung cũ).
+- Thêm nút "Chia sẻ lên Facebook" ở đầu và cuối bài.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

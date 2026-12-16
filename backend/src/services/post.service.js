@@ -28,7 +28,12 @@ function toListDto(p) {
     videoUrl: p.videoUrl,
     videoEmbedUrl: toEmbedUrl(p.videoUrl),
     category: p.categoryId ? { id: p.categoryId, name: p.categoryName, slug: p.categorySlug, layout: p.categoryLayout } : null,
+    // Ảnh đầu bài (không bắt buộc, hiện vừa chiều ngang bài)
     cover: p.coverKey ? { url: storage.publicUrl(p.coverKey), alt: p.coverAlt || p.title, width: p.coverWidth, height: p.coverHeight } : null,
+    // Thumbnail ở danh sách tin + ảnh chia sẻ Facebook; chưa chọn thì dùng tạm ảnh đầu bài
+    thumbnail: p.thumbKey
+      ? { url: storage.publicUrl(p.thumbKey), alt: p.thumbAlt || p.title, width: p.thumbWidth, height: p.thumbHeight }
+      : (p.coverKey ? { url: storage.publicUrl(p.coverKey), alt: p.coverAlt || p.title, width: p.coverWidth, height: p.coverHeight } : null),
   };
 }
 
@@ -41,9 +46,10 @@ async function uniqueSlug(base, exceptId) {
 
 async function normalizeInput(input, exceptId = 0) {
   if (input.categoryId && !(await categories.findById(input.categoryId))) throw badRequest('Chuyên mục không tồn tại');
-  if (input.coverMediaId) {
-    const m = await mediaRepo.findById(input.coverMediaId);
-    if (!m || !m.mimeType.startsWith('image/')) throw badRequest('Ảnh đại diện không hợp lệ');
+  for (const [key, label] of [['coverMediaId', 'Ảnh đầu bài'], ['thumbnailMediaId', 'Ảnh thumbnail']]) {
+    if (!input[key]) continue;
+    const m = await mediaRepo.findById(input[key]);
+    if (!m || !m.mimeType.startsWith('image/')) throw badRequest(`${label} không hợp lệ`);
   }
   if (input.videoUrl && !toEmbedUrl(input.videoUrl)) throw badRequest('Link video chỉ hỗ trợ YouTube hoặc Google Drive');
   const slug = input.slug ? await uniqueSlug(input.slug, exceptId) : await uniqueSlug(input.title, exceptId);
@@ -64,7 +70,7 @@ async function detail(id) {
   const p = await posts.findById(id);
   if (!p) throw notFound('Không tìm thấy bài viết');
   const files = await posts.attachments(id);
-  return { ...toListDto(p), contentHtml: p.contentHtml, coverMediaId: p.coverMediaId, attachments: files.map((f) => ({ ...f, url: storage.publicUrl(f.storageKey) })) };
+  return { ...toListDto(p), contentHtml: p.contentHtml, coverMediaId: p.coverMediaId, thumbnailMediaId: p.thumbnailMediaId, attachments: files.map((f) => ({ ...f, url: storage.publicUrl(f.storageKey) })) };
 }
 
 module.exports = {

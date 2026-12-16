@@ -39,7 +39,7 @@ export default async function NewsListing({ site, cat, page, basePath }) {
             <div className="news-grid">
               {posts.map((p) => (
                 <Link key={p.id} className="card-news" href={p.path} data-reveal>
-                  <div className="ph">{p.cover ? <img src={p.cover.url} alt={p.cover.alt} loading="lazy" /> : null}</div>
+                  <div className="ph">{p.thumbnail ? <img src={p.thumbnail.url} alt={p.thumbnail.alt} loading="lazy" /> : null}</div>
                   {p.category ? <span className="tag">{p.category.name}</span> : null}
                   <h3>{p.title}</h3>
                   {p.excerpt ? <p>{p.excerpt}</p> : null}

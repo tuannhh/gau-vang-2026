@@ -64,6 +64,13 @@ Dạng gọn: nhóm theo giải (xếp masonry), mỗi người một dòng tên
 ## CMS (`backend/admin/`)
 SPA HTML/JS thuần ở `/admin`: đăng nhập, tổng quan, bài viết, chuyên mục, thư viện file (kéo thả + dán link Drive), địa điểm & banner, văn nghệ, người đạt giải, giải, album ảnh theo năm, cấu hình, tài khoản.
 - Popup xếp chồng (`modalStack`): chọn ảnh trong form không làm mất form.
-- Công cụ cắt ảnh (cropperjs v1, phục vụ cùng origin tại `/admin/vendor/cropper` vì CSP): tỉ lệ cố định theo FE — chân dung 3:4 (600×800), ảnh đại diện bài 16:9 (1200×675), ảnh video 16:9 (1280×720); xoay ±90/±5, lật, zoom. Ảnh đọc qua `GET /admin/media/:id/file`.
+- Công cụ cắt ảnh (cropperjs v1, phục vụ cùng origin tại `/admin/vendor/cropper` vì CSP): tỉ lệ cố định theo FE — chân dung 3:4 (600×800), ảnh thumbnail bài 1.91:1 (1200×630, chuẩn ảnh chia sẻ Facebook), ảnh đầu bài tỉ lệ tuỳ ý (rộng tối đa 1600 px), ảnh video 16:9 (1280×720); xoay ±90/±5, lật, zoom. Ảnh đọc qua `GET /admin/media/:id/file`.
 - Soạn bài (Quill 2): dán từ Word giữ định dạng (căn đều, thụt lề, màu, gạch ngang, sub/sup); ảnh dán (`data:`, ảnh `file:///` lấy từ RTF, ảnh chụp màn hình) tự upload. `cleanHtml` chỉ giữ màu dạng hex/rgb.
 - Album: upload nhiều ảnh rồi nhập chú thích từng ảnh trước khi lưu.
+
+## Tin tức và bài viết (v9)
+- Mọi danh sách tin (tin chính, tin nhỏ, lưới /tin-tuc, "Đọc tiếp") dùng `post.thumbnail`, khung tỉ lệ 1200/630; tin chính hiện trọn ảnh, chữ nằm dưới ảnh.
+- API trả `thumbnail` = ảnh thumbnail, chưa có thì lấy ảnh đầu bài. `cover` chỉ dùng trong trang bài: `<figure class="article-cover">` vừa bề rộng `.prose` (46.75rem), giữ tỉ lệ gốc; bỏ trống thì không hiện.
+- `og:image` = thumbnail (kèm width/height), `og:type=article`, `og:url` theo `metadataBase` (`SITE_URL`).
+- Nút "Chia sẻ lên Facebook" (`components/ShareFacebook.jsx`): link `facebook.com/sharer/sharer.php?u=<SITE_URL + path>` mở cửa sổ nhỏ, không nhúng SDK Facebook. Có ở đầu bài và cuối bài.
+- Bỏ màu nền chữ: CMS bỏ nút tô nền và lọc nền khi dán; BE `cleanHtml` không giữ `background-color`; CSS `.prose [style*="background"]` vô hiệu nền còn sót.

@@ -152,6 +152,8 @@
   const RATIOS = {
     portrait: { aspect: 3 / 4, w: 600, h: 800, label: 'Ảnh chân dung tỉ lệ 3:4 — xuất 600×800 px' },
     thumb: { aspect: 16 / 9, w: 1200, h: 675, label: 'Ảnh đại diện tỉ lệ 16:9 — xuất 1200×675 px' },
+    share: { aspect: 1200 / 630, w: 1200, h: 630, label: 'Ảnh thumbnail tỉ lệ 1.91:1 (chuẩn ảnh chia sẻ Facebook) — xuất 1200×630 px' },
+    free: { aspect: NaN, maxW: 1600, label: 'Ảnh đầu bài: tỉ lệ tuỳ ý, hiện vừa chiều ngang bài viết — rộng tối đa 1600 px' },
     video: { aspect: 16 / 9, w: 1280, h: 720, label: 'Thumbnail video tỉ lệ 16:9 — xuất 1280×720 px' },
   };
 
@@ -182,17 +184,19 @@
           tool('Đặt lại', 'Về ban đầu', () => cropper.reset())),
         h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: cancel }, 'Huỷ'), save)));
       img.addEventListener('load', () => {
-        cropper = new window.Cropper(img, { aspectRatio: preset.aspect, viewMode: 1, dragMode: 'move', autoCropArea: 0.92, responsive: true, toggleDragModeOnDblclick: false });
+        cropper = new window.Cropper(img, { aspectRatio: preset.aspect, viewMode: 1, dragMode: 'move', autoCropArea: preset.w ? 0.92 : 1, responsive: true, toggleDragModeOnDblclick: false });
         save.disabled = false;
       }, { once: true });
       img.addEventListener('error', () => toast('Không tải được ảnh để cắt', true), { once: true });
       // Đọc ảnh qua API cùng domain: ảnh trên Cloud Storage (khác domain) sẽ chặn xuất canvas
       img.src = `${API}/admin/media/${media.id}/file`;
       save.addEventListener('click', () => busy(save, async () => {
-        const canvas = cropper.getCroppedCanvas({ width: preset.w, height: preset.h, fillColor: '#ffffff', imageSmoothingQuality: 'high' });
+        // Tỉ lệ cố định: xuất đúng kích thước; tỉ lệ tuỳ ý: giữ nguyên vùng cắt, chỉ giới hạn bề rộng
+        const size = preset.w ? { width: preset.w, height: preset.h } : { maxWidth: preset.maxW || 1600, maxHeight: 4000 };
+        const canvas = cropper.getCroppedCanvas({ ...size, fillColor: '#ffffff', imageSmoothingQuality: 'high' });
         const blob = await new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.9));
         const base = String(media.originalName || 'anh').replace(/\.[^.]+$/, '').slice(0, 80);
-        const out = await uploadBlob(blob, `${base}-${preset.w}x${preset.h}.jpg`);
+        const out = await uploadBlob(blob, `${base}-${canvas.width}x${canvas.height}.jpg`);
         cropper.destroy(); closeModal(); toast('Đã cắt và lưu ảnh'); resolve(out);
       }));
     });
@@ -371,7 +375,7 @@
         table.replaceChildren(
           h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, ''), h('th', {}, 'Tiêu đề'), h('th', {}, 'Chuyên mục'), h('th', {}, 'Trạng thái'), h('th', {}, 'Cập nhật'), h('th', {}, ''))),
             h('tbody', {}, ...res.data.map((p) => h('tr', {},
-              h('td', {}, p.cover ? h('img', { class: 'thumb', src: p.cover.url, alt: '' }) : h('div', { class: 'thumb' })),
+              h('td', {}, p.thumbnail ? h('img', { class: 'thumb', src: p.thumbnail.url, alt: '' }) : h('div', { class: 'thumb' })),
               h('td', {}, h('a', { href: `#/posts/${p.id}` }, p.title), p.isFeatured ? h('span', { class: 'badge gold', style: 'margin-left:6px' }, 'Nổi bật') : null),
               h('td', {}, p.category?.name || '—'),
               h('td', {}, h('span', { class: `badge ${p.status === 'published' ? 'ok' : ''}` }, p.status === 'published' ? 'Đã xuất bản' : 'Nháp')),
@@ -814,14 +818,16 @@
   async function postEditor(id) {
     const cats = await loadCategories();
     const p = id ? (await api(`/admin/posts/${id}`)).data : { status: 'draft', attachments: [] };
-    let cover = p.cover ? { id: p.coverMediaId, url: p.cover.url, originalName: p.slug || 'anh-dai-dien' } : null;
+    let cover = p.cover ? { id: p.coverMediaId, url: p.cover.url, originalName: p.slug || 'anh-dau-bai' } : null;
+    let thumb = p.thumbnailMediaId && p.thumbnail ? { id: p.thumbnailMediaId, url: p.thumbnail.url, originalName: p.slug || 'thumbnail' } : null;
     let attachments = [...(p.attachments || [])];
 
     const title = h('input', { name: 'title', value: p.title || '', placeholder: 'Tiêu đề bài viết', required: true, maxlength: 255, style: 'font-size:22px;font-weight:700;padding:12px' });
     const excerpt = h('textarea', { name: 'excerpt', rows: 3, maxlength: 600, placeholder: 'Sa-pô: 1–2 câu tóm tắt hiển thị ở danh sách tin' }, p.excerpt || '');
     const editorEl = h('div', { id: 'editor' });
     const pasteHint = h('p', { class: 'muted', style: 'margin:0;font-size:13px' }, 'Mẹo: có thể dán thẳng nội dung từ Word — định dạng được giữ lại, ảnh trong bài tự tải lên máy chủ.');
-    const coverBox = imageField({ get: () => cover, set: (m) => { cover = m; }, preset: RATIOS.thumb, emptyText: 'Chưa có ảnh đại diện', previewStyle: 'aspect-ratio:16/9;max-height:none' });
+    const thumbBox = imageField({ get: () => thumb, set: (m) => { thumb = m; }, preset: RATIOS.share, emptyText: 'Chưa có ảnh thumbnail', previewStyle: 'aspect-ratio:1200/630;object-fit:cover;max-height:none' });
+    const coverBox = imageField({ get: () => cover, set: (m) => { cover = m; }, preset: RATIOS.free, emptyText: 'Không có ảnh đầu bài', previewStyle: 'max-height:none;height:auto' });
     const attachBox = h('div', { class: 'chips' });
     const renderAttach = () => attachBox.replaceChildren(...attachments.map((a) => h('span', { class: 'chip' }, a.originalName, h('button', { type: 'button', title: 'Gỡ', onclick: () => { attachments = attachments.filter((x) => x.id !== a.id); renderAttach(); } }, '×'))),
       h('button', { class: 'btn btn-sm', type: 'button', onclick: () => mediaPicker({ multiple: true, imagesOnly: false, onPick: (items) => { for (const m of items) if (!attachments.some((x) => x.id === m.id)) attachments.push(m); renderAttach(); } }) }, '+ Đính kèm file'));
@@ -838,7 +844,9 @@
         h('button', { class: 'btn btn-primary btn-block', type: 'submit' }, 'Lưu bài viết'),
         p.path ? h('p', { class: 'muted' }, 'Đường dẫn: ', p.path) : null,
         p.authorName ? h('p', { class: 'muted' }, 'Người viết: ', p.authorName) : null),
-      h('div', { class: 'card form' }, h('label', {}, 'Ảnh đại diện', coverBox)),
+      h('div', { class: 'card form' },
+        h('label', {}, 'Ảnh thumbnail', h('span', { class: 'hint' }, 'Hiện ở danh sách tin và khi chia sẻ bài lên Facebook'), thumbBox),
+        h('label', {}, 'Ảnh đầu bài (không bắt buộc)', h('span', { class: 'hint' }, 'Hiện trên cùng trong bài, vừa chiều ngang nội dung. Bỏ trống cho bài thoáng.'), coverBox)),
       h('div', { class: 'card form' },
         h('label', {}, 'Link video trong bài (YouTube / Google Drive)', h('span', { class: 'hint' }, 'Không bắt buộc — video hiện ở đầu bài'), h('input', { name: 'videoUrl', value: p.videoUrl || '', placeholder: 'https://youtu.be/…' })),
         h('label', {}, 'File đính kèm', attachBox),
@@ -852,13 +860,18 @@
       placeholder: 'Nội dung bài viết…',
       modules: {
         toolbar: {
-          container: [[{ header: [2, 3, false] }], ['bold', 'italic', 'underline', 'strike'], [{ color: [] }, { background: [] }], ['blockquote', { list: 'ordered' }, { list: 'bullet' }, { indent: '-1' }, { indent: '+1' }], [{ align: [] }], ['link', 'image', 'video'], ['clean']],
+          container: [[{ header: [2, 3, false] }], ['bold', 'italic', 'underline', 'strike'], [{ color: [] }], ['blockquote', { list: 'ordered' }, { list: 'bullet' }, { indent: '-1' }, { indent: '+1' }], [{ align: [] }], ['link', 'image', 'video'], ['clean']],
           handlers: { image: () => mediaPicker({ onPick: ([m]) => { const r = quill.getSelection(true); quill.insertEmbed(r.index, 'image', m.url, 'user'); } }) },
         },
       },
     });
     if (p.contentHtml) quill.clipboard.dangerouslyPasteHTML(p.contentHtml); // HTML đã được server lọc allowlist khi lưu
     attachSmartPaste(quill);
+    // Dán từ trang khác: bỏ màu nền của chữ (thường là nền trắng, hiện thành dải "highlight")
+    quill.clipboard.addMatcher(Node.ELEMENT_NODE, (node, delta) => {
+      delta.ops.forEach((op) => { if (op.attributes) delete op.attributes.background; });
+      return delta;
+    });
 
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -866,7 +879,7 @@
         const b = formData(form);
         const body = {
           title: b.title, slug: b.slug, excerpt: b.excerpt, contentHtml: quill.root.innerHTML,
-          categoryId: b.categoryId ? Number(b.categoryId) : null, coverMediaId: cover ? cover.id : null,
+          categoryId: b.categoryId ? Number(b.categoryId) : null, coverMediaId: cover ? cover.id : null, thumbnailMediaId: thumb ? thumb.id : null,
           videoUrl: b.videoUrl, status: b.status, isFeatured: b.isFeatured,
           publishedAt: b.publishedAt ? new Date(b.publishedAt).toISOString() : null,
           attachmentIds: attachments.map((a) => a.id),

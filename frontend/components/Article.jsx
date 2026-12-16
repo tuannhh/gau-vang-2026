@@ -5,6 +5,9 @@ import { apiGet } from '@/lib/api';
 import { formatDate, fileSize } from '@/lib/text';
 import { StoryItem } from '@/components/Sections';
 import { categoryHref } from '@/components/NewsListing';
+import ShareFacebook from '@/components/ShareFacebook';
+
+const SITE_URL = (process.env.SITE_URL || 'http://localhost:3140').replace(/\/$/, '');
 
 export async function loadPost(slug) {
   if (!/^[a-z0-9-]{1,190}$/.test(slug)) return null;
@@ -15,7 +18,14 @@ export async function loadPost(slug) {
 export async function articleMetadata(slug) {
   const p = await loadPost(slug);
   if (!p) return { title: 'Không tìm thấy bài viết' };
-  return { title: p.title, description: p.excerpt, alternates: { canonical: p.path }, openGraph: { title: p.title, description: p.excerpt, images: p.cover ? [p.cover.url] : [] } };
+  // Ảnh chia sẻ Facebook = ảnh thumbnail (1200×630, tỉ lệ 1.91:1)
+  const img = p.thumbnail ? [{ url: p.thumbnail.url, width: p.thumbnail.width || undefined, height: p.thumbnail.height || undefined, alt: p.thumbnail.alt }] : [];
+  return {
+    title: p.title,
+    description: p.excerpt,
+    alternates: { canonical: p.path },
+    openGraph: { type: 'article', url: p.path, title: p.title, description: p.excerpt || undefined, images: img, publishedTime: p.publishedAt || undefined },
+  };
 }
 
 /** Render bài; nếu đường dẫn không đúng chuyên mục hiện tại của bài thì chuyển hướng 308 về đường dẫn chuẩn. */
@@ -23,10 +33,11 @@ export default async function Article({ category, slug }) {
   const p = await loadPost(slug);
   if (!p) notFound();
   if (p.path !== `/${category}/${slug}`) permanentRedirect(p.path);
+  const shareUrl = `${SITE_URL}${p.path}`;
 
   return (
     <>
-      <section className="page-hero" style={{ paddingBottom: p.cover ? 90 : 56 }}>
+      <section className="page-hero" style={{ paddingBottom: 56 }}>
         <div className="container article-head">
           <nav className="crumbs" aria-label="Đường dẫn">
             <Link href="/">Trang chủ</Link><span>/</span><Link href="/tin-tuc">Tin tức</Link>
@@ -39,13 +50,19 @@ export default async function Article({ category, slug }) {
             <span>{formatDate(p.publishedAt, true)}</span>
             <span>{p.viewCount.toLocaleString('vi-VN')} lượt xem</span>
           </p>
+          <ShareFacebook url={shareUrl} className="on-dark" />
         </div>
       </section>
       <section className="section" style={{ paddingTop: 0 }}>
         <div className="container">
-          {p.cover && !p.videoEmbedUrl ? <div className="article-cover"><img src={p.cover.url} alt={p.cover.alt} /></div> : null}
           <div className="article" style={{ marginTop: 48 }}>
             <article>
+              {/* Ảnh đầu bài (không bắt buộc): vừa chiều ngang cột nội dung, giữ nguyên tỉ lệ ảnh */}
+              {p.cover && !p.videoEmbedUrl ? (
+                <figure className="article-cover">
+                  <img src={p.cover.url} alt={p.cover.alt} width={p.cover.width || undefined} height={p.cover.height || undefined} />
+                </figure>
+              ) : null}
               {p.videoEmbedUrl ? (
                 <div className="video-embed">
                   <iframe src={p.videoEmbedUrl} title={p.title} allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen loading="lazy" />
@@ -63,6 +80,10 @@ export default async function Article({ category, slug }) {
                   ))}
                 </div>
               ) : null}
+              <div className="share-bar">
+                <span>Thấy bài viết hay? Chia sẻ cho đồng nghiệp cùng đọc.</span>
+                <ShareFacebook url={shareUrl} />
+              </div>
             </article>
             <aside className="aside-list" aria-label="Tin liên quan">
               <h2>Đọc tiếp</h2>

@@ -258,13 +258,14 @@ button { font: inherit; color: inherit; }
 
 /* ============ Tin tức ============ */
 .news-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 36px); }
-.lead-story { position: relative; border-radius: 22px; overflow: hidden; min-height: 520px; color: #fff; display: flex; align-items: flex-end; background: var(--royal-950); box-shadow: 0 30px 60px rgba(0, 16, 120, .18); }
-.lead-story img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
-.lead-story:hover img { transform: scale(1.05); }
-.lead-story::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(1, 8, 94, .96) 6%, rgba(1, 8, 94, .35) 55%, rgba(1, 8, 94, 0)); }
+/* Thumbnail tin = tỉ lệ ảnh chia sẻ Facebook 1200×630 (1.91:1), hiện trọn ảnh, chữ nằm dưới ảnh */
+.lead-story { position: relative; border-radius: 22px; overflow: hidden; color: #fff; display: flex; flex-direction: column; background: var(--royal-950); box-shadow: 0 30px 60px rgba(0, 16, 120, .18); }
+.lead-story .ph { aspect-ratio: 1200 / 630; overflow: hidden; background: var(--royal-900); }
+.lead-story img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease-out); }
+.lead-story:hover img { transform: scale(1.04); }
 .lead-story::before { content: ''; position: absolute; inset: auto 0 0; height: 3px; z-index: 2; background: var(--gold-line); transform: scaleX(0); transition: transform .6s var(--ease-out); }
 .lead-story:hover::before { transform: scaleX(1); }
-.lead-story .body { position: relative; z-index: 1; padding: clamp(22px, 3vw, 36px); display: grid; gap: 12px; }
+.lead-story .body { position: relative; z-index: 1; flex: 1; padding: clamp(20px, 2.6vw, 32px); display: grid; gap: 12px; align-content: start; background: linear-gradient(180deg, var(--royal-950), #000c6e); }
 .lead-story h3 { font-size: var(--fs-xl); }
 .lead-story p { color: #d6e0ff; max-width: 38em; }
 .tag { display: inline-flex; width: fit-content; align-items: center; font-size: var(--fs-xs); font-weight: 700; color: var(--royal-700); background: #e3eaff; padding: 5px 11px; border-radius: 999px; white-space: nowrap; }
@@ -272,9 +273,9 @@ button { font: inherit; color: inherit; }
 .meta { font-size: var(--fs-xs); color: #7a88bb; }
 .lead-story .meta { color: #b9c6f0; }
 .story-list { display: grid; gap: 14px; align-content: start; }
-.story { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 16px; padding: 12px; border-radius: 16px; background: var(--white); border: 1px solid var(--paper-2); transition: border-color .25s, box-shadow .25s, transform .25s; }
+.story { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 16px; padding: 12px; border-radius: 16px; background: var(--white); border: 1px solid var(--paper-2); transition: border-color .25s, box-shadow .25s, transform .25s; }
 .story:hover { border-color: rgba(226, 180, 90, .7); box-shadow: 0 16px 32px rgba(0, 22, 168, .1); transform: translateY(-2px); }
-.story .ph { aspect-ratio: 4 / 3; border-radius: 10px; overflow: hidden; background: var(--paper-2); }
+.story .ph { aspect-ratio: 1200 / 630; align-self: center; border-radius: 10px; overflow: hidden; background: var(--paper-2); }
 .story .ph img { width: 100%; height: 100%; object-fit: cover; }
 .story .tx { display: grid; gap: 6px; align-content: center; }
 .story h3 { font-size: 1.02rem; line-height: 1.38; font-weight: 700; }
@@ -285,8 +286,8 @@ button { font: inherit; color: inherit; }
 .cat-block li a { display: grid; gap: 4px; }
 .cat-block li a:hover h4 { color: var(--royal-500); }
 .cat-block h4 { font-size: 1rem; line-height: 1.42; font-weight: 700; transition: color .2s; }
-@media (max-width: 900px) { .news-layout { grid-template-columns: 1fr; } .lead-story { min-height: 420px; } }
-@media (max-width: 520px) { .story { grid-template-columns: 108px minmax(0, 1fr); } }
+@media (max-width: 900px) { .news-layout { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .story { grid-template-columns: 118px minmax(0, 1fr); gap: 12px; } }
 
 /* ============ Về giải thưởng ============ */
 .about-shield { position: absolute; left: -4%; bottom: -8%; width: min(38vw, 560px); opacity: .09; z-index: -1; pointer-events: none; animation: drift 12s ease-in-out infinite; }
@@ -556,7 +557,7 @@ button { font: inherit; color: inherit; }
 .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
 .news-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 24px; }
 .card-news { display: grid; gap: 12px; align-content: start; }
-.card-news .ph { aspect-ratio: 16 / 10; border-radius: 16px; overflow: hidden; background: var(--paper-2); }
+.card-news .ph { aspect-ratio: 1200 / 630; border-radius: 16px; overflow: hidden; background: var(--paper-2); }
 .card-news .ph img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s var(--ease-out); }
 .card-news:hover .ph img { transform: scale(1.05); }
 .card-news:hover h3 { color: var(--royal-500); }
@@ -570,7 +571,16 @@ button { font: inherit; color: inherit; }
 .article-meta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 6px 18px; color: #b6c3e6; }
 .article-meta b { color: #fff; font-weight: 700; }
 .article-head .sapo { margin-top: 18px; font-size: var(--fs-lg); line-height: 1.6; color: #d6e0ff; max-width: 52em; }
-.article-cover { margin-top: -36px; border-radius: 22px; overflow: hidden; box-shadow: 0 30px 60px rgba(0, 16, 120, .25); }
+/* Ảnh đầu bài: vừa chiều ngang nội dung bài, giữ tỉ lệ gốc */
+.article-cover { margin: 0 0 32px; max-width: 46.75rem; /* = bề rộng .prose (44em × 1.0625rem) */ border-radius: 18px; overflow: hidden; background: var(--paper-2); }
+.article-cover img { display: block; width: 100%; height: auto; }
+/* Nút chia sẻ Facebook */
+.share-fb { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 9px 16px 9px 12px; border-radius: 999px; background: #1877f2; color: #fff; font-size: var(--fs-sm); font-weight: 700; line-height: 1; transition: background .2s, transform .2s; }
+.share-fb:hover { background: #0f63d6; transform: translateY(-1px); }
+.share-fb:focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 2px; }
+.article-head .share-fb { margin-top: 18px; }
+.share-bar { margin-top: 36px; max-width: 46.75rem; padding: 18px 20px; border-radius: 16px; background: var(--white); border: 1px solid var(--paper-2); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+.share-bar span { font-weight: 600; color: var(--ink-soft); }
 .prose { font-size: 1.0625rem; line-height: 1.8; max-width: 44em; }
 .prose > * + * { margin-top: 1.1em; }
 .prose h2 { font-size: 1.55rem; margin-top: 1.8em; }
@@ -578,6 +588,8 @@ button { font: inherit; color: inherit; }
 .prose .lead { font-size: 1.2rem; font-weight: 500; color: var(--ink); }
 .prose blockquote { margin: 1.6em 0; padding: 18px 24px; border-left: 4px solid var(--gold); background: var(--white); border-radius: 0 14px 14px 0; font-size: 1.15rem; font-weight: 600; }
 .prose img { border-radius: 14px; }
+/* Nội dung cũ dán từ trang khác có thể còn màu nền trên chữ → không hiển thị dải nền */
+.prose [style*="background"] { background-color: transparent !important; }
 .prose a { color: var(--royal-500); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
 .prose ul, .prose ol { padding-left: 1.3em; }
 .prose iframe { width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 14px; }

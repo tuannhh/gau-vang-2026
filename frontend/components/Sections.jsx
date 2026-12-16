@@ -70,7 +70,7 @@ function SectionHead({ id, title, desc, more }) {
 export function StoryItem({ p }) {
   return (
     <Link className="story" href={p.path} data-reveal>
-      <div className="ph">{p.cover ? <img src={p.cover.url} alt={p.cover.alt} loading="lazy" /> : null}</div>
+      <div className="ph">{p.thumbnail ? <img src={p.thumbnail.url} alt={p.thumbnail.alt} loading="lazy" /> : null}</div>
       <div className="tx">
         {p.category ? <span className="tag">{p.category.name}</span> : null}
         <h3>{p.title}</h3>
@@ -89,7 +89,7 @@ export function NewsSection({ posts, categories, byCategory, intro }) {
         {lead ? (
           <div className="news-layout">
             <Link className="lead-story" href={lead.path} data-reveal>
-              {lead.cover ? <img src={lead.cover.url} alt={lead.cover.alt} /> : null}
+              <div className="ph">{lead.thumbnail ? <img src={lead.thumbnail.url} alt={lead.thumbnail.alt} /> : null}</div>
               <div className="body">
                 {lead.category ? <span className="tag">{lead.category.name}</span> : null}
                 <h3>{lead.title}</h3>

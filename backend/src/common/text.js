@@ -21,7 +21,7 @@ function randomKey(bytes = 16) {
 }
 
 /** Lọc HTML nội dung bài viết theo allowlist — chống XSS khi FE render.
- *  Giữ các định dạng Quill tạo ra (kể cả khi dán từ Word): căn lề, thụt dòng, cỡ chữ, màu chữ/nền, danh sách. */
+ *  Giữ các định dạng Quill tạo ra (kể cả khi dán từ Word): căn lề, thụt dòng, cỡ chữ, màu chữ, danh sách (bỏ màu nền). */
 const COLOR = [/^#[0-9a-f]{3,8}$/i, /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/i];
 const BLOCK_CLASSES = ['ql-align-center', 'ql-align-right', 'ql-align-justify', 'lead', ...Array.from({ length: 8 }, (_, i) => `ql-indent-${i + 1}`)];
 function cleanHtml(html) {
@@ -43,7 +43,8 @@ function cleanHtml(html) {
       span: ['ql-size-large', 'ql-size-small', 'ql-size-huge', 'hl'],
       p: BLOCK_CLASSES, h2: BLOCK_CLASSES, h3: BLOCK_CLASSES, h4: BLOCK_CLASSES, li: BLOCK_CLASSES, blockquote: BLOCK_CLASSES,
     },
-    allowedStyles: { '*': { color: COLOR, 'background-color': COLOR } },
+    // Không giữ màu nền: nội dung dán từ trang khác thường kèm nền trắng → hiện thành dải "highlight" trên nền trang
+    allowedStyles: { '*': { color: COLOR } },
     allowedSchemes: ['http', 'https', 'mailto'],
     allowedIframeHostnames: ['www.youtube.com', 'youtube.com', 'www.youtube-nocookie.com', 'drive.google.com', 'player.vimeo.com'],
     transformTags: {

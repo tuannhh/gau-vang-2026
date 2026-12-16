@@ -66,6 +66,7 @@ const postSchema = z.object({
   contentHtml: z.string().max(2_000_000).optional().default(''),
   categoryId: optionalId,
   coverMediaId: optionalId,
+  thumbnailMediaId: optionalId,
   videoUrl: z.union([z.string().trim().url('Link video không hợp lệ').max(500), z.literal(''), z.null()]).optional().transform((v) => v || null),
   status: z.enum(['draft', 'published']).default('draft'),
   isFeatured: bool,

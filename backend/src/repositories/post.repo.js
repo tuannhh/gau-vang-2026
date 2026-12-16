@@ -5,11 +5,13 @@ const LIST_COLS = `p.id, p.title, p.slug, p.excerpt, p.status, p.is_featured AS 
   p.video_url AS videoUrl, p.view_count AS viewCount, p.updated_at AS updatedAt,
   c.id AS categoryId, c.name AS categoryName, c.slug AS categorySlug, c.layout AS categoryLayout,
   m.storage_key AS coverKey, m.alt_text AS coverAlt, m.width AS coverWidth, m.height AS coverHeight,
+  t.storage_key AS thumbKey, t.alt_text AS thumbAlt, t.width AS thumbWidth, t.height AS thumbHeight,
   u.display_name AS authorName`;
 
 const FROM = `FROM posts p
   LEFT JOIN categories c ON c.id = p.category_id
   LEFT JOIN media m ON m.id = p.cover_media_id
+  LEFT JOIN media t ON t.id = p.thumbnail_media_id
   LEFT JOIN users u ON u.id = p.author_id`;
 
 /** Danh sách cột được phép sắp xếp (allowlist, không nhận tên cột tuỳ ý từ client) */
@@ -42,7 +44,7 @@ module.exports = {
     const { n } = await db.one(`SELECT COUNT(*) AS n ${FROM} ${w}`, params);
     return { rows, total: n };
   },
-  findById: (id) => db.one(`SELECT ${LIST_COLS}, p.content_html AS contentHtml, p.cover_media_id AS coverMediaId ${FROM} WHERE p.id = ?`, [id]),
+  findById: (id) => db.one(`SELECT ${LIST_COLS}, p.content_html AS contentHtml, p.cover_media_id AS coverMediaId, p.thumbnail_media_id AS thumbnailMediaId ${FROM} WHERE p.id = ?`, [id]),
   findPublicBySlug: (slug) =>
     db.one(
       `SELECT ${LIST_COLS}, p.content_html AS contentHtml ${FROM}
@@ -52,16 +54,16 @@ module.exports = {
   slugExists: async (slug, exceptId = 0) => !!(await db.one('SELECT id FROM posts WHERE slug = ? AND id <> ?', [slug, exceptId])),
   create: async (p) => {
     const r = await db.query(
-      `INSERT INTO posts (category_id, title, slug, excerpt, content_html, cover_media_id, video_url, status, is_featured, published_at, author_id)
-       VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-      [p.categoryId ?? null, p.title, p.slug, p.excerpt ?? null, p.contentHtml, p.coverMediaId ?? null, p.videoUrl ?? null, p.status, p.isFeatured ? 1 : 0, p.publishedAt, p.authorId ?? null],
+      `INSERT INTO posts (category_id, title, slug, excerpt, content_html, cover_media_id, thumbnail_media_id, video_url, status, is_featured, published_at, author_id)
+       VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
+      [p.categoryId ?? null, p.title, p.slug, p.excerpt ?? null, p.contentHtml, p.coverMediaId ?? null, p.thumbnailMediaId ?? null, p.videoUrl ?? null, p.status, p.isFeatured ? 1 : 0, p.publishedAt, p.authorId ?? null],
     );
     return r.insertId;
   },
   update: (id, p) =>
     db.query(
-      `UPDATE posts SET category_id=?, title=?, slug=?, excerpt=?, content_html=?, cover_media_id=?, video_url=?, status=?, is_featured=?, published_at=? WHERE id=?`,
-      [p.categoryId ?? null, p.title, p.slug, p.excerpt ?? null, p.contentHtml, p.coverMediaId ?? null, p.videoUrl ?? null, p.status, p.isFeatured ? 1 : 0, p.publishedAt, id],
+      `UPDATE posts SET category_id=?, title=?, slug=?, excerpt=?, content_html=?, cover_media_id=?, thumbnail_media_id=?, video_url=?, status=?, is_featured=?, published_at=? WHERE id=?`,
+      [p.categoryId ?? null, p.title, p.slug, p.excerpt ?? null, p.contentHtml, p.coverMediaId ?? null, p.thumbnailMediaId ?? null, p.videoUrl ?? null, p.status, p.isFeatured ? 1 : 0, p.publishedAt, id],
     ),
   remove: (id) => db.query('DELETE FROM posts WHERE id = ?', [id]),
   incrementView: (id) => db.query('UPDATE posts SET view_count = view_count + 1 WHERE id = ?', [id]),

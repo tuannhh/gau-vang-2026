@@ -7,7 +7,7 @@ Migration: `backend/migrations/*.sql`, chạy bởi `scripts/migrate.js` (khoá 
 | users | Tài khoản CMS | `role` admin/editor, `token_version` để thu hồi JWT |
 | media | File đã lưu | `source` upload/gdrive/seed, `source_ref` = Drive file ID (chống nhập trùng) |
 | categories | Chuyên mục | `layout` news/video/story, `parent_id`, `show_on_home`, `is_visible` |
-| posts | Bài viết | `status` draft/published, `published_at` (hẹn giờ), `is_featured`, `video_url`, `view_count` |
+| posts | Bài viết | `status` draft/published, `published_at` (hẹn giờ), `is_featured`, `video_url`, `view_count`; `thumbnail_media_id` = ảnh danh sách tin + ảnh chia sẻ Facebook (1200×630), `cover_media_id` = ảnh đầu bài (không bắt buộc). Migration 004 thêm `thumbnail_media_id` (bài cũ lấy từ cover) và xoá `background-color` khỏi nội dung cũ |
 | post_attachments | File đính kèm bài | PK (post_id, media_id), cascade |
 | awards | 11 hạng mục giải | `icon_media_id`, `sort_order` theo tài liệu |
 | laureates | Người đạt giải | `year`, `award_id`, `full_name`, `position`, `unit`, `photo_media_id`, `quote` |
