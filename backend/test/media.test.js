@@ -1,0 +1,80 @@
+'use strict';
+const h = require('./helpers/harness');
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+
+let E;
+before(async () => {
+  await h.start();
+  E = await h.createUser({ email: 'editor@test.local', role: 'editor' });
+});
+after(h.stop);
+
+const mediaCount = async () => (await h.sql('SELECT COUNT(*) AS n FROM media'))[0].n;
+async function upload(files) {
+  const f = new FormData();
+  for (const [buf, name] of files) f.append('files', new Blob([buf]), name);
+  return h.api('POST', '/api/v1/admin/media', { cookie: E.cookie, form: f });
+}
+
+test('tải ảnh PNG: 201, có bản ghi + file trong kho', async () => {
+  const r = await upload([[await h.pngBuffer(300, 200), 'anh.png']]);
+  assert.equal(r.status, 201);
+  assert.equal(r.body.data.length, 1);
+  assert.ok(h.storedFiles().includes(r.body.data[0].storageKey));
+});
+
+test('file không hỗ trợ: 400, không lưu gì', async () => {
+  const before = await mediaCount();
+  const r = await upload([[Buffer.from('MZ fake exe content'), 'virus.exe']]);
+  assert.equal(r.status, 400);
+  assert.equal(await mediaCount(), before);
+});
+
+test('[BUG P1-3] lô 2 file có 1 file sai: không được lưu dở file hợp lệ mà vẫn báo lỗi', async () => {
+  const beforeCount = await mediaCount();
+  const beforeFiles = h.storedFiles().length;
+  const r = await upload([[await h.pngBuffer(120, 120), 'ok.png'], [Buffer.from('not an image'), 'bad.txt']]);
+  assert.equal(r.status, 400);
+  assert.equal(await mediaCount(), beforeCount, 'ảnh hợp lệ đã được lưu trong khi API báo lỗi cả lô');
+  assert.equal(h.storedFiles().length, beforeFiles);
+});
+
+test('[BUG P2-1] gửi quá 10 file: lỗi nhập liệu 400, không phải 500', async () => {
+  const png = await h.pngBuffer(20, 20);
+  const r = await upload(Array.from({ length: 11 }, (_, i) => [png, `a${i}.png`]));
+  assert.equal(r.status, 400, `nhận ${r.status}`);
+});
+
+test('xoá ảnh đang làm ảnh bìa bài viết bị chặn 409', async () => {
+  const m = (await upload([[await h.pngBuffer(90, 90), 'cover.png']])).body.data[0];
+  const p = await h.api('POST', '/api/v1/admin/posts', { cookie: E.cookie, body: { title: 'Có ảnh bìa', coverMediaId: m.id } });
+  assert.equal(p.status, 201);
+  assert.equal((await h.api('DELETE', `/api/v1/admin/media/${m.id}`, { cookie: E.cookie })).status, 409);
+});
+
+test('[BUG P1-4] xoá ảnh chỉ được chèn trong nội dung bài viết cũng phải bị chặn', async () => {
+  const m = (await upload([[await h.pngBuffer(95, 95), 'inline.png']])).body.data[0];
+  const p = await h.api('POST', '/api/v1/admin/posts', {
+    cookie: E.cookie, body: { title: 'Ảnh trong bài', contentHtml: `<p>Xem ảnh</p><p><img src="${m.url}" alt=""></p>` },
+  });
+  assert.equal(p.status, 201);
+  const del = await h.api('DELETE', `/api/v1/admin/media/${m.id}`, { cookie: E.cookie });
+  assert.equal(del.status, 409, 'ảnh trong bài bị xoá → bài hiện ảnh vỡ');
+  assert.ok(h.storedFiles().includes(m.storageKey));
+});
+
+test('xoá ảnh không dùng ở đâu: 204, xoá cả bản ghi và file', async () => {
+  const m = (await upload([[await h.pngBuffer(70, 70), 'free.png']])).body.data[0];
+  assert.equal((await h.api('DELETE', `/api/v1/admin/media/${m.id}`, { cookie: E.cookie })).status, 204);
+  assert.equal((await h.sql('SELECT COUNT(*) AS n FROM media WHERE id=?', [m.id]))[0].n, 0);
+  assert.ok(!h.storedFiles().includes(m.storageKey));
+});
+
+test('GET /media/:id/file chỉ trả ảnh, tài liệu bị từ chối', async () => {
+  const img = (await upload([[await h.pngBuffer(40, 40), 'x.png']])).body.data[0];
+  const ok = await h.api('GET', `/api/v1/admin/media/${img.id}/file`, { cookie: E.cookie });
+  assert.equal(ok.status, 200);
+  const pdf = (await upload([[Buffer.from('%PDF-1.4\n%test\n'), 'doc.pdf']])).body.data[0];
+  assert.equal((await h.api('GET', `/api/v1/admin/media/${pdf.id}/file`, { cookie: E.cookie })).status, 400);
+});

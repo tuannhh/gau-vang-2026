@@ -1,0 +1,23 @@
+# MySQL riêng cho test tự động của backend. Dữ liệu nằm trong RAM (tmpfs): tắt container là mất sạch.
+# Không đọc .env, không dùng chung volume với môi trường dev, chỉ mở cổng trên 127.0.0.1.
+#   Bật:  docker compose -f docker-compose.test.yml up -d --wait
+#   Chạy: cd backend && npm test
+#   Tắt:  docker compose -f docker-compose.test.yml down
+name: gauvang-test
+
+services:
+  db-test:
+    image: mysql:8.4
+    environment:
+      # Mật khẩu chỉ dùng cho DB test cục bộ, không phải bí mật thật.
+      MYSQL_ROOT_PASSWORD: test-only-root
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci", "--skip-log-bin"]
+    tmpfs:
+      - /var/lib/mysql
+    ports:
+      - "127.0.0.1:3407:3306"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -ptest-only-root --silent"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
