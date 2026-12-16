@@ -10,7 +10,7 @@ const BCRYPT_COST = 12;
 const hashPassword = (plain) => bcrypt.hash(plain, BCRYPT_COST);
 
 // Hash giả dùng khi email không tồn tại — giữ thời gian phản hồi tương đương, tránh dò email.
-const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', 10);
+const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', BCRYPT_COST);
 
 function signToken(user) {
   return jwt.sign({ sub: user.id, role: user.role, tv: user.tokenVersion }, config.auth.jwtSecret, {
