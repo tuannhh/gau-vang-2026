@@ -1,4 +1,5 @@
 'use strict';
+const db = require('../repositories/db');
 const posts = require('../repositories/post.repo');
 const categories = require('../repositories/category.repo');
 const mediaRepo = require('../repositories/media.repo');
@@ -63,10 +64,11 @@ async function normalizeInput(input, exceptId = 0, userId = null) {
   return { ...input, slug, contentHtml: localized.html, publishedAt, imageReport: { localized: localized.done, failed: localized.failed } };
 }
 
-async function setAttachments(postId, ids = []) {
+/** Chuẩn hoá + kiểm tra file đính kèm TRƯỚC khi ghi bài (dữ liệu sai không được làm bài lưu dở). */
+async function checkAttachments(ids = []) {
   const unique = [...new Set(ids)].slice(0, 30);
   for (const mid of unique) if (!(await mediaRepo.findById(mid))) throw badRequest(`File đính kèm #${mid} không tồn tại`);
-  await posts.replaceAttachments(postId, unique);
+  return unique;
 }
 
 const MAX_RELATED = 6;
@@ -140,19 +142,27 @@ module.exports = {
   detail,
   async create(input, userId) {
     const related = await checkRelated(0, input.relatedIds);
+    const attachments = await checkAttachments(input.attachmentIds);
     const data = await normalizeInput(input, 0, userId);
-    const id = await posts.create({ ...data, authorId: userId });
-    await setAttachments(id, input.attachmentIds);
-    await posts.replaceRelated(id, related);
+    // Bài + đính kèm + tin liên quan: cùng commit hoặc cùng rollback
+    const id = await db.withTransaction(async (tx) => {
+      const newId = await posts.create({ ...data, authorId: userId }, tx);
+      await posts.replaceAttachments(tx, newId, attachments);
+      await posts.replaceRelated(tx, newId, related);
+      return newId;
+    });
     return { ...(await detail(id)), imageReport: data.imageReport };
   },
   async update(id, input, userId = null) {
     if (!(await posts.findById(id))) throw notFound('Không tìm thấy bài viết');
     const related = await checkRelated(id, input.relatedIds);
+    const attachments = await checkAttachments(input.attachmentIds);
     const data = await normalizeInput(input, id, userId);
-    await posts.update(id, data);
-    await setAttachments(id, input.attachmentIds);
-    await posts.replaceRelated(id, related);
+    await db.withTransaction(async (tx) => {
+      await posts.update(id, data, tx);
+      await posts.replaceAttachments(tx, id, attachments);
+      await posts.replaceRelated(tx, id, related);
+    });
     return { ...(await detail(id)), imageReport: data.imageReport };
   },
   async remove(id) {
