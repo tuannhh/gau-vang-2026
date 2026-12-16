@@ -47,3 +47,34 @@ test('[BUG P1-3] lỗi DB ở ảnh thứ 3 của lô: không được để l�
     await h.sql('DROP TRIGGER IF EXISTS t_fail_gal');
   }
 });
+
+test('[BUG R2-06] album đã xoá ảnh giữa danh sách (1, 3): lô mới nối tiếp từ 4, không trùng thứ tự', async () => {
+  for (const [i, so] of [[0, 1], [1, 3]]) {
+    await h.sql('INSERT INTO gallery_items (year, media_id, sort_order, is_visible) VALUES (2021, ?, ?, 1)', [mediaIds[i], so]);
+  }
+  assert.equal((await batch(2021, [{ mediaId: mediaIds[2] }])).status, 201);
+  const orders = (await h.sql('SELECT sort_order FROM gallery_items WHERE year=2021 ORDER BY sort_order')).map((r) => r.sort_order);
+  assert.deepEqual(orders, [1, 3, 4]);
+});
+
+test('[BUG R2-06] 2 lô cùng năm chạy song song: không trùng thứ tự, mỗi lô liền mạch', async () => {
+  // Ảnh có chú thích __slow__ chèn chậm 0,8 giây để 2 lô chồng lên nhau
+  await h.sql(`CREATE TRIGGER t_slow_gal BEFORE INSERT ON gallery_items FOR EACH ROW
+    BEGIN IF NEW.caption = '__slow__' THEN DO SLEEP(0.8); END IF; END`);
+  try {
+    const [a, b] = await Promise.all([
+      batch(2020, [{ mediaId: mediaIds[0], caption: '__slow__' }, { mediaId: mediaIds[1], caption: 'a2' }]),
+      (async () => { await new Promise((r) => setTimeout(r, 200)); return batch(2020, [{ mediaId: mediaIds[2], caption: 'b1' }, { mediaId: mediaIds[3], caption: 'b2' }]); })(),
+    ]);
+    assert.equal(a.status, 201);
+    assert.equal(b.status, 201);
+    const rows = await h.sql('SELECT caption, sort_order FROM gallery_items WHERE year=2020 ORDER BY sort_order');
+    const orders = rows.map((r) => r.sort_order);
+    assert.equal(new Set(orders).size, orders.length, `trùng thứ tự: ${JSON.stringify(rows)}`);
+    const pos = (c) => rows.findIndex((r) => r.caption === c);
+    assert.equal(pos('a2') - pos('__slow__'), 1, 'lô A bị xen giữa');
+    assert.equal(pos('b2') - pos('b1'), 1, 'lô B bị xen giữa');
+  } finally {
+    await h.sql('DROP TRIGGER IF EXISTS t_slow_gal');
+  }
+});
