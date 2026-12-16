@@ -109,7 +109,8 @@ test('[BUG R2-03] tải JPEG cắt cụt có GPS: byte thật trong kho không c
 
   const beforeCount = await mediaCount();
   const beforeFiles = h.storedFiles().length;
-  const bad = await upload([[Buffer.concat([jpg.subarray(0, 600), Buffer.alloc(3000, 0x41)]), 'hong.jpg']]);
+  // Đầu JPEG hợp lệ (qua được kiểm tra magic bytes) + dữ liệu rác: sharp không đọc được ở chế độ nào
+  const bad = await upload([[Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(3000, 0x41)]), 'hong.jpg']]);
   assert.equal(bad.status, 400);
   assert.equal(await mediaCount(), beforeCount);
   assert.equal(h.storedFiles().length, beforeFiles);
