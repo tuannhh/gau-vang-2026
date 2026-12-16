@@ -45,6 +45,12 @@
 - Bỏ pháo hoa, nền banner chỉ có bokeh/bụi/tia sáng nhẹ. Logo Gấu Vàng góc trái header cả khi ở banner; thu nhỏ tab MISA trên banner.
 - Tường vinh danh: khiên trước tên, hiện đủ các giải và năm của người đó. Album ảnh ghi "Năm 2025".
 
+## 2026-12-16 — Bản v7
+- Banner tải nhanh hơn (WebP nén, srcset, preload, ảnh mờ chờ, cache 7 ngày); nền chuyển động nhanh hơn, thêm sao lấp lánh; màn mở đầu bớt tối.
+- Header: ẩn menu khi còn ở banner; cuộn xuống menu căn theo mép chữ "GẤU VÀNG 2026". Dải giải: bỏ khiên thừa trước Huy chương sáng tạo.
+- Danh sách theo năm: nhãn "Năm", thêm 2011/2015 "Dữ liệu đang cập nhật", mô tả 1 dòng, sửa chữ trên CMS.
+- Văn nghệ: video hàng ngang trượt được, popup to + nền mờ, sửa lỗi đóng popup thì mất video.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

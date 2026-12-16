@@ -3,6 +3,7 @@
 // Mỗi địa điểm tổ chức là 1 slide: hình giữ nguyên, chỉ khác dòng địa điểm – ngày và đồng hồ đếm ngược.
 // Banner + đồng hồ + dải giải thưởng vừa trọn màn hình đầu tiên.
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { preload } from 'react-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { KV, locationLine, countdownParts } from '@/lib/kv';
@@ -23,6 +24,7 @@ function useSkyEffects(canvasRef) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let w = 0; let h = 0; let raf = 0; let last = 0;
     let dust = []; let orbs = []; const glints = []; let nextGlint = 2500;
+    const stars = []; let nextStar = 600;
 
     // Vẽ sẵn 2 mẫu đốm sáng (vàng, xanh) rồi chỉ drawImage mỗi khung hình
     const sprite = (rgb) => {
@@ -40,14 +42,14 @@ function useSkyEffects(canvasRef) {
       const count = Math.round(Math.min(70, (w * h) / 18000));
       dust = Array.from({ length: count }, () => ({
         x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.5 + 0.4,
-        vy: -(Math.random() * 0.22 + 0.05), vx: (Math.random() - 0.5) * 0.12, tw: Math.random() * 6.28,
+        vy: -(Math.random() * 0.4 + 0.1), vx: (Math.random() - 0.5) * 0.22, tw: Math.random() * 6.28,
       }));
       const n = w < 700 ? 9 : 16;
       orbs = Array.from({ length: n }, (_, i) => ({
         x: Math.random() * w, y: Math.random() * h * 0.8,
         r: (w < 700 ? 18 : 26) + Math.random() * (w < 700 ? 40 : 70),
-        vx: (Math.random() - 0.5) * 0.12, vy: (Math.random() - 0.5) * 0.08,
-        a: 0.05 + Math.random() * 0.1, ph: Math.random() * 6.28, sp: 0.004 + Math.random() * 0.006, s: SPR[i % 3],
+        vx: (Math.random() < 0.5 ? -1 : 1) * (0.12 + Math.random() * 0.3), vy: (Math.random() - 0.5) * 0.24,
+        a: 0.06 + Math.random() * 0.11, ph: Math.random() * 6.28, sp: 0.01 + Math.random() * 0.014, s: SPR[i % 3],
       }));
     };
 
@@ -68,12 +70,38 @@ function useSkyEffects(canvasRef) {
       ctx.globalAlpha = 1;
 
       for (const p of dust) {
-        p.x += p.vx * k; p.y += p.vy * k; p.tw += 0.025 * k;
+        p.x += p.vx * k; p.y += p.vy * k; p.tw += 0.04 * k;
         if (p.y < -8) { p.y = h + 8; p.x = Math.random() * w; }
         const a = Math.max(0, 0.35 + Math.sin(p.tw) * 0.35);
         ctx.fillStyle = `rgba(255, 215, 130, ${a * 0.65})`;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
       }
+
+      // Sao lấp lánh: ít (tối đa 7 cùng lúc), hiện ngẫu nhiên rồi tắt, tránh vùng chữ + khiên ở giữa
+      nextStar -= dt;
+      if (nextStar <= 0 && stars.length < (w < 700 ? 4 : 7)) {
+        let x; let y; let tries = 0;
+        do { x = Math.random() * w; y = Math.random() * h * 0.82; tries += 1; }
+        while (tries < 8 && x > w * 0.3 && x < w * 0.7 && y > h * 0.12 && y < h * 0.78);
+        stars.push({ x, y, r: 5 + Math.random() * 9, life: 0, dur: 1100 + Math.random() * 1300, rot: Math.random() * 0.6 });
+        nextStar = 350 + Math.random() * 900;
+      }
+      for (let i = stars.length - 1; i >= 0; i--) {
+        const s = stars[i];
+        s.life += dt / s.dur;
+        if (s.life >= 1) { stars.splice(i, 1); continue; }
+        const a = Math.sin(s.life * Math.PI);
+        const r = s.r * (0.6 + 0.4 * a);
+        ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot + s.life * 0.5);
+        ctx.globalAlpha = a * 0.9;
+        ctx.drawImage(SPR[2], -r * 0.7, -r * 0.7, r * 1.4, r * 1.4);
+        ctx.fillStyle = 'rgba(255, 246, 220, 1)';
+        ctx.beginPath(); // ngôi sao 4 cánh mảnh
+        ctx.moveTo(0, -r); ctx.quadraticCurveTo(0, 0, r, 0); ctx.quadraticCurveTo(0, 0, 0, r);
+        ctx.quadraticCurveTo(0, 0, -r, 0); ctx.quadraticCurveTo(0, 0, 0, -r); ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
 
       // Tia sáng mảnh lướt chéo qua nền, thưa (5–9 giây một lần), tránh vùng chữ chính giữa
       nextGlint -= dt;
@@ -184,18 +212,21 @@ function Countdown({ loc, delay }) {
 }
 
 /** Ảnh nền sân khấu + 3 "cánh" là chính ảnh đó lật gương, nối liền mép trái/phải/trên khi màn hình khác tỉ lệ KV (không làm mờ). */
-function StageBg({ src, on, priority = false }) {
+function StageBg({ src, srcSet, on, priority = false }) {
+  const pick = srcSet ? { srcSet, sizes: '100vw' } : {};
   return (
     <div className={`stage-bg${on ? ' on' : ''}`}>
-      <img className="bg-main" src={src} alt="" {...(priority ? { width: KV.stage.w, height: KV.stage.h, fetchPriority: 'high' } : {})} />
-      <img className="bg-wing l" src={src} alt="" />
-      <img className="bg-wing r" src={src} alt="" />
-      <img className="bg-wing t" src={src} alt="" />
+      <img className="bg-main" src={src} {...pick} alt="" {...(priority ? { width: KV.stage.w, height: KV.stage.h, fetchPriority: 'high' } : {})} />
+      <img className="bg-wing l" src={src} {...pick} alt="" />
+      <img className="bg-wing r" src={src} {...pick} alt="" />
+      <img className="bg-wing t" src={src} {...pick} alt="" />
     </div>
   );
 }
 
 export default function Hero({ settings, locations = [], awards = [] }) {
+  // Tải ảnh nền ngay từ <head>, trước cả CSS/JS, để banner không bị đen lúc đầu
+  preload(KV.stage.src, { as: 'image', fetchPriority: 'high', imageSrcSet: KV.stage.srcSet, imageSizes: '100vw' });
   const root = useRef(null);
   const sky = useRef(null);
   const touch = useRef(null);
@@ -218,7 +249,7 @@ export default function Hero({ settings, locations = [], awards = [] }) {
       const mm = gsap.matchMedia();
       mm.add('(prefers-reduced-motion: no-preference)', () => {
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-        tl.from('.stage-bgs', { scale: 1.12, filter: 'brightness(.35)', duration: 2.6, ease: 'power2.out' }, 0)
+        tl.from('.stage-bgs', { scale: 1.08, filter: 'brightness(.6)', duration: 2.2, ease: 'power2.out' }, 0)
           .from('.kv-top', { clipPath: 'inset(0 50% 0 50%)', y: 18, opacity: 0, duration: 1.1, ease: 'expo.out' }, 0.45)
           .from('.kv-main', { scale: 0.82, y: 30, opacity: 0, filter: 'blur(14px)', duration: 1.4, ease: 'expo.out' }, 0.7)
           .from('.kv-dates', { y: 16, opacity: 0, duration: 0.8 }, 1.15)
@@ -275,7 +306,7 @@ export default function Hero({ settings, locations = [], awards = [] }) {
       >
         <div className="artboard">
           <div className="stage-bgs" aria-hidden="true">
-            <StageBg src={KV.stage.src} on={!loc.bannerUrl} priority />
+            <StageBg src={KV.stage.src} srcSet={KV.stage.srcSet} on={!loc.bannerUrl} priority />
             {slides.map((s, i) => (s.bannerUrl ? <StageBg key={s.id} src={s.bannerUrl} on={i === active} /> : null))}
           </div>
           <canvas className="sky" ref={sky} aria-hidden="true" />

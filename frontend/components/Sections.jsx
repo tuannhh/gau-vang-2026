@@ -28,7 +28,10 @@ export function AwardStrip({ awards }) {
                 </span>
               )
               : <AwardName award={a} />}
-            <img className="sep" src={KV.shield.src} alt="" width="24" height="30" loading="lazy" />
+            {/* Huy chương sáng tạo đã có logo riêng đứng trước, không thêm khiên ngăn cách ngay trước nó */}
+            {items[(i + 1) % items.length].slug === 'huy-chuong-sang-tao'
+              ? null
+              : <img className="sep" src={KV.shieldIcon.src} alt="" width="24" height="30" loading="lazy" />}
           </div>
         ))}
       </div>
@@ -43,8 +46,8 @@ export function SecTitle({ id, children }) {
       {/* Khiên xoay chậm quanh trục đứng; ảnh thứ hai là mặt sau để logo không bị ngược chữ */}
       <span className="mark" aria-hidden="true">
         <span className="mark-spin">
-          <img src={KV.shield.src} alt="" width={KV.shield.w} height={KV.shield.h} />
-          <img src={KV.shield.src} alt="" width={KV.shield.w} height={KV.shield.h} />
+          <img src={KV.shieldIcon.src} alt="" width={KV.shieldIcon.w} height={KV.shieldIcon.h} />
+          <img src={KV.shieldIcon.src} alt="" width={KV.shieldIcon.w} height={KV.shieldIcon.h} />
         </span>
       </span>
       <h2 id={id}>{children}</h2>

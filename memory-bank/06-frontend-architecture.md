@@ -34,8 +34,9 @@ Xanh hoàng gia royal-950 #01085E, 900 #000C8A, 800 #0016A8, 700 #0A2FC4; vàng 
 - Bố cục: `.hero` cao `100svh` (giới hạn theo tỉ lệ artboard), `.stage` dùng container query; `.artboard` = `min(100cqw, 100cqh × 3479/2159)` nên KV luôn đủ, không cắt; phần thừa (2 bên hoặc phía trên) lấp bằng chính ảnh nền lật gương (`.bg-wing` l/r/t trong `StageBg`), giữ nét — người dùng không muốn blur.
 - Slider địa điểm: tự chuyển 7 giây, dừng khi rê chuột; mũi tên trên desktop, vuốt ngang trên điện thoại, tab địa điểm (góc dưới phải sân khấu, mobile nằm dưới khiên) có thanh tiến trình.
 - Dock: "Lễ trao giải tại <tên>" + nơi tổ chức – địa chỉ (chỉ xuống dòng ở dấu phẩy), đồng hồ ô số vàng ngày/giờ (to) + phút/giây (nhỏ). Khi xuất hiện số chạy lùi từ +12 ngày về giá trị thật trong 1,9 giây, sau đó nhảy từng giây kiểu đồng hồ cơ (`Digit`). Không còn nút "Tin Lễ trao giải" và đoạn giới thiệu. Banner riêng của địa điểm crossfade.
-- Nền banner chuyển động nhẹ (PR yêu cầu bỏ pháo hoa): đốm bokeh vàng/xanh trôi chậm và nhấp nháy, bụi vàng bay lên, tia sáng mảnh lướt chéo 5–9 giây/lần — 1 canvas `.sky`.
-- Header: logo Gấu Vàng (`/brand/logo-gau-vang.png`, từ D:\Logo) luôn hiện góc trái, cả khi ở banner; tab MISA trên banner rộng `clamp(168px, 13vw, 260px)` để không chạm "LỄ TRAO GIẢI".
+- Nền banner chuyển động nhẹ (PR yêu cầu bỏ pháo hoa): đốm bokeh vàng/xanh trôi, bụi vàng bay lên, sao 4 cánh lấp lánh ngẫu nhiên (tối đa 7, tránh vùng chữ + khiên), tia sáng mảnh 5–9 giây/lần — 1 canvas `.sky`.
+- Tải nhanh: ảnh nền dùng `stage-1280.webp`/`stage-1920.webp` (srcset, preload trong `<head>` bằng `preload()` của react-dom), khiên/chữ dùng bản `-v2.webp`, biểu tượng khiên nhỏ `shield-icon.webp`. `.stage-bgs` có ảnh mờ 32px nhúng sẵn trong CSS để không hiện nền đen khi ảnh thật đang tải. `/kv/*`, `/brand/*` cache 7 ngày (next.config) — thay ảnh thì đổi tên file.
+- Header: logo Gấu Vàng (`/brand/logo-gau-vang.png`, từ D:\Logo) luôn hiện góc trái; trên banner (chưa cuộn) ẩn menu, chỉ có logo + tab MISA (`clamp(168px, 13vw, 260px)`). Đã cuộn: menu hiện, hai nhóm thu vào thẳng mép chữ "GẤU VÀNG 2026" (Header.jsx đo `.artboard`/`.kv-main`, đặt `--bar-x`; chỉ khi đủ chỗ cho menu), trang khác căn theo khung nội dung.
 - Vệt sáng trắng (rộng 20%, nghiêng) quét hết chữ "GẤU VÀNG 2026" trong 7,5 giây.
 - Dải giải thưởng nằm trong hero; giải Huy chương sáng tạo dùng ảnh logo (`KV.hcstLogo`) kèm chữ vàng tên giải.
 
@@ -45,7 +46,7 @@ Xanh hoàng gia royal-950 #01085E, 900 #000C8A, 800 #0016A8, 700 #0A2FC4; vàng 
 - Mọi chuyển động tắt khi người dùng bật giảm chuyển động (prefers-reduced-motion).
 
 ## Văn nghệ, album ảnh, footer
-- `Performances.jsx`: chữ giới thiệu bên trái, video bên phải (1 video lớn + lưới tối đa 6). Bấm mở popup trình phát.
+- `Performances.jsx`: chữ giới thiệu ở trên (đoạn cuối là câu kêu gọi chữ vàng bên phải), video xếp 1 hàng ngang trượt được (3 thẻ/khung desktop, 2 tablet, 82% điện thoại; nút ‹ › khi có nhiều hơn). Popup trình phát to tới 1480px, nền là trang phía sau làm mờ. `VideoCard` phải khai báo ngoài component cha — khai báo bên trong làm thẻ bị dựng lại và ẩn (lỗi "đóng popup mất video").
 - `Gallery.jsx`: mỗi năm 1 album; bấm mở trình chiếu (phóng to 1–3x bằng nút/lăn chuột/nhấp đúp, kéo để xem, trước/sau, tự chạy 4 giây, dải ảnh nhỏ, phím Esc ← → + - space). Chú thích ảnh: chữ trắng nghiêng trên lớp phủ xanh navy.
 - Popup video và trình chiếu render qua `createPortal` vào `body` để không bị khung cha cắt hoặc bị tab bar mobile che.
 - Footer gọn 1 hàng: khiên, logo MISA (`/brand/misa-logo.webp`, nguyên bản `D:\Logo\Logo MISA.png`), menu, bản quyền.
@@ -55,6 +56,7 @@ Xanh hoàng gia royal-950 #01085E, 900 #000C8A, 800 #0016A8, 700 #0A2FC4; vàng 
 - `app/manifest.js` (standalone, màu #01085e, icon 192/512/maskable), `public/sw.js`: cache-first cho `/_next/static`, `/kv`, `/brand`, font; network-first cho trang (có bản dự phòng khi mất mạng); không cache `/api/`. Chỉ đăng ký trên https. Đổi `VERSION` khi cần xoá cache cũ.
 
 ## Danh sách Gấu vàng (`LaureateExplorer.jsx`)
+Dải năm có nhãn "Năm", đủ từ `honor_since` (2011) tới năm mới nhất (`fullYears` trong lib/kv.js); năm chưa có danh sách (2011, 2015) chữ mờ, bấm vào hiện `laureates_empty`. Tiêu đề, dòng mô tả, thông báo trống sửa ở CMS > Cài đặt (`laureates_title`, `laureates_intro`, `laureates_empty`).
 Dạng gọn: nhóm theo giải (xếp masonry), mỗi người một dòng tên. Rê chuột, focus bàn phím hoặc chạm để hiện thẻ nổi (mẫu thẻ "Đề cử": khung kính chân dung, chữ vàng tên giải, tên in hoa, chức danh, đơn vị). Esc hoặc chạm ra ngoài để đóng.
 
 ## CMS (`backend/admin/`)

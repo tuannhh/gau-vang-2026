@@ -1,6 +1,6 @@
 'use client';
 // Header theo key visual: tab MISA trắng treo ở chính giữa, điều hướng chia hai bên.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { KV } from '@/lib/kv';
@@ -29,6 +29,7 @@ export default function Header() {
   const isHome = pathname === '/';
   const [solid, setSolid] = useState(!isHome);
   const [open, setOpen] = useState(false);
+  const ref = useRef(null);
 
   useEffect(() => {
     const onScroll = () => setSolid(!isHome || window.scrollY > 60);
@@ -39,8 +40,31 @@ export default function Header() {
 
   useEffect(() => setOpen(false), [pathname]);
 
+  // Trang chủ: khi đã cuộn, hai nhóm menu thu vào thẳng mép trái/phải của chữ "GẤU VÀNG 2026" trên banner.
+  // Đo bề rộng bố cục (offsetWidth, không tính hiệu ứng) nên không bị lệch khi chữ đang chuyển động.
+  useEffect(() => {
+    if (!isHome) return undefined;
+    const align = () => {
+      const hdr = ref.current;
+      const board = document.querySelector('.artboard');
+      const title = document.querySelector('.kv-main');
+      if (!hdr) return;
+      if (!board || !title || window.innerWidth <= 1080) { hdr.style.removeProperty('--bar-x'); return; }
+      const r = board.getBoundingClientRect();
+      const x = Math.round(r.left + (r.width - title.offsetWidth) / 2);
+      // Chỉ căn theo chữ khi còn đủ chỗ cho logo + menu hai bên tab MISA (đo bề rộng thật của các nhóm menu)
+      const side = (sel) => [...hdr.querySelectorAll(`${sel} > *`)].reduce((sum, el) => sum + el.offsetWidth, 0);
+      const need = 2 * Math.max(side('.bar-side.left'), side('.bar-side.right')) + 168 + 48;
+      if (window.innerWidth - 2 * x >= need) hdr.style.setProperty('--bar-x', `${x}px`);
+      else hdr.style.removeProperty('--bar-x');
+    };
+    align();
+    window.addEventListener('resize', align);
+    return () => window.removeEventListener('resize', align);
+  }, [isHome]);
+
   return (
-    <header className={`site-header${solid || open ? ' solid' : ''}${isHome ? ' on-home' : ''}`}>
+    <header ref={ref} className={`site-header${solid || open ? ' solid' : ''}${isHome ? ' on-home' : ''}`}>
       <div className="bar">
         <div className="bar-side left">
           <Link href="/" className="gv-mark" aria-label="Gấu Vàng MISA — Trang chủ">

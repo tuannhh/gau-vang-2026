@@ -5,7 +5,7 @@ import NameWall from '@/components/NameWall';
 import Gallery from '@/components/Gallery';
 import { NewsSection, AboutSection, ContactSection, SecTitle } from '@/components/Sections';
 import Performances from '@/components/Performances';
-import { honorSummary } from '@/lib/kv';
+import { honorSummary, fullYears, laureatesText } from '@/lib/kv';
 
 export const dynamic = 'force-dynamic';
 
@@ -13,6 +13,7 @@ export default async function HomePage() {
   const site = await getSite();
   const { settings, categories, awards, laureateStats, years, locations = [] } = site;
   const firstYear = years[0]?.year;
+  const lt = laureatesText(settings);
 
   const homeCats = categories.filter((c) => c.showOnHome && c.layout !== 'video' && !c.parentId);
 
@@ -40,12 +41,12 @@ export default async function HomePage() {
         <div className="container">
           <div className="sec-head" data-reveal>
             <div>
-              <SecTitle id="gau-vang-title">Danh sách Gấu&nbsp;vàng qua các năm</SecTitle>
-              <p style={{ marginTop: 10 }}>Chọn năm, rê chuột hoặc chạm vào từng cái tên để xem chức danh và đơn vị.</p>
+              <SecTitle id="gau-vang-title">{lt.title.replace('Gấu vàng', 'Gấu\u00a0vàng')}</SecTitle>
+              <p className="one-line" style={{ marginTop: 10 }}>{lt.intro}</p>
             </div>
           </div>
           {firstYear ? (
-            <LaureateExplorer years={years} awards={awards} initialYear={firstYear} initialItems={firstYearList?.data || []} />
+            <LaureateExplorer years={fullYears(years, settings.honor_since)} awards={awards} initialYear={firstYear} initialItems={firstYearList?.data || []} emptyText={lt.empty} />
           ) : <p className="empty">Danh sách đang được cập nhật.</p>}
         </div>
       </section>

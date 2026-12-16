@@ -1,10 +1,12 @@
 // Asset key visual gốc (xuất bởi scripts/prepare_kv_assets.py) — kèm kích thước thật để trình duyệt giữ đúng tỉ lệ.
 
 export const KV = {
-  stage: { src: '/kv/stage.jpg', w: 2560, h: 1589 },
-  shield: { src: '/kv/shield.webp', w: 900, h: 1143 },
-  titleTop: { src: '/kv/title-le-trao-giai.webp', w: 1400, h: 226 },
-  titleMain: { src: '/kv/title-gau-vang-2026.webp', w: 2200, h: 285 },
+  // Bản nén WebP (scripts nén bằng sharp): 1920px cho màn lớn, 1280px cho điện thoại
+  stage: { src: '/kv/stage-1920.webp', w: 1920, h: 1192, srcSet: '/kv/stage-1280.webp 1280w, /kv/stage-1920.webp 1920w' },
+  shield: { src: '/kv/shield-v2.webp', w: 760, h: 965 },
+  shieldIcon: { src: '/kv/shield-icon.webp', w: 120, h: 152 }, // biểu tượng nhỏ (dải giải, tường vinh danh)
+  titleTop: { src: '/kv/title-top-v2.webp', w: 1100, h: 178 },
+  titleMain: { src: '/kv/title-main-v2.webp', w: 1600, h: 207 },
   titleGauVang: { src: '/kv/title-gau-vang.webp', w: 1422, h: 285 }, // cắt từ titleMain, bỏ "2026"
   sloganTanTam: { src: '/kv/slogan-tan-tam.webp', w: 585, h: 317 },
   sloganAi: { src: '/kv/slogan-lam-chu-ai.webp', w: 336, h: 220 },
@@ -71,6 +73,26 @@ export function countdownParts(eventAt, now = Date.now()) {
   if (diff <= 0) return zero;
   const secs = Math.floor(diff / 1000);
   return { done: false, d: Math.floor(secs / 86400), h: Math.floor(secs / 3600) % 24, m: Math.floor(secs / 60) % 60, s: secs % 60 };
+}
+
+/** Dải năm đầy đủ từ năm mới nhất về năm bắt đầu vinh danh: năm chưa nhập danh sách vẫn có tab (total = 0). */
+export function fullYears(years = [], since) {
+  if (!years.length) return years;
+  const have = new Map(years.map((y) => [y.year, y]));
+  const top = Math.max(...have.keys());
+  const first = Math.min(Number(since) || Infinity, ...have.keys());
+  const out = [];
+  for (let y = top; y >= first; y--) out.push(have.get(y) || { year: y, total: 0 });
+  return out;
+}
+
+/** Chữ của khối "Danh sách Gấu vàng qua các năm" (sửa trong CMS > Cài đặt). */
+export function laureatesText(settings = {}) {
+  return {
+    title: settings.laureates_title || 'Danh sách Gấu vàng qua các năm',
+    intro: settings.laureates_intro || 'Chọn năm, rê chuột hoặc chạm vào từng cá nhân để xem chức danh và đơn vị.',
+    empty: settings.laureates_empty || 'Dữ liệu đang cập nhật.',
+  };
 }
 
 /** Số Gấu vàng đã vinh danh và năm bắt đầu: ưu tiên cấu hình CMS (honor_total, honor_since), trống thì đếm từ dữ liệu. */

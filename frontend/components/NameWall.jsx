@@ -179,7 +179,7 @@ export default function NameWall({ names, summary }) {
   const groups = p ? honorGroups(p.honors) : [];
   return (
     <section className="section dark wall" aria-labelledby="wall-title">
-      <img className="wall-bg" src="/kv/stage.jpg" alt="" width="2560" height="1589" loading="lazy" aria-hidden="true" />
+      <img className="wall-bg" src={KV.stage.src} srcSet={KV.stage.srcSet} sizes="100vw" alt="" width={KV.stage.w} height={KV.stage.h} loading="lazy" aria-hidden="true" />
       <div className="container">
         <div className="sec-head" data-reveal>
           <div>
@@ -216,7 +216,7 @@ export default function NameWall({ names, summary }) {
             <p className="feat-name" ref={featName}>
               {p ? (
                 <span key={feat.key} className="feat-name-in">
-                  <img className="feat-shield" src={KV.shield.src} width={KV.shield.w} height={KV.shield.h} alt="" />
+                  <img className="feat-shield" src={KV.shieldIcon.src} width={KV.shieldIcon.w} height={KV.shieldIcon.h} alt="" />
                   <span className="feat-text">{p.fullName}</span>
                 </span>
               ) : '\u00a0'}

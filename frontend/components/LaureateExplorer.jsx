@@ -75,7 +75,7 @@ function Pop({ active, year }) {
   );
 }
 
-export default function LaureateExplorer({ years, awards, initialYear, initialAward = '', initialItems }) {
+export default function LaureateExplorer({ years, awards, initialYear, initialAward = '', initialItems, emptyText = 'Dữ liệu đang cập nhật.' }) {
   const [year, setYear] = useState(initialYear);
   const [award, setAward] = useState(initialAward);
   const [items, setItems] = useState(initialItems || []);
@@ -88,8 +88,13 @@ export default function LaureateExplorer({ years, awards, initialYear, initialAw
   const lastPointer = useRef('mouse');
   const pressing = useRef(false); // focus do bấm chuột/chạm thì không mở thẻ (để click quyết định)
 
+  // Năm chưa nhập danh sách (VD 2011, 2015): không gọi API, hiện thông báo "Dữ liệu đang cập nhật"
+  const noData = years.some((y) => y.year === year && !y.total);
+
   useEffect(() => {
     setActive(null);
+    setError('');
+    if (noData) { setItems([]); setLoading(false); return undefined; }
     if (cache.current.has(year)) { setItems(cache.current.get(year)); return undefined; }
     let alive = true;
     setLoading(true);
@@ -100,7 +105,7 @@ export default function LaureateExplorer({ years, awards, initialYear, initialAw
       .catch((e) => alive && setError(e.message))
       .finally(() => alive && setLoading(false));
     return () => { alive = false; };
-  }, [year]);
+  }, [year, noData]);
 
   // Đổi năm/giải: khối giải trượt lên, tên trong khối hiện lần lượt
   useEffect(() => {
@@ -142,8 +147,9 @@ export default function LaureateExplorer({ years, awards, initialYear, initialAw
   return (
     <div className="explorer">
       <div className="year-rail" role="tablist" aria-label="Chọn năm">
+        <span className="yr-lbl" aria-hidden="true">Năm</span>
         {years.map((y) => (
-          <button key={y.year} className="yr-btn" role="tab" aria-selected={y.year === year} type="button" onClick={() => setYear(y.year)}>
+          <button key={y.year} className={`yr-btn${y.total ? '' : ' no-data'}`} role="tab" aria-selected={y.year === year} type="button" onClick={() => setYear(y.year)}>
             {y.year}
           </button>
         ))}
@@ -154,21 +160,26 @@ export default function LaureateExplorer({ years, awards, initialYear, initialAw
           <span className="lbl">Gấu vàng</span>
           <span className="digits">{year}</span>
         </h3>
-        <p className="yr-sum">
-          <b>{filtered.length}</b> cá nhân được vinh danh{award ? '' : ` ở ${groups.length} hạng mục`}
-        </p>
-        <div className="award-pills" role="group" aria-label="Lọc theo giải thưởng">
-          <button className="pill" type="button" aria-pressed={!award} onClick={() => setAward('')}>Tất cả</button>
-          {awards.filter((a) => counts.get(a.slug)).map((a) => (
-            <button key={a.slug} className="pill" type="button" aria-pressed={award === a.slug} onClick={() => setAward(award === a.slug ? '' : a.slug)}>
-              {a.name}<span className="c">{counts.get(a.slug)}</span>
-            </button>
-          ))}
-        </div>
+        {noData ? null : (
+          <p className="yr-sum">
+            <b>{filtered.length}</b> cá nhân được vinh danh{award ? '' : ` ở ${groups.length} hạng mục`}
+          </p>
+        )}
+        {noData ? null : (
+          <div className="award-pills" role="group" aria-label="Lọc theo giải thưởng">
+            <button className="pill" type="button" aria-pressed={!award} onClick={() => setAward('')}>Tất cả</button>
+            {awards.filter((a) => counts.get(a.slug)).map((a) => (
+              <button key={a.slug} className="pill" type="button" aria-pressed={award === a.slug} onClick={() => setAward(award === a.slug ? '' : a.slug)}>
+                {a.name}<span className="c">{counts.get(a.slug)}</span>
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div ref={listRef} className={`a-groups${loading ? ' loading-dim' : ''}`}>
-        {error ? <p className="empty">{error}. Vui lòng thử lại.</p>
+        {noData ? <p className="empty yr-empty">{emptyText}</p>
+          : error ? <p className="empty">{error}. Vui lòng thử lại.</p>
           : !filtered.length && !loading ? <p className="empty">Chưa có dữ liệu cho lựa chọn này.</p>
             : groups.map(({ award: a, items: list }) => (
               <section className="a-group" key={a.slug} aria-label={`${a.name} — ${list.length} người`}>

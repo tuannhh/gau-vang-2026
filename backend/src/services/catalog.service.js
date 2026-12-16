@@ -18,6 +18,9 @@ const SETTING_DEFAULTS = {
   event_venue: 'Hà Nội',
   honor_total: '', // để trống = tự đếm từ danh sách người đạt giải
   honor_since: '2011',
+  laureates_title: 'Danh sách Gấu vàng qua các năm',
+  laureates_intro: 'Chọn năm, rê chuột hoặc chạm vào từng cá nhân để xem chức danh và đơn vị.',
+  laureates_empty: 'Dữ liệu đang cập nhật.',
   perf_title: 'Văn nghệ Gấu vàng',
   perf_intro:
     'Không chỉ là nơi tôn vinh những cá nhân xuất sắc, Gấu vàng còn là sân khấu hội tụ tài năng, sự sáng tạo và tinh thần chiến binh, chiến tướng của người MISA. Qua mỗi mùa giải, các tiết mục văn nghệ được đầu tư công phu, dàn dựng sáng tạo và biểu diễn bởi chính những thành viên MISA đã mang đến những sắc màu độc đáo, những khoảnh khắc thăng hoa và cảm xúc đáng nhớ. Mỗi tiết mục không chỉ thể hiện tài năng, cá tính của các tập thể mà còn là minh chứng cho tinh thần đoàn kết, sự gắn kết và sức trẻ của MISA.\n\nCùng nhìn lại những màn trình diễn ấn tượng, những khoảnh khắc bùng nổ và cảm xúc khó quên trên sân khấu Gấu vàng qua các mùa!',

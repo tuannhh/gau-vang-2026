@@ -1,22 +1,26 @@
 import Link from 'next/link';
 import { apiGet, getSite } from '@/lib/api';
 import LaureateExplorer from '@/components/LaureateExplorer';
+import { fullYears, laureatesText } from '@/lib/kv';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Danh sách Gấu vàng qua các năm' };
 
 export default async function LaureatesPage({ searchParams }) {
   const sp = await searchParams;
-  const { awards, years, laureateStats } = await getSite();
+  const { awards, years: haveYears, laureateStats, settings } = await getSite();
+  const years = fullYears(haveYears, settings.honor_since);
+  const lt = laureatesText(settings);
   const want = parseInt(sp.nam, 10);
   const award = typeof sp.giai === 'string' && awards.some((a) => a.slug === sp.giai) ? sp.giai : '';
   let year = years.some((y) => y.year === want) ? want : years[0]?.year;
-  if (award && !years.some((y) => y.year === want)) {
+  const yearHasData = years.some((y) => y.year === year && y.total);
+  if (award && !haveYears.some((y) => y.year === want)) {
     // Mở từ thẻ giải thưởng: nhảy tới năm gần nhất có giải đó
     const latest = await apiGet(`/laureates?award=${award}&limit=1`);
     year = latest?.data?.[0]?.year || year;
   }
-  const list = year ? await apiGet(`/laureates?year=${year}&limit=200`) : null;
+  const list = year && yearHasData ? await apiGet(`/laureates?year=${year}&limit=200`) : null;
 
   return (
     <>
@@ -30,7 +34,7 @@ export default async function LaureatesPage({ searchParams }) {
       <section className="section royal" style={{ paddingTop: 48 }}>
         <div className="container">
           {year ? (
-            <LaureateExplorer key={`${year}-${award}`} years={years} awards={awards} initialYear={year} initialAward={award} initialItems={list?.data || []} />
+            <LaureateExplorer key={`${year}-${award}`} years={years} awards={awards} initialYear={year} initialAward={award} initialItems={list?.data || []} emptyText={lt.empty} />
           ) : <p className="empty">Danh sách đang được cập nhật.</p>}
         </div>
       </section>
