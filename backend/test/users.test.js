@@ -77,6 +77,8 @@ test('[BUG P1-1] hai admin hạ quyền nhau cùng lúc vẫn phải còn ít nh
     ]);
     const n = await activeAdmins();
     assert.ok(n >= 1, `vòng ${round}: còn ${n} admin (kết quả ${r1.status}/${r2.status})`);
+    // Một lệnh thành công, lệnh kia bị từ chối nghiệp vụ — không được là 500 (deadlock)
+    assert.deepEqual([r1.status, r2.status].sort(), [200, 400], `vòng ${round}: ${r1.status}/${r2.status}`);
   }
   } finally {
     // Luôn trả lại 2 admin cho các test sau, kể cả khi test này đỏ

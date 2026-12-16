@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const config = require('../config');
 const users = require('../repositories/user.repo');
+const db = require('../repositories/db');
 const { unauthorized, conflict, badRequest, notFound } = require('../common/errors');
 
 /** Cost bcrypt dùng chung cho mọi mật khẩu (form, import Excel, đổi mật khẩu). */
@@ -51,14 +52,20 @@ async function createUser({ email, password, displayName, role }) {
 }
 
 async function updateUser(actorId, id, { displayName, role, isActive, password }) {
-  const current = await users.findById(id);
-  if (!current) throw notFound('Không tìm thấy người dùng');
-  // Không để hệ thống mất admin cuối cùng
-  const losingAdmin = current.role === 'admin' && current.isActive && (role !== 'admin' || !isActive);
-  if (losingAdmin && (await users.countActiveAdmins()) <= 1) throw badRequest('Phải còn ít nhất 1 quản trị viên đang hoạt động');
-  if (actorId === id && !isActive) throw badRequest('Không thể tự khoá tài khoản của mình');
-  await users.update(id, { displayName, role, isActive });
-  if (password) await users.setPassword(id, await hashPassword(password));
+  const passwordHash = password ? await hashPassword(password) : null; // bcrypt chậm: tính trước, ngoài transaction
+  await db.withTransaction(async (tx) => {
+    // Khoá tập admin trước (cùng thứ tự id ở mọi lần gọi) rồi mới khoá dòng cần sửa: 2 admin hạ quyền nhau
+    // cùng lúc sẽ chạy lần lượt, lần sau thấy đúng số admin còn lại.
+    const adminIds = await users.lockActiveAdminIds(tx);
+    const current = await users.lockById(tx, id);
+    if (!current) throw notFound('Không tìm thấy người dùng');
+    // Không để hệ thống mất admin cuối cùng
+    const losingAdmin = current.role === 'admin' && current.isActive && (role !== 'admin' || !isActive);
+    if (losingAdmin && adminIds.length <= 1) throw badRequest('Phải còn ít nhất 1 quản trị viên đang hoạt động');
+    if (actorId === id && !isActive) throw badRequest('Không thể tự khoá tài khoản của mình');
+    await users.update(id, { displayName, role, isActive }, tx);
+    if (passwordHash) await users.setPassword(id, passwordHash, tx);
+  });
   return users.findById(id);
 }
 
