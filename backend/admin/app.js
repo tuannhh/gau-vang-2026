@@ -474,7 +474,8 @@
 
   /**
    * Tải file lên thư viện theo lô: ≤10 file (giới hạn API) và ≤24MB mỗi lô (Cloud Run nhận tối đa ~32MB/request).
-   * Lỗi ở 1 lô: các lô trước đã lưu → gắn vào err.uploaded để nơi gọi vẫn dùng được.
+   * Ngoại lệ: 1 file lớn hơn 24MB (tối đa 25MB/file) đi riêng 1 lô — vẫn dưới giới hạn ~32MB của Cloud Run.
+   * Mỗi lô là nguyên tử ở máy chủ. Lỗi ở 1 lô: các lô trước đã lưu → gắn vào err.uploaded để nơi gọi vẫn dùng được.
    */
   async function uploadInBatches(files) {
     const MAX_FILES = 10;
@@ -500,6 +501,20 @@
       }
     }
     return uploaded;
+  }
+
+  /**
+   * Gửi danh sách theo nhóm ≤size, lần lượt; dừng ở nhóm lỗi đầu tiên.
+   * Trả { saved: phần tử đã lưu, rest: phần tử chưa lưu (kể cả nhóm lỗi), error }.
+   */
+  async function saveInChunks(items, size, send) {
+    let i = 0;
+    while (i < items.length) {
+      const part = items.slice(i, i + size);
+      try { await send(part); } catch (error) { return { saved: items.slice(0, i), rest: items.slice(i), error }; }
+      i += part.length;
+    }
+    return { saved: items, rest: [], error: null };
   }
 
   /** Khối tải lên: kéo-thả/chọn file + dán link Google Drive */
@@ -774,11 +789,24 @@
 
       /** Bước 2: nhập chú thích cho từng ảnh rồi lưu vào album */
       function captionStep(year, items) {
-        const rows = items.map((m) => ({ m, input: h('input', { placeholder: 'Chú thích (không bắt buộc)', maxlength: 300, value: m.altText || '' }) }));
-        const save = h('button', { class: 'btn btn-primary', type: 'button' }, `Lưu ${items.length} ảnh vào album ${year}`);
+        const ALBUM_BATCH = 100; // API nhận tối đa 100 ảnh/lần; mỗi lần là nguyên tử
+        let rows = items.map((m) => ({ m, input: h('input', { placeholder: 'Chú thích (không bắt buộc)', maxlength: 300, value: m.altText || '' }) }));
+        const total = rows.length;
+        let savedTotal = 0;
+        const save = h('button', { class: 'btn btn-primary', type: 'button' }, `Lưu ${total} ảnh vào album ${year}`);
         save.addEventListener('click', () => busy(save, async () => {
-          await api('/admin/gallery/batch', { method: 'POST', body: { year, items: rows.map((r) => ({ mediaId: r.m.id, caption: r.input.value.trim() || null })) } });
-          closeAllModals(); toast(`Đã thêm ${items.length} ảnh vào album ${year}`); routes.gallery();
+          const { saved, rest, error } = await saveInChunks(rows, ALBUM_BATCH, (part) => api('/admin/gallery/batch', {
+            method: 'POST', body: { year, items: part.map((r) => ({ mediaId: r.m.id, caption: r.input.value.trim() || null })) },
+          }));
+          saved.forEach((r) => r.input.closest('.cap-row')?.remove());
+          savedTotal += saved.length;
+          rows = rest; // nhóm đã lưu bỏ khỏi danh sách → bấm lưu lại không bị trùng ảnh
+          if (error) {
+            save.textContent = `Lưu tiếp ${rows.length} ảnh còn lại`;
+            toast(savedTotal ? `Đã lưu ${savedTotal}/${total} ảnh vào album. Phần còn lại lỗi: ${error.message}` : error.message, true);
+            return;
+          }
+          closeAllModals(); toast(`Đã thêm ${savedTotal} ảnh vào album ${year}`); routes.gallery();
         }));
         openModal(h('div', {}, h('h2', {}, `Album ${year} — chú thích ảnh`),
           h('p', { class: 'muted' }, 'Chú thích hiện trên lớp nền xanh navy, chữ trắng nghiêng khi xem ảnh trên website. Có thể để trống.'),
@@ -799,7 +827,14 @@
           try {
             const uploaded = await uploadInBatches(files);
             captionStep(y, uploaded.filter((m) => m.mimeType.startsWith('image/')));
-          } catch (e) { toast(e.message, true); } finally { zone.classList.remove('drag'); }
+          } catch (e) {
+            // Lô sau lỗi: vẫn cho dùng các ảnh đã tải xong (không phải tải lại), báo rõ số lượng
+            const ok = (e.uploaded || []).filter((m) => m.mimeType.startsWith('image/'));
+            if (ok.length) {
+              toast(`Đã tải lên ${ok.length}/${files.length} ảnh. Phần còn lại lỗi: ${e.message}. Có thể lưu phần đã tải rồi chọn lại ảnh lỗi.`, true);
+              captionStep(y, ok);
+            } else toast(e.message, true);
+          } finally { zone.classList.remove('drag'); }
         }
         fileInput.addEventListener('change', () => send([...fileInput.files]));
         zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag'); });
