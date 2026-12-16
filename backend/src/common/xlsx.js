@@ -101,11 +101,52 @@ function buildXlsx(sheets) {
 
 /* ---------------- Đọc ---------------- */
 
+const malformed = () => badRequest('File Excel bị lỗi cấu trúc (hãy mở bằng Excel rồi lưu lại dạng .xlsx)');
+
+/**
+ * Duyệt lần lượt các phần tử <tag ...>...</tag> hoặc <tag .../> trong xml — quét TUYẾN TÍNH bằng indexOf.
+ * Không dùng regex lười ([\s\S]*?): với XML thiếu thẻ đóng, regex quét lại tới cuối chuỗi ở mỗi vị trí
+ * (bậc 2) → file vài KB chặn tiến trình nhiều giây. Thiếu thẻ đóng → 400. Không hỗ trợ thẻ cùng tên lồng nhau
+ * (row, c, v, si, t, rPh trong .xlsx không lồng nhau).
+ */
+function* elements(xml, tag) {
+  const open = `<${tag}`;
+  const close = `</${tag}>`;
+  let pos = 0;
+  for (;;) {
+    const i = xml.indexOf(open, pos);
+    if (i < 0) return;
+    const ch = xml[i + open.length];
+    // Ranh giới tên thẻ: "<c" không được khớp "<cols", "<col"
+    if (ch !== '>' && ch !== '/' && ch !== ' ' && ch !== '\t' && ch !== '\n' && ch !== '\r') { pos = i + open.length; continue; }
+    const gt = xml.indexOf('>', i);
+    if (gt < 0) throw malformed();
+    if (xml[gt - 1] === '/') {
+      yield { attrs: xml.slice(i + open.length, gt - 1), inner: '' };
+      pos = gt + 1;
+      continue;
+    }
+    const end = xml.indexOf(close, gt + 1);
+    if (end < 0) throw malformed();
+    yield { attrs: xml.slice(i + open.length, gt), inner: xml.slice(gt + 1, end) };
+    pos = end + close.length;
+  }
+}
+
 /** Ghép mọi <t> trong 1 khối chuỗi (bỏ phần phiên âm <rPh>) */
 function textOf(xml) {
-  const clean = xml.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '');
+  let clean = '';
+  let pos = 0;
+  for (;;) {
+    const i = xml.indexOf('<rPh', pos);
+    if (i < 0) { clean += xml.slice(pos); break; }
+    const end = xml.indexOf('</rPh>', i);
+    if (end < 0) throw malformed();
+    clean += xml.slice(pos, i);
+    pos = end + 6;
+  }
   let out = '';
-  for (const m of clean.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)) out += unesc(m[1]);
+  for (const { inner } of elements(clean, 't')) out += unesc(inner);
   return out;
 }
 const attr = (attrs, name) => new RegExp(`\\b${name}="([^"]*)"`).exec(attrs)?.[1];
@@ -149,26 +190,27 @@ function readFirstSheet(buf, { maxRows = 1000 } = {}) {
   if (!sheet) throw badRequest('Không đọc được sheet đầu tiên trong file Excel');
 
   const sharedXml = read('xl/sharedStrings.xml');
-  const shared = sharedXml ? [...sharedXml.matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => textOf(m[1])) : [];
+  const shared = [];
+  if (sharedXml) for (const { inner } of elements(sharedXml, 'si')) shared.push(textOf(inner));
 
   const rows = [];
   let nextRow = 1;
-  for (const rm of sheet.matchAll(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g)) {
-    const rowNumber = Number(attr(rm[1], 'r')) || nextRow;
+  for (const rm of elements(sheet, 'row')) {
+    const rowNumber = Number(attr(rm.attrs, 'r')) || nextRow;
     nextRow = rowNumber + 1;
     const cells = [];
     let nextCol = 0;
-    for (const cm of (rm[2] || '').matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
-      const ref = attr(cm[1], 'r');
+    for (const cm of elements(rm.inner, 'c')) {
+      const ref = attr(cm.attrs, 'r');
       const col = ref ? colIndex(ref) : nextCol;
       nextCol = col + 1;
       if (col > 50) continue; // bỏ cột quá xa — file nhập chỉ cần vài cột
-      const t = attr(cm[1], 't');
-      const inner = cm[2] || '';
+      const t = attr(cm.attrs, 't');
+      const inner = cm.inner;
       let v = '';
       if (t === 'inlineStr') v = textOf(inner);
       else {
-        const raw = /<v>([\s\S]*?)<\/v>/.exec(inner)?.[1];
+        const raw = elements(inner, 'v').next().value?.inner;
         if (raw != null) v = t === 's' ? (shared[Number(raw)] ?? '') : unesc(raw);
       }
       cells[col] = v;
