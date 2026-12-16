@@ -118,13 +118,14 @@ module.exports = {
   },
   async addGalleryBatch(year, items) {
     for (const it of items) await ensureImage(it.mediaId, `Ảnh #${it.mediaId}`);
-    // Cả lô cùng commit hoặc cùng rollback: không để album có nửa lô ảnh khi lỗi giữa chừng
-    return db.withTransaction(async (tx) => {
-      let order = (await gallery.countByYear(year, tx)) + 1;
+    // Cả lô cùng commit hoặc cùng rollback; 2 lô cùng năm chạy lần lượt (khoá tên theo năm, nhả sau commit)
+    // để số thứ tự nối tiếp ảnh cuối cùng (MAX, không phải COUNT — album có thể đã xoá ảnh ở giữa) và không trùng.
+    return db.withNamedLock(`gv-gallery-order-${year ?? 'none'}`, () => db.withTransaction(async (tx) => {
+      let order = (await gallery.maxOrderByYear(year, tx)) + 1;
       const ids = [];
       for (const it of items) ids.push(await gallery.create({ year, mediaId: it.mediaId, caption: it.caption || null, sortOrder: order++, isVisible: true }, tx));
       return { ids };
-    });
+    }));
   },
   async removeGallery(id) {
     if (!(await gallery.findById(id))) throw notFound('Không tìm thấy ảnh');

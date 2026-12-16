@@ -17,7 +17,8 @@ const gallery = {
     );
   },
   findById: (id) => db.one('SELECT id FROM gallery_items WHERE id = ?', [id]),
-  countByYear: async (year, q = db) => (await q.query('SELECT COUNT(*) AS n FROM gallery_items WHERE year = ?', [year]))[0].n,
+  /** Số thứ tự lớn nhất trong năm (0 nếu chưa có ảnh) — gọi trong khoá tên theo năm để không cấp trùng */
+  maxOrderByYear: async (year, q = db) => (await q.query('SELECT COALESCE(MAX(sort_order), 0) AS n FROM gallery_items WHERE year <=> ?', [year]))[0].n,
   create: async (g, q = db) => {
     const r = await q.query('INSERT INTO gallery_items (year, media_id, caption, sort_order, is_visible) VALUES (?,?,?,?,?)', [g.year ?? null, g.mediaId, g.caption ?? null, g.sortOrder, g.isVisible ? 1 : 0]);
     return r.insertId;

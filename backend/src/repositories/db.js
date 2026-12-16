@@ -2,6 +2,7 @@
 const mysql = require('mysql2/promise');
 const config = require('../config');
 const log = require('../common/logger');
+const { AppError } = require('../common/errors');
 
 let pool;
 
@@ -65,6 +66,25 @@ async function withTransaction(fn) {
   }
 }
 
+/**
+ * Chạy fn khi đang giữ khoá tên (GET_LOCK) trên 1 kết nối riêng; khoá chỉ nhả sau khi fn xong — tức là sau khi
+ * transaction bên trong đã commit. Dùng để tuần tự hoá việc cấp số thứ tự khi không có dòng nào để khoá.
+ */
+async function withNamedLock(name, fn, timeoutSec = 10) {
+  const conn = await getPool().getConnection();
+  try {
+    const [[{ ok }]] = await conn.query('SELECT GET_LOCK(?, ?) AS ok', [name, timeoutSec]);
+    if (ok !== 1) throw new AppError(503, 'Hệ thống đang bận xử lý thao tác khác, vui lòng thử lại');
+    try {
+      return await fn();
+    } finally {
+      await conn.query('SELECT RELEASE_LOCK(?)', [name]).catch((e) => log.warn('Không nhả được khoá tên', { name, error: e.message }));
+    }
+  } finally {
+    conn.release();
+  }
+}
+
 async function ping() {
   await query('SELECT 1');
 }
@@ -74,4 +94,4 @@ async function close() {
   pool = undefined;
 }
 
-module.exports = { getPool, query, queryRaw, one, withTransaction, ping, close };
+module.exports = { getPool, query, queryRaw, one, withTransaction, withNamedLock, ping, close };
