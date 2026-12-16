@@ -112,10 +112,6 @@ router.get('/media/:id/file', async (req, res) => {
   res.set({ 'Content-Type': m.mimeType, 'Cache-Control': 'private, max-age=600', 'X-Content-Type-Options': 'nosniff' });
   res.send(buf);
 });
-router.patch('/media/:id', async (req, res) => {
-  const { altText } = parse(z.object({ altText: text(255).optional().nullable() }), req.body);
-  res.json({ data: await mediaSvc.updateAlt(idParam(req), altText) });
-});
 router.delete('/media/:id', async (req, res) => { await mediaSvc.remove(idParam(req)); res.status(204).end(); });
 
 // ---------------- Giải thưởng ----------------

@@ -32,7 +32,7 @@ Không xoá được nếu file đang dùng làm ảnh bìa/icon/ảnh người 
 - Ảnh đại diện: file upload nếu có, không thì ảnh của nền tảng (YouTube luôn dùng `i.ytimg.com/vi/<id>/hqdefault.jpg`).
 
 ## Người đạt giải
-- FE: mọi năm hiển thị dạng danh sách gọn theo hạng mục; ảnh chân dung (nếu có) hiện ở avatar nhỏ và thẻ nổi, không có ảnh thì hiện chữ cái đầu. Key `photo_years` không còn được FE dùng (giữ lại để không phá dữ liệu cũ).
+- FE: mọi năm hiển thị dạng danh sách gọn theo hạng mục; ảnh chân dung (nếu có) hiện ở avatar nhỏ và thẻ nổi, không có ảnh thì hiện chữ cái đầu. Key `photo_years` đã bỏ ở v14.
 - 2012, giải Bàn tay vàng: cột chức danh trong file gốc là tên người nhà → seed ghi "Người thân của X".
 
 ## Cấu hình trang

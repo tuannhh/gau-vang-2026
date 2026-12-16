@@ -10,10 +10,6 @@ const { notFound, conflict, badRequest } = require('../common/errors');
 
 /** Danh sách khoá cài đặt hợp lệ + giá trị mặc định (allowlist — không nhận khoá tuỳ ý). */
 const SETTING_DEFAULTS = {
-  site_title: 'Gấu Vàng MISA',
-  event_kicker: 'Mùa “săn” Gấu 2026 chính thức khởi động',
-  event_title: 'Lễ trao giải Gấu Vàng 2026',
-  event_intro: 'Đêm vinh danh những cá nhân xuất sắc nhất của MISA — nơi mỗi nỗ lực bền bỉ được nhìn thấy, ghi nhận và lan toả.',
   event_date: '2027-01-14', // theo key visual: Hà Nội, ngày 14 tháng 01 năm 2027
   event_venue: 'Hà Nội',
   honor_total: '', // để trống = tự đếm từ danh sách người đạt giải
@@ -27,13 +23,8 @@ const SETTING_DEFAULTS = {
   perf_title: 'Văn nghệ Gấu vàng',
   perf_intro:
     'Không chỉ là nơi tôn vinh những cá nhân xuất sắc, Gấu vàng còn là sân khấu hội tụ tài năng, sự sáng tạo và tinh thần chiến binh, chiến tướng của người MISA. Qua mỗi mùa giải, các tiết mục văn nghệ được đầu tư công phu, dàn dựng sáng tạo và biểu diễn bởi chính những thành viên MISA đã mang đến những sắc màu độc đáo, những khoảnh khắc thăng hoa và cảm xúc đáng nhớ. Mỗi tiết mục không chỉ thể hiện tài năng, cá tính của các tập thể mà còn là minh chứng cho tinh thần đoàn kết, sự gắn kết và sức trẻ của MISA.\n\nCùng nhìn lại những màn trình diễn ấn tượng, những khoảnh khắc bùng nổ và cảm xúc khó quên trên sân khấu Gấu vàng qua các mùa!',
-  stat_seasons: '21',
-  stat_seasons_label: 'mùa giải',
-  stat_laureates: '1000+',
-  stat_laureates_label: 'Gấu vàng xuất sắc',
   about_text:
     'Gấu vàng MISA là giải thưởng lớn thường niên của Tập đoàn MISA, nhằm tôn vinh và động viên tinh thần làm việc sáng tạo của các cá nhân xuất sắc nhất trong nhiều lĩnh vực, đóng góp vào sự phát triển bền vững của MISA. Giải thưởng mang ý nghĩa vinh dự, là niềm tự hào đối với đồng nghiệp và là một trong những tiêu chuẩn quan trọng để thăng tiến nghề nghiệp.',
-  photo_years: '2025,2024',
   contact_name: 'Nguyễn Thị Ngà',
   contact_title: 'Phó phòng Quan hệ cộng đồng - Văn phòng Tổng công ty',
   contact_email: '',
@@ -139,7 +130,9 @@ module.exports = {
 
   // ---- Cài đặt ----
   async getSettings() {
-    return { ...SETTING_DEFAULTS, ...(await settings.all()) };
+    // Chỉ trả khoá còn trong allowlist (khoá cũ đã bỏ vẫn có thể còn trong DB)
+    const saved = Object.entries(await settings.all()).filter(([k]) => k in SETTING_DEFAULTS);
+    return { ...SETTING_DEFAULTS, ...Object.fromEntries(saved) };
   },
   async saveSettings(input) {
     const entries = Object.entries(input).filter(([k]) => k in SETTING_DEFAULTS);

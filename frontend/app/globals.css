@@ -58,10 +58,8 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; border-radius: 6px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .container { width: min(var(--maxw), 100% - 2 * var(--gutter)); margin-inline: auto; }
-.nowrap { white-space: nowrap; }
 .skip { position: absolute; left: -999px; top: 8px; z-index: 100; background: var(--gold); color: var(--royal-950); padding: 8px 14px; border-radius: 8px; }
 .skip:focus { left: 8px; }
-.gold-text { background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 /* Chữ vàng 3D của key visual: luôn giữ tỉ lệ, chỉ co trong khung */
 .award-art { width: auto; object-fit: contain; object-position: left center; }
 .award-text { font-weight: 800; text-transform: uppercase; letter-spacing: .02em; background: var(--gold-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -190,8 +188,6 @@ button { font: inherit; color: inherit; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 22px; border-radius: 999px; font-weight: 700; white-space: nowrap; border: 1px solid transparent; transition: transform .25s var(--ease-out), box-shadow .25s, background .25s; cursor: pointer; }
 .btn-gold { background: var(--gold-edge); color: #2a1700; box-shadow: 0 10px 28px rgba(226, 180, 90, .35), inset 0 1px 0 rgba(255, 255, 255, .55); }
 .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(226, 180, 90, .5), inset 0 1px 0 rgba(255, 255, 255, .55); }
-.btn-glass { border-color: rgba(255, 255, 255, .38); color: #fff; background: rgba(255, 255, 255, .08); }
-.btn-glass:hover { background: rgba(255, 255, 255, .16); }
 
 @media (max-width: 899px) {
   .hero { height: auto; min-height: calc(100svh - 64px - env(safe-area-inset-bottom)); max-height: none; }

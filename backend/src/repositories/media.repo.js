@@ -30,7 +30,6 @@ module.exports = {
     const { n } = await db.one(`SELECT COUNT(*) AS n FROM media ${w}`, params);
     return { rows, total: n };
   },
-  updateAlt: (id, altText) => db.query('UPDATE media SET alt_text = ? WHERE id = ?', [altText, id]),
   remove: (id) => db.query('DELETE FROM media WHERE id = ?', [id]),
   /** Ảnh đang được dùng ở đâu (để chặn xoá nhầm) */
   usage: async (id) => {

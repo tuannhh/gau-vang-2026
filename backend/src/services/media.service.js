@@ -163,10 +163,4 @@ async function remove(id) {
   await storage.remove(m.storageKey).catch(() => {});
 }
 
-async function updateAlt(id, altText) {
-  if (!(await media.findById(id))) throw notFound('Không tìm thấy file');
-  await media.updateAlt(id, altText || null);
-  return toDto(await media.findById(id));
-}
-
-module.exports = { upload, importFromDrive, importFromUrl, localizeImages, list, remove, updateAlt, store, toDto, detectType };
+module.exports = { upload, importFromDrive, importFromUrl, localizeImages, list, remove, store, toDto, detectType };

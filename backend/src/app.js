@@ -43,7 +43,9 @@ function createApp() {
   // Trang quản trị CMS (HTML/JS thuần) + thư viện soạn thảo Quill tự host
   app.use('/admin/vendor/cropper', express.static(path.join(path.dirname(require.resolve('cropperjs/package.json')), 'dist'), { maxAge: '7d' }));
   app.use('/admin/vendor/quill', express.static(path.join(path.dirname(require.resolve('quill/package.json')), 'dist'), { maxAge: '7d' }));
-  app.use('/admin', express.static(path.join(__dirname, '..', 'admin'), { index: 'index.html', maxAge: config.isProd ? '1h' : 0 }));
+  // CMS (index.html, app.js, admin.css) không có số phiên bản trong tên file → luôn hỏi lại máy chủ (ETag, trả 304 nếu không đổi)
+  // để sau mỗi lần deploy người quản trị dùng ngay bản mới, không bị bản cũ lưu trong trình duyệt.
+  app.use('/admin', express.static(path.join(__dirname, '..', 'admin'), { index: 'index.html', setHeaders: (res) => res.set('Cache-Control', 'no-cache') }));
   app.get('/', (req, res) => res.redirect('/admin/'));
 
   app.use(express.json({ limit: '3mb' }));

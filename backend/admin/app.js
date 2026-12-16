@@ -748,13 +748,11 @@
       const form = h('form', { class: 'form card' },
         h('h3', {}, 'Head banner'),
         h('p', { class: 'muted' }, 'Địa điểm, ngày giờ tổ chức và đồng hồ đếm ngược của từng slide sửa ở mục ', h('a', { href: '#/locations' }, 'Địa điểm & banner'), '.'),
-        field('event_intro', 'Mô tả ngắn dưới đồng hồ đếm ngược', null, 'textarea'),
         h('h3', {}, 'Về giải thưởng'),
         field('about_text', 'Giới thiệu', null, 'textarea'),
         h('div', { class: 'form-row' },
           field('honor_total', 'Tổng số Gấu vàng xuất sắc', 'Để trống = tự đếm theo danh sách người đạt giải'),
           field('honor_since', 'Vinh danh từ năm')),
-        h('div', { class: 'form-row' }, field('stat_seasons', 'Số mùa giải'), field('stat_seasons_label', 'Nhãn')),
         h('h3', {}, 'Dòng mô tả dưới tiêu đề các khối'),
         field('news_intro', 'Tin tức Gấu vàng'),
         field('wall_intro', 'Bức tường vinh danh', '{total} = tổng số Gấu vàng, {since} = năm bắt đầu (lấy từ mục Về giải thưởng)'),
@@ -914,7 +912,7 @@
         h('label', {}, 'File đính kèm', attachBox),
         h('label', {}, 'Slug', h('input', { name: 'slug', value: p.slug || '', placeholder: 'tự tạo từ tiêu đề' }))));
 
-    const form = h('form', { class: 'editor-layout' }, h('div', { class: 'grid' }, title, excerpt, pasteHint, editorEl, relatedBox.el), side);
+    const form = h('form', { class: 'editor-layout' }, h('div', { class: 'grid' }, title, excerpt, pasteHint, h('div', { class: 'editor-wrap' }, editorEl), relatedBox.el), side);
     view.replaceChildren(h('div', { class: 'toolbar' }, h('h1', {}, id ? 'Sửa bài viết' : 'Viết bài mới'), h('a', { class: 'btn', href: '#/posts' }, '← Danh sách')), form);
 
     const quill = new window.Quill(editorEl, {

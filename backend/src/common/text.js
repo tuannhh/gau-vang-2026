@@ -40,7 +40,7 @@ function cleanHtml(html) {
       '*': [],
     },
     allowedClasses: {
-      span: ['ql-size-large', 'ql-size-small', 'ql-size-huge', 'hl'],
+      span: ['ql-size-large', 'ql-size-small', 'ql-size-huge'],
       p: BLOCK_CLASSES, h2: BLOCK_CLASSES, h3: BLOCK_CLASSES, h4: BLOCK_CLASSES, li: BLOCK_CLASSES, blockquote: BLOCK_CLASSES,
     },
     // Không giữ màu nền: nội dung dán từ trang khác thường kèm nền trắng → hiện thành dải "highlight" trên nền trang

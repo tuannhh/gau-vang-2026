@@ -69,6 +69,9 @@ label .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
 #editor { min-height: 420px; background: #fff; font-size: 16px; }
 .ql-toolbar.ql-snow, .ql-container.ql-snow { border-color: var(--line); }
 .ql-toolbar.ql-snow { border-radius: 8px 8px 0 0; background: #fafbfd; }
+/* Thanh định dạng bám mép trên màn hình khi cuộn xuống nội dung dài — không phải kéo lên đầu bài để định dạng, chèn link.
+   Bọc trong .editor-wrap (thanh + vùng soạn) để thanh dừng ở cuối nội dung, không đè lên khối Tin liên quan bên dưới. */
+.ql-toolbar.ql-snow { position: sticky; top: 0; z-index: 20; box-shadow: 0 6px 12px -10px rgba(16, 24, 56, .45); }
 .ql-container.ql-snow { border-radius: 0 0 8px 8px; }
 
 table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }

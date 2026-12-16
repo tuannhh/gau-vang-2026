@@ -10,7 +10,6 @@ module.exports = {
     db.one('SELECT id, email, display_name AS displayName, role, is_active AS isActive, token_version AS tokenVersion FROM users WHERE id = ?', [id]),
   findById: (id) => db.one(`SELECT ${SAFE_COLS} FROM users WHERE id = ?`, [id]),
   list: () => db.query(`SELECT ${SAFE_COLS} FROM users ORDER BY id`),
-  count: async () => (await db.one('SELECT COUNT(*) AS n FROM users')).n,
   countActiveAdmins: async () => (await db.one("SELECT COUNT(*) AS n FROM users WHERE role='admin' AND is_active=1")).n,
   create: async ({ email, passwordHash, displayName, role }) => {
     const r = await db.query('INSERT INTO users (email, password_hash, display_name, role) VALUES (?,?,?,?)', [email, passwordHash, displayName, role]);

@@ -61,11 +61,3 @@ export function initials(name) {
 
 export const fileSize = (b) => (b > 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.ceil(b / 1024)} KB`);
 
-/** Tên giải trong ô hẹp: ≤3 âm tiết đi liền; dài hơn thì chỉ được xuống dòng giữa 2 cụm (vd "Huy chương / sáng tạo") */
-export function awardLabel(name) {
-  const w = String(name || '').trim().split(/\s+/);
-  if (w.length <= 3) return w.join(NBSP);
-  const pairs = [];
-  for (let i = 0; i < w.length; i += 2) pairs.push(w.slice(i, i + 2).join(NBSP));
-  return pairs.join(' ');
-}
