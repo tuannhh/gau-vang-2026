@@ -23,12 +23,15 @@ function randomKey(bytes = 16) {
 /** Lọc HTML nội dung bài viết theo allowlist — chống XSS khi FE render.
  *  Giữ các định dạng Quill tạo ra (kể cả khi dán từ Word): căn lề, thụt dòng, cỡ chữ, màu chữ, danh sách (bỏ màu nền). */
 const COLOR = [/^#[0-9a-f]{3,8}$/i, /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*(,\s*(0|1|0?\.\d+)\s*)?\)$/i];
+/** Font chọn được trong bộ soạn thảo (khớp EDITOR_FONTS ở admin/app.js và CSS .prose .ql-font-* ở frontend) */
+const FONT_CLASSES = ['montserrat', 'barlow', 'google-sans', 'be-vietnam-pro'].map((f) => `ql-font-${f}`);
 const BLOCK_CLASSES = ['ql-align-center', 'ql-align-right', 'ql-align-justify', 'lead', ...Array.from({ length: 8 }, (_, i) => `ql-indent-${i + 1}`)];
 function cleanHtml(html) {
   return sanitizeHtml(String(html || ''), {
     allowedTags: [
       'p', 'br', 'h2', 'h3', 'h4', 'strong', 'b', 'em', 'i', 'u', 's', 'sub', 'sup', 'blockquote', 'ul', 'ol', 'li',
       'a', 'img', 'figure', 'figcaption', 'hr', 'span', 'iframe', 'pre', 'code',
+      'table', 'thead', 'tbody', 'tr', 'td', 'th',
     ],
     allowedAttributes: {
       a: ['href', 'target', 'rel'],
@@ -37,10 +40,12 @@ function cleanHtml(html) {
       span: ['class', 'style'],
       strong: ['style'], em: ['style'], u: ['style'], s: ['style'],
       p: ['class'], h2: ['class'], h3: ['class'], h4: ['class'], li: ['class', 'data-list'], blockquote: ['class'],
+      td: ['class', 'data-row'], th: ['class'], // data-row: mã dòng của bảng Quill, cần để sửa lại bảng trên CMS
       '*': [],
     },
     allowedClasses: {
-      span: ['ql-size-large', 'ql-size-small', 'ql-size-huge'],
+      span: ['ql-size-large', 'ql-size-small', 'ql-size-huge', ...FONT_CLASSES],
+      td: BLOCK_CLASSES, th: BLOCK_CLASSES,
       p: BLOCK_CLASSES, h2: BLOCK_CLASSES, h3: BLOCK_CLASSES, h4: BLOCK_CLASSES, li: BLOCK_CLASSES, blockquote: BLOCK_CLASSES,
     },
     // Không giữ màu nền: nội dung dán từ trang khác thường kèm nền trắng → hiện thành dải "highlight" trên nền trang

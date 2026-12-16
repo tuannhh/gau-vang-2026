@@ -1,0 +1,16 @@
+/* Font dùng trong bộ soạn thảo bài viết — khớp với font hiển thị trên website (frontend/components/Article.jsx).
+   Trình duyệt chỉ tải file font khi có chữ dùng tới font đó (và chỉ phần ký tự cần, theo unicode-range). */
+@import url('vendor/fonts/inter/wght.css');
+@import url('vendor/fonts/inter/wght-italic.css');
+@import url('vendor/fonts/montserrat/wght.css');
+@import url('vendor/fonts/montserrat/wght-italic.css');
+@import url('vendor/fonts/google-sans/wght.css');
+@import url('vendor/fonts/google-sans/wght-italic.css');
+@import url('vendor/fonts/barlow/400.css');
+@import url('vendor/fonts/barlow/400-italic.css');
+@import url('vendor/fonts/barlow/600.css');
+@import url('vendor/fonts/barlow/700.css');
+@import url('vendor/fonts/be-vietnam-pro/400.css');
+@import url('vendor/fonts/be-vietnam-pro/400-italic.css');
+@import url('vendor/fonts/be-vietnam-pro/600.css');
+@import url('vendor/fonts/be-vietnam-pro/700.css');

@@ -79,6 +79,11 @@
 - CMS: thanh định dạng bài viết bám mép trên khi cuộn (sticky trong `.editor-wrap`, dừng ở cuối vùng soạn). File CMS (`/admin/*`) trả `Cache-Control: no-cache` để sau deploy trình duyệt dùng ngay bản mới (lý do người dùng vẫn thấy "nullnull" sau v13: app.js bị giữ cache 1 giờ).
 - Dọn phần thừa: bỏ ô "Mô tả dưới đồng hồ đếm ngược", "Số mùa giải/Nhãn" (web không dùng); bỏ 8 khoá cài đặt cũ (site_title, event_kicker, event_title, event_intro, stat_*, photo_years) — `getSettings` chỉ trả khoá trong allowlist; bỏ API sửa alt ảnh (PATCH /admin/media/:id) không có giao diện; bỏ `users.count`, class `hl` khỏi sanitizer, CSS `.nowrap/.gold-text/.btn-glass`, hàm `awardLabel`; xoá 8 ảnh cũ trong `frontend/public` (kv/stage, kv/shield, kv/city-band, kv/title-*, brand/hero-stage, brand/logo-misa, brand/pattern-gold).
 
+## 2026-12-16 — Bản v15
+- CMS: thanh soạn thảo làm lại theo mẫu người dùng gửi (nhóm nút có vạch ngăn, menu thả xuống có mũi tên, icon mới): Kiểu đoạn, Font chữ (Inter mặc định, Montserrat, Barlow, Google Sans, Be Vietnam Pro), Cỡ chữ, Màu chữ, B/I/U/S, danh sách, trích dẫn, căn lề, thụt lề, link, ảnh, video, Bảng (lưới chọn số dòng × cột + thêm/xoá dòng, cột, bảng), chèn link file từ thư viện, hoàn tác/làm lại, xoá định dạng. Tooltip/nhãn tiếng Việt.
+- Web: hiển thị font và bảng trong bài.
+- Tài khoản: import danh sách từ Excel kèm file mẫu (xem trước → tạo), `common/xlsx.js` thay cho exceljs.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

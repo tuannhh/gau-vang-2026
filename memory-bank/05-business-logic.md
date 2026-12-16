@@ -41,3 +41,8 @@ Không xoá được nếu file đang dùng làm ảnh bìa/icon/ảnh người 
 ## Lưu bài viết (v12)
 - Ảnh trong nội dung trỏ sang trang khác (dán từ web, AMIS…) được tải về máy chủ và nén khi lưu bài; ảnh không tải được thì giữ link cũ, CMS báo số ảnh đã tải/không tải được và nạp lại nội dung với link mới.
 - Tin liên quan: dán link bài (đầy đủ hoặc `/chuyen-muc/bai`) → `GET /admin/posts/lookup?link=` lấy slug ở đoạn cuối đường dẫn; hoặc tìm theo tiêu đề.
+
+## Import tài khoản từ Excel (v15)
+- File mẫu: sheet "Danh sách" (Email, Tên hiển thị, Vai trò, Mật khẩu; ô Vai trò chọn từ danh sách) + sheet "Hướng dẫn". Đọc sheet đầu tiên, nhận cột theo tên (bỏ dấu, không phân biệt hoa thường), không phụ thuộc thứ tự cột; vai trò nhận "Biên tập viên/Quản trị viên" hoặc editor/admin, trống = editor.
+- Tối đa 200 dòng/file, file ≤ 2 MB, chỉ .xlsx. Kiểm tra cùng quy tắc với form thêm tài khoản (`validators/user.js`); email trùng trong file → lỗi; email đã có → bỏ qua, không sửa tài khoản cũ.
+- Luồng: xem trước (không ghi) → xác nhận → máy chủ kiểm tra lại từ đầu rồi tạo từng dòng (bcrypt 12). Kết quả trả về không chứa mật khẩu.

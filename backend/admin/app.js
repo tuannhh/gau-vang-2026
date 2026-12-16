@@ -263,6 +263,171 @@
     return out;
   }
 
+  /* ---------- Bộ soạn thảo bài viết (Quill) ---------- */
+  /** Font chọn được — khớp FONT_CLASSES (backend/src/common/text.js) và CSS .prose .ql-font-* ở website */
+  const EDITOR_FONTS = [['montserrat', 'Montserrat'], ['barlow', 'Barlow'], ['google-sans', 'Google Sans'], ['be-vietnam-pro', 'Be Vietnam Pro']];
+  const svg = (body) => `<svg viewBox="0 0 24 24">${body}</svg>`;
+  const st = (d) => `<path class="ql-stroke" d="${d}"/>`;
+  const EDITOR_ICONS = {
+    bold: svg(st('M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z')),
+    italic: svg(st('M14 5h-4M14 19h-4M14.5 5l-5 14')),
+    underline: svg(st('M7 4v7a5 5 0 0 0 10 0V4M5 20h14')),
+    strike: svg(st('M5 12h14M16.5 7.5C16 5.8 14.3 5 12 5c-2.6 0-4.3 1.2-4.3 3 0 1.4 1 2.3 2.6 3M8 16.5c.5 1.7 2.2 2.5 4.2 2.5 2.7 0 4.3-1.2 4.3-3 0-.7-.2-1.3-.6-1.8')),
+    list: {
+      ordered: svg(st('M10 6h10M10 12h10M10 18h10') + st('M4 5l1.2-.8V9M3.8 9h2.6M3.8 14.2c.3-.6.9-.9 1.5-.8.8.1 1.2.8.9 1.5L3.8 19h2.8')),
+      bullet: svg(st('M10 6h10M10 12h10M10 18h10') + '<circle class="ql-fill" cx="5" cy="6" r="1.4"/><circle class="ql-fill" cx="5" cy="12" r="1.4"/><circle class="ql-fill" cx="5" cy="18" r="1.4"/>'),
+    },
+    blockquote: svg('<path class="ql-fill" d="M5 17.5 7.4 13H5V7h6v6l-2.4 4.5zm8 0 2.4-4.5H13V7h6v6l-2.4 4.5z"/>'),
+    align: {
+      '': svg(st('M4 6h16M4 10h10M4 14h16M4 18h10')),
+      center: svg(st('M4 6h16M7 10h10M4 14h16M7 18h10')),
+      right: svg(st('M4 6h16M10 10h10M4 14h16M10 18h10')),
+      justify: svg(st('M4 6h16M4 10h16M4 14h16M4 18h16')),
+    },
+    indent: {
+      '+1': svg(st('M11 6h9M11 10h9M11 14h9M4 18h16M4 8l3 3-3 3')),
+      '-1': svg(st('M11 6h9M11 10h9M11 14h9M4 18h16M7 8l-3 3 3 3')),
+    },
+    color: svg(st('M7 15 12 4l5 11M8.8 11h6.4') + '<rect class="ql-color-label ql-fill" x="4" y="18" width="16" height="3" rx="1"/>'),
+    link: svg(st('M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1')),
+    image: svg(st('M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5L20 18') + '<circle class="ql-fill" cx="15.5" cy="9" r="1.6"/>'),
+    video: svg(st('M4 6h16v12H4zM8 6v12M16 6v12M4 10h4M4 14h4M16 10h4M16 14h4') + '<path class="ql-fill" d="M10.5 9.5v5l4-2.5z"/>'),
+    tablemenu: svg(st('M4 5h16v14H4zM4 10h16M4 14.5h16M9.5 10v9M14.5 10v9')),
+    file: svg(st('M3.5 7V5.5a1 1 0 0 1 1-1h4.8l2 2h8.2a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1zM12 10.5v6M9 13.5h6')),
+    undo: svg(st('M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11')),
+    redo: svg(st('M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13')),
+    clean: svg(st('M6 5h12M12 5l-3.5 14M15 14l5 5M20 14l-5 5')),
+  };
+  const EDITOR_TITLES = {
+    header: 'Kiểu đoạn', font: 'Font chữ', size: 'Cỡ chữ', color: 'Màu chữ', bold: 'Đậm (Ctrl+B)', italic: 'Nghiêng (Ctrl+I)',
+    underline: 'Gạch chân (Ctrl+U)', strike: 'Gạch ngang', blockquote: 'Trích dẫn', align: 'Căn lề', link: 'Chèn link (Ctrl+K)',
+    image: 'Chèn ảnh từ thư viện', video: 'Nhúng video YouTube / Vimeo', tablemenu: 'Bảng', file: 'Chèn link file từ thư viện',
+    undo: 'Hoàn tác (Ctrl+Z)', redo: 'Làm lại (Ctrl+Y)', clean: 'Xoá định dạng',
+  };
+  const EDITOR_TOOLBAR = [
+    [{ header: [false, 2, 3] }, { font: [false, ...EDITOR_FONTS.map(([k]) => k)] }],
+    [{ size: ['small', false, 'large', 'huge'] }, { color: [] }],
+    ['bold', 'italic', 'underline', 'strike'],
+    [{ list: 'ordered' }, { list: 'bullet' }, 'blockquote'],
+    [{ align: [] }, { indent: '+1' }, { indent: '-1' }],
+    ['link', 'image', 'video', 'tablemenu', 'file'],
+    ['undo', 'redo', 'clean'],
+  ];
+  let editorReady = false;
+  /** Đăng ký 1 lần: danh sách font + bộ icon (Quill đọc icon lúc dựng thanh công cụ) */
+  function setupEditor() {
+    if (editorReady) return;
+    editorReady = true;
+    const Font = window.Quill.import('formats/font');
+    Font.whitelist = EDITOR_FONTS.map(([k]) => k);
+    window.Quill.register(Font, true);
+    const icons = window.Quill.import('ui/icons');
+    for (const [k, v] of Object.entries(EDITOR_ICONS)) icons[k] = typeof v === 'object' ? { ...icons[k], ...v } : v;
+  }
+
+  /** Menu "Bảng": lưới chọn số dòng × cột để chèn, và các thao tác thêm/xoá khi con trỏ đang trong bảng */
+  function openTableMenu(quill, button) {
+    const old = document.querySelector('.tbl-pop');
+    if (old) { old.remove(); if (old.dataset.owner === 'open') return; }
+    const table = quill.getModule('table');
+    const inTable = !!table.getTable(quill.getSelection(true))[0];
+    const close = () => { pop.remove(); document.removeEventListener('mousedown', outside, true); document.removeEventListener('keydown', onKey, true); };
+    const outside = (e) => { if (!pop.contains(e.target) && !button.contains(e.target)) close(); };
+    const onKey = (e) => { if (e.key === 'Escape') { close(); quill.focus(); } };
+    const run = (fn) => { close(); quill.focus(); fn(); };
+    // Chèn bảng xuống dòng mới ngay dưới đoạn đang đứng (không biến đoạn đang có chữ thành ô đầu tiên của bảng)
+    const insert = (rows, cols) => {
+      const [line] = quill.getLine(quill.getSelection(true).index);
+      if (line && line.length() > 1) {
+        const at = quill.getIndex(line) + line.length();
+        quill.insertText(at, '\n', 'user');
+        quill.setSelection(at, 0, 'silent');
+      }
+      table.insertTable(rows, cols);
+    };
+    const hint = h('div', { class: 'tbl-hint' }, inTable ? 'Đang ở trong bảng — không chèn bảng lồng nhau' : 'Chèn bảng');
+    const N = 8;
+    const cells = [];
+    const grid = h('div', { class: `tbl-grid${inTable ? ' off' : ''}`, onmouseleave: () => { if (!inTable) { cells.forEach((c) => c.classList.remove('on')); hint.textContent = 'Chèn bảng'; } } });
+    for (let r = 1; r <= N; r++) {
+      for (let c = 1; c <= N; c++) {
+        const cell = h('button', {
+          type: 'button', 'aria-label': `Chèn bảng ${r} dòng, ${c} cột`, disabled: inTable,
+          onmouseenter: () => { cells.forEach((x) => x.classList.toggle('on', x.r <= r && x.c <= c)); hint.textContent = `${r} dòng × ${c} cột`; },
+          onfocus: () => { cells.forEach((x) => x.classList.toggle('on', x.r <= r && x.c <= c)); hint.textContent = `${r} dòng × ${c} cột`; },
+          onclick: () => run(() => insert(r, c)),
+        });
+        cell.r = r; cell.c = c;
+        cells.push(cell);
+        grid.append(cell);
+      }
+    }
+    const ACTIONS = [['Thêm dòng phía trên', 'insertRowAbove'], ['Thêm dòng phía dưới', 'insertRowBelow'], ['Thêm cột bên trái', 'insertColumnLeft'],
+      ['Thêm cột bên phải', 'insertColumnRight'], ['Xoá dòng', 'deleteRow'], ['Xoá cột', 'deleteColumn'], ['Xoá bảng', 'deleteTable']];
+    const pop = h('div', { class: 'tbl-pop', role: 'menu', onmousedown: (e) => e.preventDefault() },
+      hint, grid,
+      h('div', { class: 'tbl-actions' }, ...ACTIONS.map(([label, fn]) => h('button', {
+        type: 'button', class: fn.startsWith('delete') ? 'danger' : '', disabled: !inTable,
+        title: inTable ? '' : 'Đặt con trỏ vào một ô của bảng trước', onclick: () => run(() => table[fn]()),
+      }, label))));
+    pop.dataset.owner = 'open';
+    const bar = button.closest('.ql-toolbar');
+    bar.append(pop);
+    pop.style.left = `${Math.max(0, Math.min(button.offsetLeft, bar.clientWidth - pop.offsetWidth - 4))}px`;
+    pop.style.top = `${button.offsetTop + button.offsetHeight + 6}px`;
+    document.addEventListener('mousedown', outside, true);
+    document.addEventListener('keydown', onKey, true);
+  }
+
+  /** Dựng bộ soạn thảo bài viết với thanh công cụ đầy đủ */
+  /** Dựng bộ soạn thảo bài viết với thanh công cụ đầy đủ */
+  function createPostEditor(editorEl) {
+    setupEditor();
+    const quill = new window.Quill(editorEl, {
+      theme: 'snow',
+      placeholder: 'Nội dung bài viết…',
+      modules: {
+        table: true,
+        history: { delay: 600, maxStack: 200, userOnly: true },
+        toolbar: {
+          container: EDITOR_TOOLBAR,
+          handlers: {
+            image: () => mediaPicker({ onPick: ([m]) => { const r = quill.getSelection(true); quill.insertEmbed(r.index, 'image', m.url, 'user'); quill.setSelection(r.index + 1, 0, 'user'); } }),
+            file: () => mediaPicker({
+              imagesOnly: false,
+              onPick: ([m]) => {
+                const r = quill.getSelection(true);
+                if (r.length) { quill.formatText(r.index, r.length, 'link', m.url, 'user'); return; } // đang bôi đen chữ → gắn link vào chữ đó
+                const label = m.originalName || 'Tải file';
+                quill.insertText(r.index, label, { link: m.url }, 'user');
+                quill.setSelection(r.index + label.length, 0, 'user');
+              },
+            }),
+            tablemenu() { openTableMenu(quill, this.container.querySelector('button.ql-tablemenu')); },
+            undo: () => quill.history.undo(),
+            redo: () => quill.history.redo(),
+          },
+        },
+      },
+    });
+    const bar = quill.getModule('toolbar').container;
+    // Tooltip tiếng Việt cho nút và menu thả xuống (cũng là tên đọc cho trình đọc màn hình)
+    for (const el of bar.querySelectorAll('button, .ql-picker')) {
+      const key = [...el.classList].find((c) => c.startsWith('ql-') && !['ql-picker', 'ql-color-picker', 'ql-icon-picker', 'ql-active', 'ql-expanded'].includes(c))?.slice(3);
+      let title = EDITOR_TITLES[key];
+      if (key === 'list') title = el.value === 'ordered' ? 'Danh sách đánh số' : 'Danh sách gạch đầu dòng';
+      if (key === 'indent') title = el.value === '+1' ? 'Tăng thụt lề' : 'Giảm thụt lề';
+      if (title) { el.title = title; if (el.tagName === 'BUTTON') el.setAttribute('aria-label', title); else el.querySelector('.ql-picker-label')?.setAttribute('aria-label', title); }
+    }
+    bar.querySelector('button.ql-tablemenu')?.setAttribute('aria-haspopup', 'menu');
+    // Hoàn tác / làm lại mờ đi khi không còn bước nào
+    const undoBtn = bar.querySelector('button.ql-undo');
+    const redoBtn = bar.querySelector('button.ql-redo');
+    const syncHistory = () => { undoBtn.disabled = !quill.history.stack.undo.length; redoBtn.disabled = !quill.history.stack.redo.length; };
+    quill.on('text-change', () => setTimeout(syncHistory));
+    return { quill, syncHistory };
+  }
+
   function attachSmartPaste(quill) {
     quill.root.addEventListener('paste', async (e) => {
       const cd = e.clipboardData;
@@ -800,7 +965,72 @@
         });
         openModal(form);
       }
-      view.replaceChildren(h('div', { class: 'toolbar' }, h('h1', {}, 'Tài khoản quản trị'), h('button', { class: 'btn btn-primary', onclick: () => userForm() }, '+ Thêm tài khoản')),
+      // Tải file mẫu: gọi API kèm header chống CSRF rồi lưu file (thẻ <a href> thường không gửi được header)
+      async function downloadTemplate(btn) {
+        await busy(btn, async () => {
+          const res = await fetch(`${API}/admin/users/import-template`, { headers: { 'X-Requested-With': 'gauvang-admin' }, credentials: 'same-origin' });
+          if (res.status === 401) { showLogin(); throw new Error('Cần đăng nhập lại'); }
+          if (!res.ok) throw new Error(`Không tải được file mẫu (lỗi ${res.status})`);
+          const url = URL.createObjectURL(await res.blob());
+          const a = h('a', { href: url, download: 'mau-import-tai-khoan.xlsx' });
+          document.body.append(a); a.click(); a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 2000);
+        });
+      }
+      function importForm() {
+        let file = null;
+        const STATUS = { ok: ['Sẽ tạo', 'ok'], created: ['Đã tạo', 'ok'], exists: ['Bỏ qua', 'gold'], error: ['Lỗi', 'err'] };
+        const input = h('input', { type: 'file', accept: '.xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+        const result = h('div', { class: 'import-result' });
+        const runBtn = h('button', { class: 'btn btn-primary', type: 'button', disabled: true }, 'Tạo tài khoản');
+        const show = (d, done) => {
+          const parts = done
+            ? [`Đã tạo ${d.created} tài khoản`, d.exists ? `bỏ qua ${d.exists} email đã có` : '', d.errors ? `${d.errors} dòng lỗi` : '']
+            : [`${d.total} dòng: ${d.ok} sẽ được tạo`, d.exists ? `${d.exists} email đã có (bỏ qua)` : '', d.errors ? `${d.errors} dòng lỗi (bỏ qua — sửa trong file rồi chọn lại)` : ''];
+          fill(result,
+            h('p', { class: `import-sum${d.errors ? ' has-err' : ''}` }, parts.filter(Boolean).join(' · ')),
+            h('div', { class: 'import-table' }, h('table', {},
+              h('thead', {}, h('tr', {}, ...['Dòng', 'Email', 'Tên hiển thị', 'Vai trò', 'Kết quả'].map((t) => h('th', {}, t)))),
+              h('tbody', {}, ...d.rows.map((r) => h('tr', {},
+                h('td', {}, String(r.row)), h('td', {}, r.email || '—'), h('td', {}, r.displayName || '—'),
+                h('td', {}, r.role === 'admin' ? 'Quản trị viên' : r.role === 'editor' ? 'Biên tập viên' : '—'),
+                h('td', {}, h('span', { class: `badge ${STATUS[r.status][1]}` }, STATUS[r.status][0]), r.message && r.status !== 'created' && r.status !== 'ok' ? h('div', { class: 'muted import-msg' }, r.message) : null)))))));
+          runBtn.disabled = done || !d.ok;
+          runBtn.textContent = done ? 'Đã import' : `Tạo ${d.ok} tài khoản`;
+        };
+        const send = (path) => { const fd = new FormData(); fd.append('file', file); return api(path, { method: 'POST', form: fd }); };
+        input.addEventListener('change', () => {
+          file = input.files[0] || null;
+          runBtn.disabled = true; runBtn.textContent = 'Tạo tài khoản';
+          if (!file) { fill(result); return; }
+          fill(result, h('p', { class: 'muted' }, 'Đang kiểm tra file…'));
+          busy(input, async () => {
+            try { show((await send('/admin/users/import/preview')).data, false); } catch (e) { fill(result); throw e; }
+          });
+        });
+        runBtn.addEventListener('click', () => busy(runBtn, async () => {
+          if (!confirmBox(`Tạo ${runBtn.textContent.replace(/\D+/g, '')} tài khoản mới từ file "${file.name}"?`)) return;
+          const { data } = await send('/admin/users/import');
+          show(data, true);
+          toast(`Đã tạo ${data.created} tài khoản`);
+          routes.users();
+        }));
+        openModal(h('div', { class: 'form import-form' },
+          h('h2', {}, 'Import tài khoản từ Excel'),
+          h('ol', { class: 'import-steps' },
+            h('li', {}, 'Tải ', h('button', { class: 'link-btn', type: 'button', onclick: (e) => downloadTemplate(e.currentTarget) }, 'file Excel mẫu'), ', điền Email, Tên hiển thị, Vai trò, Mật khẩu (tối thiểu 10 ký tự).'),
+            h('li', {}, 'Chọn file đã điền — hệ thống kiểm tra từng dòng, chưa tạo gì.'),
+            h('li', {}, 'Xem kết quả rồi bấm Tạo. Email đã có tài khoản sẽ được bỏ qua, không bị sửa.')),
+          h('label', {}, 'File Excel (.xlsx, tối đa 200 tài khoản)', input),
+          result,
+          h('p', { class: 'muted import-note' }, 'File có chứa mật khẩu — xoá file sau khi import xong.'),
+          h('div', { class: 'modal-actions' }, h('button', { class: 'btn', type: 'button', onclick: closeModal }, 'Đóng'), runBtn)));
+      }
+      view.replaceChildren(h('div', { class: 'toolbar' }, h('h1', {}, 'Tài khoản quản trị'),
+        h('div', { class: 'filters' },
+          h('button', { class: 'btn', onclick: (e) => downloadTemplate(e.currentTarget) }, 'Tải file mẫu'),
+          h('button', { class: 'btn', onclick: () => importForm() }, 'Import từ Excel'),
+          h('button', { class: 'btn btn-primary', onclick: () => userForm() }, '+ Thêm tài khoản'))),
         h('table', {}, h('thead', {}, h('tr', {}, ...['Tên', 'Email', 'Vai trò', 'Trạng thái', 'Đăng nhập gần nhất', ''].map((t) => h('th', {}, t)))),
           h('tbody', {}, ...data.map((u) => h('tr', {}, h('td', {}, u.displayName), h('td', {}, u.email), h('td', {}, u.role === 'admin' ? 'Quản trị viên' : 'Biên tập viên'),
             h('td', {}, u.isActive ? h('span', { class: 'badge ok' }, 'Hoạt động') : h('span', { class: 'badge' }, 'Đã khoá')), h('td', {}, fmtDate(u.lastLoginAt)),
@@ -915,17 +1145,9 @@
     const form = h('form', { class: 'editor-layout' }, h('div', { class: 'grid' }, title, excerpt, pasteHint, h('div', { class: 'editor-wrap' }, editorEl), relatedBox.el), side);
     view.replaceChildren(h('div', { class: 'toolbar' }, h('h1', {}, id ? 'Sửa bài viết' : 'Viết bài mới'), h('a', { class: 'btn', href: '#/posts' }, '← Danh sách')), form);
 
-    const quill = new window.Quill(editorEl, {
-      theme: 'snow',
-      placeholder: 'Nội dung bài viết…',
-      modules: {
-        toolbar: {
-          container: [[{ header: [2, 3, false] }], ['bold', 'italic', 'underline', 'strike'], [{ color: [] }], ['blockquote', { list: 'ordered' }, { list: 'bullet' }, { indent: '-1' }, { indent: '+1' }], [{ align: [] }], ['link', 'image', 'video'], ['clean']],
-          handlers: { image: () => mediaPicker({ onPick: ([m]) => { const r = quill.getSelection(true); quill.insertEmbed(r.index, 'image', m.url, 'user'); } }) },
-        },
-      },
-    });
+    const { quill, syncHistory } = createPostEditor(editorEl);
     if (p.contentHtml) quill.clipboard.dangerouslyPasteHTML(p.contentHtml); // HTML đã được server lọc allowlist khi lưu
+    syncHistory();
     attachSmartPaste(quill);
     // Dán từ trang khác: bỏ màu nền của chữ (thường là nền trắng, hiện thành dải "highlight")
     quill.clipboard.addMatcher(Node.ELEMENT_NODE, (node, delta) => {

@@ -63,7 +63,7 @@ function auditTrail(entity) {
   return (req, res, next) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
     res.on('finish', () => {
-      if (res.statusCode >= 400) return;
+      if (res.statusCode >= 400 || res.locals.skipAudit) return;
       const action = { POST: 'create', PUT: 'update', PATCH: 'update', DELETE: 'delete' }[req.method] || req.method;
       const entityId = req.params.id || res.locals.createdId || null;
       audit.write(req.user?.id, action, entity, entityId, req.ip).catch((e) => log.warn('audit lỗi', { error: e.message }));

@@ -611,6 +611,16 @@ button { font: inherit; color: inherit; }
 .prose li[data-list="bullet"] { list-style-type: disc; }
 .prose img { height: auto; margin-inline: auto; }
 .prose .ql-size-large { font-size: 1.25em; } .prose .ql-size-small { font-size: .85em; } .prose .ql-size-huge { font-size: 1.6em; }
+/* Font chọn trong CMS (khớp EDITOR_FONTS ở CMS, file font nạp trong components/Article.jsx) */
+.prose .ql-font-montserrat { font-family: 'Montserrat Variable', 'Inter', sans-serif; }
+.prose .ql-font-barlow { font-family: 'Barlow', 'Inter', sans-serif; }
+.prose .ql-font-google-sans { font-family: 'Google Sans Variable', 'Inter', sans-serif; }
+.prose .ql-font-be-vietnam-pro { font-family: 'Be Vietnam Pro', 'Inter', sans-serif; }
+/* Bảng trong bài: bảng rộng thì cuộn ngang trong khung (không tràn trang trên điện thoại) */
+.prose table { display: block; width: max-content; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: .95em; line-height: 1.6; }
+.prose td, .prose th { border: 1px solid var(--paper-2); padding: 10px 14px; vertical-align: top; min-width: 7em; background: var(--white); }
+.prose th { font-weight: 700; }
+.prose tr:nth-child(even) td { background: color-mix(in srgb, var(--white) 70%, var(--paper-2)); }
 .video-embed { aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #000; margin-bottom: 28px; }
 .video-embed iframe { width: 100%; height: 100%; border: 0; }
 .attachments { margin-top: 36px; padding: 20px 22px; border-radius: 16px; background: var(--white); border: 1px solid var(--paper-2); }

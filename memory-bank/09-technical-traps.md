@@ -26,3 +26,8 @@
 | `next dev` báo ENOENT đường dẫn bị lặp 2 lần | Truyền thư mục dự án làm tham số trong khi cwd khác | Chạy `next dev` với cwd là `frontend/` |
 | sharp trên Alpine | Cần bản prebuilt linuxmusl | Giữ `package-lock.json` có các gói `@img/sharp-linuxmusl-*` |
 | Cloud Run: BE không khởi động, `Cannot find module './storage'` | `.gcloudignore` ghi `storage` (không có `/`) nên gcloud bỏ cả `src/storage`; `.dockerignore` thì chỉ bỏ ở gốc | Ghi `/storage`, `/node_modules`, `/test` (neo ở gốc) |
+
+## CMS: thanh công cụ Quill (v15)
+- Kiểu nút của thanh công cụ phải viết `.ql-formats > button`: menu Bảng (`.tbl-pop`) nằm trong thanh công cụ (để bám theo khi cuộn) nên selector `.ql-toolbar button` áp nhầm vào các nút của menu; Quill snow cũng có `.ql-snow.ql-toolbar button {float; width; border:none}` → menu phải tự ghi đè.
+- `table.insertTable()` biến dòng đang đứng thành ô đầu bảng → CMS chèn dòng trống bên dưới trước khi chèn bảng; không cho chèn bảng lồng.
+- Font CMS tự host qua `/admin/vendor/fonts/<tên>` (gói @fontsource trong backend) — trình duyệt chặn font khác origin nếu không có CORS, nên không nhúng từ domain khác.

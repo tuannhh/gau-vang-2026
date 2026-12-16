@@ -68,7 +68,7 @@ label .hint { font-weight: 400; color: var(--muted); font-size: 12px; }
 .editor-layout aside { position: sticky; top: 16px; display: grid; gap: 14px; }
 #editor { min-height: 420px; background: #fff; font-size: 16px; }
 .ql-toolbar.ql-snow, .ql-container.ql-snow { border-color: var(--line); }
-.ql-toolbar.ql-snow { border-radius: 8px 8px 0 0; background: #fafbfd; }
+.ql-toolbar.ql-snow { border-radius: 8px 8px 0 0; background: #fff; }
 /* Thanh định dạng bám mép trên màn hình khi cuộn xuống nội dung dài — không phải kéo lên đầu bài để định dạng, chèn link.
    Bọc trong .editor-wrap (thanh + vùng soạn) để thanh dừng ở cuối nội dung, không đè lên khối Tin liên quan bên dưới. */
 .ql-toolbar.ql-snow { position: sticky; top: 0; z-index: 20; box-shadow: 0 6px 12px -10px rgba(16, 24, 56, .45); }
@@ -139,3 +139,122 @@ td.actions { white-space: nowrap; text-align: right; }
 .rel-hit { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fafbfd; cursor: pointer; font: inherit; color: inherit; }
 .rel-hit:hover { border-color: #9fb0e6; background: #f1f4ff; }
 .rel-hit b { font-size: 13px; color: #1d4ed8; white-space: nowrap; }
+
+/* ---------- Thanh công cụ bộ soạn thảo bài viết ---------- */
+.editor-wrap { --tb-ink: #3a4256; --tb-hover: #eef1f7; --tb-active: #1a56db; }
+.editor-wrap .ql-toolbar.ql-snow { display: flex; flex-wrap: wrap; align-items: center; row-gap: 4px; padding: 6px 6px; font-family: inherit; }
+.editor-wrap .ql-toolbar.ql-snow .ql-formats { display: inline-flex; align-items: center; gap: 2px; margin: 0; padding: 0 6px; border-right: 1px solid var(--line); }
+.editor-wrap .ql-toolbar.ql-snow .ql-formats:last-of-type { border-right: 0; }
+.editor-wrap .ql-snow.ql-toolbar .ql-formats > button { float: none; width: 34px; height: 34px; padding: 7px; border-radius: 7px; display: inline-grid; place-items: center; }
+.editor-wrap .ql-snow.ql-toolbar .ql-formats > button svg { width: 20px; height: 20px; float: none; }
+.editor-wrap .ql-snow .ql-stroke { stroke: var(--tb-ink); stroke-width: 1.8; }
+.editor-wrap .ql-snow .ql-fill, .editor-wrap .ql-snow .ql-stroke.ql-fill { fill: var(--tb-ink); }
+.editor-wrap .ql-snow.ql-toolbar .ql-formats > button:hover, .editor-wrap .ql-snow.ql-toolbar .ql-formats > button:focus-visible,
+.editor-wrap .ql-snow.ql-toolbar .ql-picker-label:hover { background: var(--tb-hover); }
+.editor-wrap .ql-snow.ql-toolbar .ql-formats > button:focus { outline: none; }
+.editor-wrap .ql-snow.ql-toolbar .ql-formats > button:focus-visible, .editor-wrap .ql-snow.ql-toolbar .ql-picker-label:focus-visible { outline: 2px solid var(--tb-active); outline-offset: 1px; }
+.editor-wrap .ql-snow.ql-toolbar .ql-formats > button.ql-active { background: #e3ebfd; }
+.editor-wrap .ql-snow.ql-toolbar .ql-formats > button:hover .ql-stroke, .editor-wrap .ql-snow.ql-toolbar .ql-formats > button.ql-active .ql-stroke,
+.editor-wrap .ql-snow.ql-toolbar .ql-picker-label:hover .ql-stroke, .editor-wrap .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-stroke { stroke: var(--tb-active); }
+.editor-wrap .ql-snow.ql-toolbar .ql-formats > button:hover .ql-fill, .editor-wrap .ql-snow.ql-toolbar .ql-formats > button.ql-active .ql-fill,
+.editor-wrap .ql-snow.ql-toolbar .ql-picker-label:hover .ql-fill, .editor-wrap .ql-snow.ql-toolbar .ql-picker-label.ql-active .ql-fill { fill: var(--tb-active); }
+.editor-wrap .ql-snow.ql-toolbar .ql-formats > button:disabled { opacity: .35; cursor: default; background: none; }
+.editor-wrap .ql-snow.ql-toolbar .ql-formats > button:disabled .ql-stroke { stroke: var(--tb-ink); }
+
+/* Menu thả xuống: chữ + mũi tên ⌄ (thay mũi tên kép mặc định) */
+.editor-wrap .ql-snow .ql-picker { float: none; height: 34px; font-size: 14px; font-weight: 500; color: var(--tb-ink); }
+.editor-wrap .ql-snow .ql-picker-label { display: inline-flex; align-items: center; gap: 4px; height: 34px; padding: 0 24px 0 9px; border-radius: 7px; border: 0 !important; position: relative; }
+.editor-wrap .ql-snow .ql-picker-label::before { line-height: 1; }
+.editor-wrap .ql-snow .ql-picker:not(.ql-color-picker):not(.ql-icon-picker) .ql-picker-label > svg { display: none; }
+.editor-wrap .ql-snow .ql-picker-label::after { content: ''; position: absolute; right: 6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+  background: no-repeat center / 12px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%233a4256' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.editor-wrap .ql-snow .ql-picker.ql-expanded .ql-picker-label { color: var(--tb-active); background: var(--tb-hover); }
+.editor-wrap .ql-snow .ql-picker-options { border: 1px solid var(--line) !important; border-radius: 10px; padding: 6px; box-shadow: 0 12px 30px rgba(16, 24, 56, .16) !important; z-index: 30 !important; margin-top: 4px !important; }
+.editor-wrap .ql-snow .ql-picker:not(.ql-color-picker):not(.ql-icon-picker) .ql-picker-item { padding: 7px 10px; border-radius: 6px; }
+.editor-wrap .ql-snow .ql-picker-item:hover { background: var(--tb-hover); }
+.editor-wrap .ql-snow .ql-picker.ql-header { width: 132px; }
+.editor-wrap .ql-snow .ql-picker.ql-font { width: 152px; }
+.editor-wrap .ql-snow .ql-icon-picker, .editor-wrap .ql-snow .ql-color-picker { width: 50px; }
+.editor-wrap .ql-snow .ql-icon-picker .ql-picker-label, .editor-wrap .ql-snow .ql-color-picker .ql-picker-label { padding: 0 20px 0 7px; }
+.editor-wrap .ql-snow .ql-icon-picker .ql-picker-label svg, .editor-wrap .ql-snow .ql-color-picker .ql-picker-label svg { position: static; width: 20px; height: 20px; }
+.editor-wrap .ql-snow .ql-icon-picker .ql-picker-item { width: 34px; height: 32px; padding: 6px; border-radius: 6px; }
+.editor-wrap .ql-snow .ql-icon-picker .ql-picker-options { display: none; }
+.editor-wrap .ql-snow .ql-icon-picker.ql-expanded .ql-picker-options { display: flex; gap: 2px; padding: 4px; }
+.editor-wrap .ql-snow .ql-color-picker .ql-picker-options { width: 176px; padding: 6px; }
+.editor-wrap .ql-snow .ql-color-picker .ql-picker-item { width: 18px; height: 18px; border-radius: 4px; }
+
+/* Nhãn tiếng Việt cho các menu */
+.editor-wrap .ql-snow .ql-picker.ql-header .ql-picker-label::before, .editor-wrap .ql-snow .ql-picker.ql-header .ql-picker-item::before { content: 'Đoạn văn'; }
+.editor-wrap .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="2"]::before, .editor-wrap .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before { content: 'Tiêu đề lớn'; }
+.editor-wrap .ql-snow .ql-picker.ql-header .ql-picker-label[data-value="3"]::before, .editor-wrap .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before { content: 'Tiêu đề nhỏ'; }
+.editor-wrap .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="2"]::before { font-size: 1.3em; font-weight: 700; }
+.editor-wrap .ql-snow .ql-picker.ql-header .ql-picker-item[data-value="3"]::before { font-size: 1.12em; font-weight: 700; }
+.editor-wrap .ql-snow .ql-picker.ql-font .ql-picker-label::before, .editor-wrap .ql-snow .ql-picker.ql-font .ql-picker-item::before { content: 'Inter (mặc định)'; font-family: 'Inter Variable', sans-serif; }
+.editor-wrap .ql-snow .ql-picker.ql-font [data-value="montserrat"]::before { content: 'Montserrat'; font-family: 'Montserrat Variable', sans-serif; }
+.editor-wrap .ql-snow .ql-picker.ql-font [data-value="barlow"]::before { content: 'Barlow'; font-family: 'Barlow', sans-serif; }
+.editor-wrap .ql-snow .ql-picker.ql-font [data-value="google-sans"]::before { content: 'Google Sans'; font-family: 'Google Sans Variable', sans-serif; }
+.editor-wrap .ql-snow .ql-picker.ql-font [data-value="be-vietnam-pro"]::before { content: 'Be Vietnam Pro'; font-family: 'Be Vietnam Pro', sans-serif; }
+.editor-wrap .ql-snow .ql-picker.ql-font .ql-picker-label::before { font-family: inherit !important; }
+/* Cỡ chữ: nút là biểu tượng A↕ (như mẫu), danh sách hiện tên cỡ */
+.editor-wrap .ql-snow .ql-picker.ql-size { width: 54px; }
+.editor-wrap .ql-snow .ql-picker.ql-size .ql-picker-label { padding: 0 20px 0 7px; }
+.editor-wrap .ql-snow .ql-picker.ql-size .ql-picker-label::before { content: '' !important; width: 20px; height: 20px;
+  background: no-repeat center / 20px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233a4256' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 18 8.5 5 14 18M5.2 13h6.6M18.5 4v16M16 6.5 18.5 4 21 6.5M16 17.5l2.5 2.5 2.5-2.5'/%3E%3C/svg%3E"); }
+.editor-wrap .ql-snow .ql-picker.ql-size .ql-picker-options { min-width: 120px; }
+.editor-wrap .ql-snow .ql-picker.ql-size .ql-picker-item::before { content: 'Thường'; }
+.editor-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="small"]::before { content: 'Nhỏ'; font-size: 12px; }
+.editor-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="large"]::before { content: 'Lớn'; font-size: 18px; }
+.editor-wrap .ql-snow .ql-picker.ql-size .ql-picker-item[data-value="huge"]::before { content: 'Rất lớn'; font-size: 24px; }
+
+/* Ô nhập link / video (tooltip của Quill) */
+.editor-wrap .ql-snow .ql-tooltip { border-radius: 10px; border-color: var(--line); box-shadow: 0 12px 30px rgba(16, 24, 56, .16); padding: 8px 12px; z-index: 25; }
+.editor-wrap .ql-snow .ql-tooltip::before { content: 'Mở link:'; }
+.editor-wrap .ql-snow .ql-tooltip[data-mode=link]::before { content: 'Nhập link:'; }
+.editor-wrap .ql-snow .ql-tooltip[data-mode=video]::before { content: 'Link YouTube/Vimeo:'; }
+.editor-wrap .ql-snow .ql-tooltip input[type=text] { width: 260px; border-radius: 6px; border-color: var(--line); }
+.editor-wrap .ql-snow .ql-tooltip a.ql-action::after { content: 'Sửa'; }
+.editor-wrap .ql-snow .ql-tooltip.ql-editing a.ql-action::after { content: 'Lưu'; }
+.editor-wrap .ql-snow .ql-tooltip a.ql-remove::before { content: 'Gỡ link'; }
+
+/* Vùng soạn: font và bảng giống trên website */
+.editor-wrap .ql-editor { font-family: 'Inter Variable', 'Inter', system-ui, sans-serif; font-size: 16px; line-height: 1.7; }
+.editor-wrap .ql-editor .ql-font-montserrat { font-family: 'Montserrat Variable', sans-serif; }
+.editor-wrap .ql-editor .ql-font-barlow { font-family: 'Barlow', sans-serif; }
+.editor-wrap .ql-editor .ql-font-google-sans { font-family: 'Google Sans Variable', sans-serif; }
+.editor-wrap .ql-editor .ql-font-be-vietnam-pro { font-family: 'Be Vietnam Pro', sans-serif; }
+.editor-wrap .ql-editor table { margin: 10px 0; }
+.editor-wrap .ql-editor td { border: 1px solid #c9cfdc; padding: 6px 10px; vertical-align: top; }
+
+/* Menu Bảng (nằm trong thanh công cụ để bám theo khi cuộn → chặn kiểu nút mặc định của Quill) */
+.ql-snow.ql-toolbar .tbl-pop button { float: none; width: auto; height: auto; padding: 0; color: inherit; }
+.ql-snow.ql-toolbar .tbl-pop .tbl-grid button { width: 100%; height: auto; aspect-ratio: 1; border: 1px solid #d5dae5; background: #fff; }
+.ql-snow.ql-toolbar .tbl-pop .tbl-grid button.on { background: #dbe6fd; border-color: #1a56db; }
+.ql-snow.ql-toolbar .tbl-pop .tbl-actions button { padding: 7px 8px; }
+.ql-snow.ql-toolbar .tbl-pop .tbl-actions button.danger { color: var(--red); }
+.ql-snow.ql-toolbar .tbl-pop .tbl-actions button:disabled { color: #a6adbd; }
+.tbl-pop { position: absolute; z-index: 40; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 10px; box-shadow: 0 16px 36px rgba(16, 24, 56, .18); width: 232px; }
+.tbl-hint { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+.tbl-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 3px; }
+.tbl-grid button { aspect-ratio: 1; border: 1px solid #d5dae5; border-radius: 3px; background: #fff; padding: 0; cursor: pointer; }
+.tbl-grid button.on { background: #dbe6fd; border-color: #1a56db; }
+.tbl-grid.off button { opacity: .35; cursor: default; }
+.tbl-actions { display: grid; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); }
+.tbl-actions button { text-align: left; border: 0; background: none; padding: 7px 8px; border-radius: 6px; font: inherit; font-size: 13px; color: var(--text); cursor: pointer; }
+.tbl-actions button:hover:not(:disabled) { background: var(--tb-hover, #eef1f7); }
+.tbl-actions button.danger { color: var(--red); }
+.tbl-actions button:disabled { color: #a6adbd; cursor: default; }
+
+/* Import tài khoản từ Excel */
+.badge.err { background: #fde8e6; color: var(--red); }
+.import-form { width: min(860px, 100%); }
+.import-steps { margin: 0; padding-left: 20px; display: grid; gap: 4px; color: var(--text); line-height: 1.5; }
+.link-btn { border: 0; background: none; padding: 0; font: inherit; color: #1a56db; text-decoration: underline; cursor: pointer; }
+.link-btn:disabled { opacity: .5; cursor: wait; }
+.import-sum { margin: 4px 0 8px; font-weight: 600; color: var(--ok); }
+.import-sum.has-err { color: #8c5a1a; }
+.import-table { max-height: 46vh; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+.import-table table { border: 0; border-radius: 0; }
+.import-table thead th { position: sticky; top: 0; background: #f7f8fb; z-index: 1; }
+.import-msg { font-size: 12px; margin-top: 3px; white-space: normal; }
+.import-note { font-size: 12px; margin: 8px 0 0; }
+

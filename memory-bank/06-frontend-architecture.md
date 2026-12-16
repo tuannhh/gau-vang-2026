@@ -90,3 +90,8 @@ SPA HTML/JS thuần ở `/admin`: đăng nhập, tổng quan, bài viết, chuy�
 - `components/ArticleLightbox.jsx`: ảnh có bề rộng gốc > 1.15 × khung hiển thị được gắn class `zoomable` (con trỏ kính lúp, Enter/Space mở). Popup nền mờ, ← → chuyển ảnh, Esc/bấm nền đóng, trả focus về ảnh.
 - Banner `.page-hero` (trang bài, tin tức, Gấu vàng): quầng sáng vàng + khiên `shield-v2.webp` mờ (opacity .16, xoay 10°, trôi nhẹ) bên phải. Tiêu đề vàng gradient: `line-height` phải bằng chu kỳ nền 1.2em, lệch là dòng dưới đổi tông.
 - `devIndicators: false`: ẩn nút "N" của Next khi chạy dev.
+
+## Font và bảng trong bài viết (v15)
+- CMS cho chọn font cho đoạn chữ: Montserrat, Barlow, Google Sans, Be Vietnam Pro (mặc định Inter) → class `ql-font-<tên>`; bảng Quill 2 (`<table><tbody><tr><td data-row>`).
+- `components/Article.jsx` import CSS @fontsource của 4 font (chỉ trang bài viết; file font tải khi có chữ dùng). CSS `.prose .ql-font-*` và `.prose table` (cuộn ngang khi rộng) trong `globals.css`.
+- Danh sách font phải khớp 3 nơi: `EDITOR_FONTS` (admin/app.js), `FONT_CLASSES` (backend common/text.js), CSS `.prose .ql-font-*`.

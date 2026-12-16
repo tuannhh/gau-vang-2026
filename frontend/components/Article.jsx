@@ -8,6 +8,19 @@ import { categoryHref } from '@/components/NewsListing';
 import ShareFacebook from '@/components/ShareFacebook';
 import ArticleLightbox from '@/components/ArticleLightbox';
 import { imgProps, optimizeProseHtml } from '@/lib/img';
+// Font người soạn chọn trong CMS (class ql-font-*) — chỉ nạp ở trang bài viết; trình duyệt chỉ tải file font khi có chữ dùng tới.
+import '@fontsource-variable/montserrat/wght.css';
+import '@fontsource-variable/montserrat/wght-italic.css';
+import '@fontsource-variable/google-sans/wght.css';
+import '@fontsource-variable/google-sans/wght-italic.css';
+import '@fontsource/barlow/400.css';
+import '@fontsource/barlow/400-italic.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow/700.css';
+import '@fontsource/be-vietnam-pro/400.css';
+import '@fontsource/be-vietnam-pro/400-italic.css';
+import '@fontsource/be-vietnam-pro/600.css';
+import '@fontsource/be-vietnam-pro/700.css';
 
 const SITE_URL = (process.env.SITE_URL || 'http://localhost:3140').replace(/\/$/, '');
 

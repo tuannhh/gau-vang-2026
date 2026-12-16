@@ -14,6 +14,8 @@ const auth = require('../services/auth.service');
 const users = require('../repositories/user.repo');
 const { audit } = require('../repositories/misc.repo');
 const { requireAuth, requireRole, requireCsrfHeader, auditTrail } = require('../middleware');
+const userImport = require('../services/user-import.service');
+const { userCreate, userUpdate } = require('../validators/user');
 const { parse, z, id, optionalId, pageQuery } = require('../common/validate');
 const { badRequest } = require('../common/errors');
 
@@ -210,21 +212,28 @@ router.put('/settings', requireRole('admin'), auditTrail('settings'), async (req
 });
 
 // ---------------- Người dùng (chỉ admin) ----------------
-const userCreate = z.object({
-  email: z.string().trim().email('Email không hợp lệ').max(190),
-  displayName: text(120).min(1, 'Cần nhập tên hiển thị'),
-  role: z.enum(['admin', 'editor']).default('editor'),
-  password: z.string().min(10, 'Mật khẩu tối thiểu 10 ký tự').max(200),
-});
-const userUpdate = z.object({
-  displayName: text(120).min(1),
-  role: z.enum(['admin', 'editor']),
-  isActive: bool,
-  password: z.union([z.string().min(10, 'Mật khẩu tối thiểu 10 ký tự').max(200), z.literal('')]).optional(),
-});
 router.use('/users', requireRole('admin'), auditTrail('user'));
 router.get('/users', async (req, res) => res.json({ data: await users.list() }));
 router.post('/users', async (req, res) => created(res, await auth.createUser(parse(userCreate, req.body))));
+// Import danh sách tài khoản từ Excel: tải file mẫu → xem trước (không ghi) → tạo
+const xlsxUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
+const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+const importFile = (req) => {
+  if (!req.file) throw badRequest('Chưa chọn file Excel');
+  if (!/\.xlsx$/i.test(req.file.originalname || '')) throw badRequest('Chỉ nhận file Excel .xlsx (file .xls cũ hãy mở bằng Excel rồi Lưu thành .xlsx)');
+  return req.file.buffer;
+};
+router.get('/users/import-template', (req, res) => {
+  res.set({ 'Content-Type': XLSX_MIME, 'Content-Disposition': 'attachment; filename="mau-import-tai-khoan.xlsx"', 'Cache-Control': 'no-store' });
+  res.send(userImport.template());
+});
+router.post('/users/import/preview', xlsxUpload.single('file'), async (req, res) => {
+  res.locals.skipAudit = true; // chỉ kiểm tra, không thay đổi dữ liệu
+  res.json({ data: await userImport.preview(importFile(req)) });
+});
+router.post('/users/import', xlsxUpload.single('file'), async (req, res) => {
+  res.json({ data: await userImport.run(importFile(req)) });
+});
 router.put('/users/:id', async (req, res) => res.json({ data: await auth.updateUser(req.user.id, idParam(req), parse(userUpdate, req.body)) }));
 
 module.exports = router;

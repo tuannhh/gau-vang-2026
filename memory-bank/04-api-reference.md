@@ -30,6 +30,6 @@ POST /login (giới hạn 10 lần/15 phút/IP), POST /logout, GET /me, POST /ch
 | Văn nghệ | GET, POST /performances; PUT, DELETE /performances/:id (link YouTube/Vimeo; tên trống thì lấy qua oEmbed) | editor+ |
 | File gốc cho công cụ cắt | GET /media/:id/file (trả bytes ảnh cùng origin) | editor+ |
 | Cấu hình | GET /settings; PUT /settings | PUT chỉ admin |
-| Tài khoản | GET, POST /users; PUT /users/:id | chỉ admin |
+| Tài khoản | GET, POST /users; PUT /users/:id; GET /users/import-template (file .xlsx mẫu); POST /users/import/preview (multipart `file`, chỉ kiểm tra, không ghi nhật ký); POST /users/import (tạo các dòng hợp lệ) | chỉ admin |
 
 Vận hành: `/healthz` (sống), `/readyz` (kết nối DB được). File công khai: `/media/...` (driver local).

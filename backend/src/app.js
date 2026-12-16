@@ -42,6 +42,17 @@ function createApp() {
 
   // Trang quản trị CMS (HTML/JS thuần) + thư viện soạn thảo Quill tự host
   app.use('/admin/vendor/cropper', express.static(path.join(path.dirname(require.resolve('cropperjs/package.json')), 'dist'), { maxAge: '7d' }));
+  // Font cho bộ soạn thảo CMS (tự host từ gói npm @fontsource, giấy phép OFL) — xem admin/fonts.css
+  const FONT_PKGS = {
+    inter: '@fontsource-variable/inter',
+    montserrat: '@fontsource-variable/montserrat',
+    'google-sans': '@fontsource-variable/google-sans',
+    barlow: '@fontsource/barlow',
+    'be-vietnam-pro': '@fontsource/be-vietnam-pro',
+  };
+  for (const [key, pkg] of Object.entries(FONT_PKGS)) {
+    app.use(`/admin/vendor/fonts/${key}`, express.static(path.dirname(require.resolve(`${pkg}/package.json`)), { maxAge: '30d' }));
+  }
   app.use('/admin/vendor/quill', express.static(path.join(path.dirname(require.resolve('quill/package.json')), 'dist'), { maxAge: '7d' }));
   // CMS (index.html, app.js, admin.css) không có số phiên bản trong tên file → luôn hỏi lại máy chủ (ETag, trả 304 nếu không đổi)
   // để sau mỗi lần deploy người quản trị dùng ngay bản mới, không bị bản cũ lưu trong trình duyệt.

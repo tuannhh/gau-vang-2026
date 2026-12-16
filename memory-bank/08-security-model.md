@@ -15,3 +15,9 @@
 - `common/safe-fetch.js`: chỉ http/https cổng mặc định, không user:pass; chặn IP nội bộ/loopback/link-local/metadata/CGNAT/IPv6 ULA, IPv4-mapped (cả dạng hex) và NAT64 ngay trong `lookup` của socket (không có khe kiểm tra-rồi-dùng); IP viết thẳng trong link kiểm tra riêng vì socket không gọi lookup. Tối đa 3 lần chuyển hướng (mỗi lần kiểm tra lại), giới hạn `MAX_UPLOAD_MB`, 15 giây.
 - Chỉ gọi khi người dùng CMS đã đăng nhập lưu bài; file nhận theo magic bytes, chỉ ảnh; nén qua sharp như ảnh tải lên.
 - Bộ tối ưu ảnh Next chỉ nhận ảnh từ bucket của web (không thành proxy ảnh tuỳ ý).
+
+## Đọc file Excel tải lên (v15)
+- `common/xlsx.js` tự đọc/ghi .xlsx bằng `fflate` (không phụ thuộc gói khác). Không dùng exceljs (kéo theo unzipper có lỗi Zip Slip, archiver/uuid có lỗ hổng) hay SheetJS bản npm (prototype pollution).
+- Chỉ giải nén các phần cần (workbook, rels, sharedStrings, worksheets), giới hạn 20 MB/phần và 40 MB tổng sau giải nén (chặn zip bomb), không ghi ra đĩa; file gửi lên tối đa 2 MB (multer).
+- Import tài khoản chỉ admin; file chứa mật khẩu nên CMS nhắc xoá file sau khi import.
+- Còn tồn: `npm audit` báo sharp 0.34.5 (lỗ hổng libvips, cần lên ≥ 0.35.5) và quill 2.0.3 (mức thấp, XSS khi export HTML — nội dung vẫn qua sanitize-html phía máy chủ).
