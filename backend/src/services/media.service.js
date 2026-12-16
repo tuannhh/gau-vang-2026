@@ -15,13 +15,15 @@ const drive = require('./drive.service');
 const { badRequest, notFound, conflict, tooLarge } = require('../common/errors');
 const { paged, offsetOf } = require('../common/pagination');
 
+const HEIF_BRANDS = new Set(['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'hevm', 'hevs', 'mif1', 'mif2', 'msf1', 'avif', 'avis']);
 const SIGNATURES = [
   { mime: 'image/jpeg', ext: '.jpg', test: (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff },
   { mime: 'image/png', ext: '.png', test: (b) => b.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) },
   { mime: 'image/gif', ext: '.gif', test: (b) => b.slice(0, 4).toString('ascii') === 'GIF8' },
   { mime: 'image/webp', ext: '.webp', test: (b) => b.slice(0, 4).toString('ascii') === 'RIFF' && b.slice(8, 12).toString('ascii') === 'WEBP' },
   { mime: 'application/pdf', ext: '.pdf', test: (b) => b.slice(0, 5).toString('ascii') === '%PDF-' },
-  { mime: 'video/mp4', ext: '.mp4', test: (b) => b.slice(4, 8).toString('ascii') === 'ftyp' },
+  // Cùng khung ISO-BMFF "ftyp" nhưng là ảnh HEIF/AVIF (ảnh iPhone) → không được nhận là video MP4
+  { mime: 'video/mp4', ext: '.mp4', test: (b) => b.slice(4, 8).toString('ascii') === 'ftyp' && !HEIF_BRANDS.has(b.slice(8, 12).toString('ascii')) },
   // docx/xlsx/pptx là zip — nhận diện thêm theo đuôi file gốc
   { mime: 'application/zip', ext: '.zip', test: (b) => b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04 },
 ];
