@@ -16,7 +16,10 @@
 - Nén ảnh (`common/image.js`, sharp): JPEG/PNG/WebP được xoay đúng chiều EXIF, thu về tối đa 2560px cạnh dài (không phóng to), lưu WebP (chất lượng 80, PNG 90, giữ kênh trong suốt), xoá metadata. GIF giữ nguyên. Nén lỗi hoặc không nhỏ hơn thì giữ file gốc.
 
 ## Xoá file
-Không xoá được nếu file đang dùng làm ảnh bìa/icon/ảnh người đạt giải/thư viện.
+Không xoá được nếu file đang dùng làm ảnh bìa/icon/ảnh người đạt giải/thư viện, hoặc đang nằm trong nội dung bài (`content_html` chứa `storage_key`). Xoá file trên storage lỗi thì ghi `log.warn` (bản ghi DB đã xoá).
+
+## Tài khoản
+Không được hạ quyền/khoá admin đang hoạt động cuối cùng. Kiểm tra này chạy trong transaction, khoá tập admin đang hoạt động (`SELECT … ORDER BY id FOR UPDATE`) rồi mới khoá dòng đích — 2 admin hạ quyền nhau cùng lúc thì 1 người bị từ chối.
 
 ## Đường dẫn bài viết
 - `/<slug chuyên mục>/<slug bài>` (`post.service.postPath`; bài không chuyên mục dùng `tin-tuc`). Link cũ `/tin-tuc/<slug>` và link sai chuyên mục chuyển hướng 308 về đường dẫn chuẩn.

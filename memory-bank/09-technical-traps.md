@@ -25,6 +25,11 @@
 | Popup video bị khung khác che, nền trình chiếu lộ nội dung phía sau | Popup nằm trong section có `transform`/stacking context | Render popup bằng `createPortal(…, document.body)`; nền trình chiếu đặc |
 | `next dev` báo ENOENT đường dẫn bị lặp 2 lần | Truyền thư mục dự án làm tham số trong khi cwd khác | Chạy `next dev` với cwd là `frontend/` |
 | sharp trên Alpine | Cần bản prebuilt linuxmusl | Giữ `package-lock.json` có các gói `@img/sharp-linuxmusl-*` |
+| Clone repo về thiếu `backend/src/storage/index.js` | `.gitignore` ghi `storage/` (không neo) nên bỏ cả `src/storage` | Ghi `/backend/storage/` và `/storage/` (neo gốc) |
+| Mở 1 bài tăng 2 lượt xem; BE lỗi tạm thời thành trang 404 | `generateMetadata` và trang gọi API riêng; `apiGet` trả null cho mọi lỗi | `loadPost`/`getSite` bọc `React.cache`; trang bài dùng `throwOnError` → `app/error.js` (Next 16: prop `retry`, không phải `reset`) |
+| Thanh tab mobile: neo `#van-nghe` bị header che, tab không sáng | Header cố định; tab chỉ so pathname | `section[id] { scroll-margin-top }`; AppShell theo dõi khối đang xem |
+| QA tự động: bấm neo không cuộn, scroll-spy đứng yên | Tab trình duyệt tự động không chạy `requestAnimationFrame` nên `scroll-behavior: smooth` không cuộn | Khi QA đặt `scroll-behavior: auto` và giả lập rAF; không sửa code vì lý do này |
+| Migration chạy dở không chạy lại được | File 003/004/006 có `ALTER TABLE` không kiểm tra tồn tại | Migration mới: idempotent (kiểm tra `information_schema`), mỗi file 1 thay đổi |
 | Cloud Run: BE không khởi động, `Cannot find module './storage'` | `.gcloudignore` ghi `storage` (không có `/`) nên gcloud bỏ cả `src/storage`; `.dockerignore` thì chỉ bỏ ở gốc | Ghi `/storage`, `/node_modules`, `/test` (neo ở gốc) |
 
 ## CMS: thanh công cụ Quill (v15)

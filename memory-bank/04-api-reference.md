@@ -1,6 +1,6 @@
 # 04. API
 
-Gốc: `/api/v1`. Response danh sách: `{ data, meta: { total, page, limit, totalPages, hasMore } }`. Lỗi: `{ error: { message, code?, details? } }`.
+Gốc: `/api/v1`. Danh sách có phân trang (bài viết, file, người đạt giải, nhật ký) trả `{ data, meta: { total, page, limit, totalPages, hasMore } }`; danh sách nhỏ (chuyên mục, giải, thư viện, địa điểm, văn nghệ, tài khoản) chỉ trả `{ data: [...] }`. Lỗi: `{ error: { message, code?, details? } }`.
 
 ## Công khai `/api/v1/public` (CORS theo `CORS_ORIGINS`, rate limit 300/phút/IP, có Cache-Control)
 | Method | Path | Mô tả |
@@ -21,8 +21,8 @@ POST /login (giới hạn 10 lần/15 phút/IP), POST /logout, GET /me, POST /ch
 |---|---|---|
 | Tổng quan | GET /dashboard | editor+ |
 | Chuyên mục | GET, POST /categories; PUT, DELETE /categories/:id | editor+ |
-| Bài viết | GET, POST /posts; GET, PUT, DELETE /posts/:id | editor+ |
-| File | GET, POST /media (multipart `files`, tối đa 10; ảnh JPEG/PNG/WebP tự nén sang WebP); POST /media/import-drive `{url}`; PATCH, DELETE /media/:id | editor+ |
+| Bài viết | GET, POST /posts; GET /posts/lookup (tìm nhanh để chọn bài liên quan); GET, PUT, DELETE /posts/:id. Lưu bài + file đính kèm + bài liên quan trong 1 transaction; file đính kèm sai → 400 và không ghi gì | editor+ |
+| File | GET, POST /media (multipart `files`, tối đa 10; ảnh JPEG/PNG/WebP tự nén sang WebP); POST /media/import-drive `{url}`; DELETE /media/:id. Upload nhiều file: kiểm tra hết trước khi lưu, lỗi giữa chừng thì xoá các file đã lưu của lượt đó. Quá 10 file → 400 (CMS tự chia lô ≤10 file, ≤24 MB) | editor+ |
 | Giải | GET, POST /awards; PUT, DELETE /awards/:id | editor+ |
 | Người đạt giải | GET /laureates, GET /laureates/years, POST, PUT, DELETE /laureates/:id | editor+ |
 | Thư viện ảnh | GET, POST /gallery; POST /gallery/batch `{year, items:[{mediaId, caption}]}` (1–100); PUT, DELETE /gallery/:id | editor+ |

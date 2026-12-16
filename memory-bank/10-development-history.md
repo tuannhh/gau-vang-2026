@@ -87,6 +87,19 @@
 ## 2026-12-16 — Bản v16
 - Backend nâng sharp 0.34.5 → 0.35.6 (vá lỗ hổng libvips CVE-2026-33327/33328/35590/35591). Đã thử nén JPEG có EXIF xoay, PNG trong suốt, ảnh nhỏ, GIF, file hỏng: hành vi như cũ.
 
+## 2026-12-16 — Vòng audit chéo 1 (nhánh `audit/round1`, chưa deploy)
+Codex audit, Claude sửa. Có bộ test tự động đầu tiên (node:test + MySQL tmpfs, 66 test) và CI.
+- Repo: `src/storage` vào git (trước bị `.gitignore` bỏ).
+- Đăng nhập: hash giả cùng cost 12 (hết dò email qua thời gian).
+- Tài khoản: chặn race hạ quyền/khoá 2 admin cuối cùng (transaction + `FOR UPDATE`).
+- Bài viết: lưu bài + đính kèm + bài liên quan trong 1 transaction.
+- File/Album: upload nhiều file và thêm ảnh album không để lại dữ liệu dở; CMS tự chia lô; không xoá được ảnh đang nằm trong nội dung bài.
+- API: bật/tắt nhận đúng `"false"`; lỗi multer trả 400 tiếng Việt.
+- Excel: parser tuyến tính (hết treo CPU với file độc hại).
+- Ảnh: bỏ EXIF/GPS mọi trường hợp; HEIC/AVIF không thành MP4.
+- Web: 1 lượt mở = 1 lượt xem; BE lỗi → trang "tạm thời chưa tải được" (500) thay vì 404; proxy không cache lỗi; bộ tối ưu ảnh chỉ nhận đúng bucket; neo không bị header che; tab mobile sáng theo khối; chip chuyên mục 44px; breadcrumb không lặp.
+- Chờ chủ dự án duyệt: rate limit dùng chung giữa instance, audit đăng nhập, quyền DB tối thiểu, đổi mật khẩu admin Cloud, unique index Drive, đo RAM upload.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.
