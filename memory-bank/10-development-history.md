@@ -72,6 +72,9 @@
 - Nén ảnh: ảnh ngoài trong bài tự tải về + nén khi lưu; web phát ảnh qua bộ tối ưu Next đúng cỡ (thumbnail tin ~15KB thay vì ~160KB).
 - Sửa tiêu đề vàng nhiều dòng bị đổi tông trên điện thoại (line-height lệch chu kỳ gradient).
 
+## 2026-12-16 — Bản v13
+- CMS: sửa chữ "nullnull" ở ô chọn ảnh (hàm `fill` bỏ null khi vẽ lại), gộp dòng gợi ý trùng của ô thumbnail/ảnh đầu bài, bỏ preset cắt ảnh 16:9 không còn dùng.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

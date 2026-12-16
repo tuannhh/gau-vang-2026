@@ -9,6 +9,10 @@
   let awardsCache = null;
 
   // ---------- Tiện ích DOM ----------
+  /** Thay nội dung phần tử, bỏ qua null/false (replaceChildren gốc in chúng thành chữ "null") */
+  function fill(el, ...kids) {
+    el.replaceChildren(...kids.flat().filter((c) => c != null && c !== false));
+  }
   function h(tag, attrs = {}, ...children) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
@@ -151,9 +155,8 @@
   // ---------- Cắt / xoay ảnh đúng tỉ lệ hiển thị trên website ----------
   const RATIOS = {
     portrait: { aspect: 3 / 4, w: 600, h: 800, label: 'Ảnh chân dung tỉ lệ 3:4 — xuất 600×800 px' },
-    thumb: { aspect: 16 / 9, w: 1200, h: 675, label: 'Ảnh đại diện tỉ lệ 16:9 — xuất 1200×675 px' },
-    share: { aspect: 1200 / 630, w: 1200, h: 630, label: 'Ảnh thumbnail tỉ lệ 1.91:1 (chuẩn ảnh chia sẻ Facebook) — xuất 1200×630 px' },
-    free: { aspect: NaN, maxW: 1600, label: 'Ảnh đầu bài: tỉ lệ tuỳ ý, hiện vừa chiều ngang bài viết — rộng tối đa 1600 px' },
+    share: { aspect: 1200 / 630, w: 1200, h: 630, label: 'Tỉ lệ 1.91:1 (1200×630 px, chuẩn ảnh chia sẻ Facebook). Hiện ở danh sách tin và khi chia sẻ bài lên Facebook' },
+    free: { aspect: NaN, maxW: 1600, label: 'Tỉ lệ tuỳ ý, hiện trên cùng trong bài, vừa chiều ngang nội dung. Bỏ trống cho bài thoáng' },
     video: { aspect: 16 / 9, w: 1280, h: 720, label: 'Thumbnail video tỉ lệ 16:9 — xuất 1280×720 px' },
   };
 
@@ -212,7 +215,7 @@
     const box = h('div', { class: 'picker-preview' });
     const render = () => {
       const cur = get();
-      box.replaceChildren(
+      fill(box,
         cur ? h('img', { src: cur.url, alt: '', style: previewStyle || '' }) : h('span', { class: 'muted' }, emptyText),
         h('button', { class: 'btn btn-sm', type: 'button', onclick: () => pickAndCrop(preset, (m) => { set(m); render(); }) }, cur ? 'Đổi ảnh' : 'Chọn ảnh'),
         cur && cur.id ? h('button', { class: 'btn btn-sm', type: 'button', onclick: async () => { const c = await cropImage(cur, preset); if (c) { set(c); render(); } } }, 'Cắt / xoay lại') : null,
@@ -638,7 +641,7 @@
           h('img', { src: g.url, alt: '' }), h('div', { class: 'meta', title: g.caption || '' }, g.caption || h('span', { class: 'muted' }, 'Chưa có chú thích')),
           g.isVisible ? null : h('div', { class: 'meta muted' }, 'Đang ẩn')))));
 
-      view.replaceChildren(
+      fill(view,
         h('div', { class: 'toolbar' }, h('h1', {}, 'Album ảnh Gấu vàng theo năm'), h('button', { class: 'btn btn-primary', onclick: () => addToAlbum() }, '+ Tạo / thêm ảnh vào album')),
         h('p', { class: 'muted' }, 'Mỗi năm là một album. Trên website, bấm vào album sẽ mở trình chiếu ảnh (phóng to, thu nhỏ, chuyển ảnh, tự chạy).'),
         ...years.map((y) => album(`Album ${y}`, y, data.filter((g) => g.year === y))),
@@ -653,7 +656,7 @@
       function locationForm(l = {}) {
         let banner = l.bannerMediaId ? { id: l.bannerMediaId, url: l.bannerUrl } : null;
         const preview = h('div', { class: 'picker-preview' });
-        const render = () => preview.replaceChildren(banner ? h('img', { src: banner.url, alt: '', style: 'max-width:260px' }) : h('span', { class: 'muted' }, 'Dùng nền sân khấu key visual chung'),
+        const render = () => fill(preview, banner ? h('img', { src: banner.url, alt: '', style: 'max-width:260px' }) : h('span', { class: 'muted' }, 'Dùng nền sân khấu key visual chung'),
           h('button', { class: 'btn btn-sm', type: 'button', onclick: () => mediaPicker({ onPick: ([m]) => { banner = m; render(); } }) }, banner ? 'Đổi ảnh' : 'Chọn ảnh nền riêng'),
           banner ? h('button', { class: 'btn btn-sm btn-danger', type: 'button', onclick: () => { banner = null; render(); } }, 'Bỏ') : null);
         render();
@@ -904,8 +907,8 @@
         p.path ? h('p', { class: 'muted' }, 'Đường dẫn: ', p.path) : null,
         p.authorName ? h('p', { class: 'muted' }, 'Người viết: ', p.authorName) : null),
       h('div', { class: 'card form' },
-        h('label', {}, 'Ảnh thumbnail', h('span', { class: 'hint' }, 'Hiện ở danh sách tin và khi chia sẻ bài lên Facebook'), thumbBox),
-        h('label', {}, 'Ảnh đầu bài (không bắt buộc)', h('span', { class: 'hint' }, 'Hiện trên cùng trong bài, vừa chiều ngang nội dung. Bỏ trống cho bài thoáng.'), coverBox)),
+        h('label', {}, 'Ảnh thumbnail', thumbBox),
+        h('label', {}, 'Ảnh đầu bài (không bắt buộc)', coverBox)),
       h('div', { class: 'card form' },
         h('label', {}, 'Link video trong bài (YouTube / Google Drive)', h('span', { class: 'hint' }, 'Không bắt buộc — video hiện ở đầu bài'), h('input', { name: 'videoUrl', value: p.videoUrl || '', placeholder: 'https://youtu.be/…' })),
         h('label', {}, 'File đính kèm', attachBox),
