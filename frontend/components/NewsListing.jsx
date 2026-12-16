@@ -21,8 +21,9 @@ export default async function NewsListing({ site, cat, page, basePath }) {
       <section className="page-hero">
         <div className="container">
           <nav className="crumbs" aria-label="Đường dẫn">
+            {/* Cấp tổng hợp gọi là "Tất cả tin" để không trùng tên chuyên mục "Tin tức" (/tin-tuc?chuyen-muc=tin-tuc) */}
             <Link href="/">Trang chủ</Link><span>/</span>
-            {cat ? <><Link href="/tin-tuc">Tin tức</Link><span>/</span><span>{cat.name}</span></> : <span>Tin tức</span>}
+            {cat ? <><Link href="/tin-tuc">Tất cả tin</Link><span>/</span><span aria-current="page">{cat.name}</span></> : <span aria-current="page">Tất cả tin</span>}
           </nav>
           <h1>{cat ? cat.name : 'Tin tức Gấu vàng'}</h1>
           <p>{cat?.description || 'Tin bài về Lễ trao giải Gấu Vàng 2026 và hành trình của những người được vinh danh.'}</p>

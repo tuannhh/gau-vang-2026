@@ -60,10 +60,9 @@ export default async function Article({ category, slug }) {
       <section className="page-hero" style={{ paddingBottom: 56 }}>
         <div className="container article-head">
           <nav className="crumbs" aria-label="Đường dẫn">
-            <Link href="/">Trang chủ</Link><span>/</span><Link href="/tin-tuc">Tin tức</Link>
-            {/* Chuyên mục trùng tên trang tổng hợp ("Tin tức") thì không lặp lại "Tin tức / Tin tức" */}
-            {p.category && p.category.name.trim().toLowerCase() !== 'tin tức'
-              ? <><span>/</span><Link href={categoryHref(p.category.slug)}>{p.category.name}</Link></> : null}
+            {/* Cấp tổng hợp là "Tất cả tin" (không trùng chuyên mục "Tin tức"); luôn giữ liên kết tới chuyên mục của bài */}
+            <Link href="/">Trang chủ</Link><span>/</span><Link href="/tin-tuc">Tất cả tin</Link>
+            {p.category ? <><span>/</span><Link href={categoryHref(p.category.slug)}>{p.category.name}</Link></> : null}
           </nav>
           <h1>{p.title}</h1>
           {p.excerpt ? <p className="sapo">{p.excerpt}</p> : null}
