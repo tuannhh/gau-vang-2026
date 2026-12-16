@@ -1,6 +1,7 @@
 'use strict';
 const mysql = require('mysql2/promise');
 const config = require('../config');
+const log = require('../common/logger');
 
 let pool;
 
@@ -56,7 +57,8 @@ async function withTransaction(fn) {
     await conn.commit();
     return result;
   } catch (err) {
-    await conn.rollback().catch(() => {});
+    // Giữ lỗi gốc; lỗi rollback chỉ ghi log (kết nối hỏng thì MySQL tự huỷ transaction)
+    await conn.rollback().catch((e) => log.warn('Rollback lỗi', { error: e.message }));
     throw err;
   } finally {
     conn.release();

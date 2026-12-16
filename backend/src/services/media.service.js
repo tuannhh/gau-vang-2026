@@ -10,6 +10,7 @@ const log = require('../common/logger');
 const { optimizeImage } = require('../common/image');
 const config = require('../config');
 const storage = require('../storage');
+const db = require('../repositories/db');
 const media = require('../repositories/media.repo');
 const drive = require('./drive.service');
 const { badRequest, notFound, conflict, tooLarge } = require('../common/errors');
@@ -61,8 +62,11 @@ function checkStorable(buffer, originalName) {
   return type;
 }
 
-/** Lưu buffer đã kiểm tra vào storage + DB; dùng chung cho upload, Drive và seed. */
-async function store(buffer, { originalName, source, sourceRef, uploadedBy, altText }) {
+/**
+ * Kiểm tra, nén và ghi file vào kho. CHƯA tạo bản ghi nên chưa ai thấy/dùng được file.
+ * Trả dữ liệu bản ghi để publish().
+ */
+async function prepare(buffer, { originalName, source, sourceRef, uploadedBy, altText }) {
   let type = checkStorable(buffer, originalName);
   let width = null;
   let height = null;
@@ -77,16 +81,63 @@ async function store(buffer, { originalName, source, sourceRef, uploadedBy, altT
     try { ({ width, height } = imageSize(buffer)); } catch { /* ảnh lỗi kích thước vẫn cho lưu */ }
   }
   const key = await storage.save(buffer, { ext: type.ext, mime: type.mime });
+  return {
+    storageKey: key, originalName: cleanName(originalName), mimeType: type.mime, sizeBytes: buffer.length,
+    width, height, altText: altText || null, source, sourceRef, uploadedBy,
+  };
+}
+
+/** Tạo bản ghi cho các file đã ở trong kho trong 1 transaction: cả lô cùng hiện ra, hoặc không file nào. */
+function publish(records) {
+  return db.withTransaction(async (tx) => {
+    const ids = [];
+    for (const r of records) ids.push(await media.create(r, tx));
+    const rows = await media.findByIds(ids, tx);
+    return ids.map((id) => toDto(rows.find((m) => m.id === id)));
+  });
+}
+
+/**
+ * Dọn object của lần lưu lỗi. Chỉ xoá object mà DB xác nhận KHÔNG có bản ghi (commit có thể đã thành công dù
+ * báo lỗi). Không kiểm tra được DB thì giữ lại: file mồ côi vô hại, xoá nhầm file đang dùng thì vỡ ảnh.
+ */
+async function discard(keys) {
+  if (!keys.length) return;
+  let existing;
   try {
-    const id = await media.create({
-      storageKey: key, originalName: cleanName(originalName), mimeType: type.mime, sizeBytes: buffer.length,
-      width, height, altText: altText || null, source, sourceRef, uploadedBy,
-    });
-    return toDto(await media.findById(id));
+    existing = new Set(await media.existingKeys(keys));
   } catch (err) {
-    await storage.remove(key).catch(() => {}); // DB lỗi thì dọn file mồ côi
+    log.warn('Không kiểm tra được bản ghi, giữ lại file của lần lưu lỗi (file mồ côi)', { keys, error: err.message });
+    return;
+  }
+  for (const key of keys) {
+    if (existing.has(key)) continue;
+    await storage.remove(key).catch((e) => log.warn('Không xoá được file của lần lưu lỗi (file mồ côi)', { key, error: e.message }));
+  }
+}
+
+/** Lưu 1 hay nhiều file (kho + DB): ghi kho từng file, rồi công bố cả lô trong 1 transaction. */
+async function storeMany(items) {
+  const records = [];
+  try {
+    for (const { buffer, opts } of items) {
+      try {
+        records.push(await prepare(buffer, opts));
+      } catch (err) {
+        if (items.length > 1 && err.expose) err.message = `${cleanName(opts.originalName)}: ${err.message}`;
+        throw err;
+      }
+    }
+    return await publish(records);
+  } catch (err) {
+    await discard(records.map((r) => r.storageKey));
     throw err;
   }
+}
+
+/** Lưu 1 buffer; dùng chung cho upload, Drive, link ngoài và seed. */
+async function store(buffer, opts) {
+  return (await storeMany([{ buffer, opts }]))[0];
 }
 
 async function upload(file, userId) {
@@ -94,8 +145,8 @@ async function upload(file, userId) {
 }
 
 /**
- * Tải nhiều file trong 1 lần: kiểm tra TẤT CẢ trước khi lưu file nào (1 file sai → không lưu gì, báo đúng file).
- * Nếu lỗi hệ thống giữa chừng (kho/DB) thì gỡ các file đã lưu của lần này rồi báo lỗi — không để lô dở dang.
+ * Tải nhiều file trong 1 request: kiểm tra TẤT CẢ trước (1 file sai → không lưu gì, báo đúng file), rồi lưu
+ * nguyên tử — file của lô chỉ hiện ra khi cả lô đã lưu xong, nên không ai kịp dùng file sắp bị dọn.
  */
 async function uploadMany(files, userId) {
   files.forEach((f) => {
@@ -104,17 +155,7 @@ async function uploadMany(files, userId) {
       throw err;
     }
   });
-  const done = [];
-  try {
-    for (const f of files) done.push(await upload(f, userId));
-    return done;
-  } catch (err) {
-    for (const m of done) {
-      await media.remove(m.id).catch((e) => log.warn('Không gỡ được bản ghi file của lô lỗi', { id: m.id, error: e.message }));
-      await storage.remove(m.storageKey).catch((e) => log.warn('Không xoá được file của lô lỗi', { key: m.storageKey, error: e.message }));
-    }
-    throw err;
-  }
+  return storeMany(files.map((f) => ({ buffer: f.buffer, opts: { originalName: f.originalname, source: 'upload', uploadedBy: userId } })));
 }
 
 /** Nhập 1 file hoặc cả thư mục Google Drive từ link chia sẻ. */

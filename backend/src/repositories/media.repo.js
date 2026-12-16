@@ -5,8 +5,8 @@ const COLS = `id, storage_key AS storageKey, original_name AS originalName, mime
   width, height, alt_text AS altText, source, source_ref AS sourceRef, created_at AS createdAt`;
 
 module.exports = {
-  create: async (m) => {
-    const r = await db.query(
+  create: async (m, q = db) => {
+    const r = await q.query(
       `INSERT INTO media (storage_key, original_name, mime_type, size_bytes, width, height, alt_text, source, source_ref, uploaded_by)
        VALUES (?,?,?,?,?,?,?,?,?,?)`,
       [m.storageKey, m.originalName, m.mimeType, m.sizeBytes, m.width ?? null, m.height ?? null, m.altText ?? null, m.source, m.sourceRef ?? null, m.uploadedBy ?? null],
@@ -14,6 +14,13 @@ module.exports = {
     return r.insertId;
   },
   findById: (id) => db.one(`SELECT ${COLS} FROM media WHERE id = ?`, [id]),
+  findByIds: (ids, q = db) => (ids.length
+    ? q.query(`SELECT ${COLS} FROM media WHERE id IN (${ids.map(() => '?').join(',')})`, ids)
+    : Promise.resolve([])),
+  /** Trong danh sách key, key nào đang có bản ghi (để chỉ dọn object thật sự mồ côi) */
+  existingKeys: async (keys) => (keys.length
+    ? (await db.query(`SELECT storage_key AS k FROM media WHERE storage_key IN (${keys.map(() => '?').join(',')})`, keys)).map((r) => r.k)
+    : []),
   /** Kích thước ảnh theo danh sách storage key (gắn width/height cho ảnh trong nội dung bài) */
   dimsByKeys: (keys) => (keys.length
     ? db.query(`SELECT storage_key AS storageKey, width, height FROM media WHERE storage_key IN (${keys.map(() => '?').join(',')})`, keys)
