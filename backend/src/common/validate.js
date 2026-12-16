@@ -20,9 +20,18 @@ const slug = z
   .trim()
   .max(180)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug chỉ gồm chữ thường không dấu, số và dấu gạch ngang');
+/**
+ * Cờ bật/tắt: nhận true/false (JSON) và dạng chuỗi/số "true"/"false"/"1"/"0" (form, query).
+ * Không dùng z.coerce.boolean vì Boolean("false") === true. Giá trị khác → 400. Thiếu → false.
+ */
+const TRUE_VALUES = new Set([true, 1, 'true', '1', 'on']);
+const FALSE_VALUES = new Set([false, 0, 'false', '0', 'off', '', null]); // null: giữ như hành vi cũ
+const bool = z
+  .preprocess((v) => (TRUE_VALUES.has(v) ? true : FALSE_VALUES.has(v) ? false : v), z.boolean({ error: 'Giá trị bật/tắt không hợp lệ' }))
+  .default(false);
 const pageQuery = z.object({
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(12),
 });
 
-module.exports = { z, parse, id, optionalId, slug, pageQuery };
+module.exports = { z, parse, id, optionalId, slug, pageQuery, bool };

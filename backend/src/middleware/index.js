@@ -119,6 +119,11 @@ function errorHandler(err, req, res, next) {
     return res.status(413).json({ error: { message: 'Dữ liệu gửi lên quá lớn' } });
   }
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: { message: 'JSON không hợp lệ' } });
+  // Lỗi multipart do người dùng (quá số file, sai tên trường...) là lỗi nhập liệu, không phải lỗi hệ thống
+  if (err.name === 'MulterError') {
+    const msg = { LIMIT_FILE_COUNT: 'Gửi quá nhiều file trong một lần', LIMIT_UNEXPECTED_FILE: 'Trường file không hợp lệ hoặc quá nhiều file' }[err.code];
+    return res.status(400).json({ error: { message: msg || 'Dữ liệu tải lên không hợp lệ' } });
+  }
   if (err instanceof AppError) {
     return res.status(err.status).json({ error: { message: err.message, ...(err.details ? { details: err.details } : {}) } });
   }

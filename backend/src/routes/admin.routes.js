@@ -16,7 +16,7 @@ const { audit } = require('../repositories/misc.repo');
 const { requireAuth, requireRole, requireCsrfHeader, auditTrail } = require('../middleware');
 const userImport = require('../services/user-import.service');
 const { userCreate, userUpdate } = require('../validators/user');
-const { parse, z, id, optionalId, pageQuery } = require('../common/validate');
+const { parse, z, id, optionalId, pageQuery, bool } = require('../common/validate');
 const { badRequest } = require('../common/errors');
 
 const router = express.Router();
@@ -28,7 +28,6 @@ const upload = multer({
 });
 
 const idParam = (req) => parse(z.object({ id }), req.params).id;
-const bool = z.coerce.boolean().default(false);
 const text = (max) => z.string().trim().max(max);
 const created = (res, data) => { res.locals.createdId = data?.id; res.status(201).json({ data }); };
 
