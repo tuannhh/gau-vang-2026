@@ -115,3 +115,26 @@ test('[BUG R2-03] tải JPEG cắt cụt có GPS: byte thật trong kho không c
   assert.equal(await mediaCount(), beforeCount);
   assert.equal(h.storedFiles().length, beforeFiles);
 });
+
+test('[BUG R2-01] file của lô chưa xong không được hiện cho người khác dùng (bù trừ không xoá nhầm file đã dùng)', async () => {
+  // File thứ 2 chậm 1,5 giây rồi lỗi DB: trong khoảng đó người khác mở thư viện không được thấy file thứ 1
+  await h.sql(`CREATE TRIGGER t_slow_fail_media BEFORE INSERT ON media FOR EACH ROW
+    BEGIN IF NEW.original_name LIKE 'slowfail%' THEN DO SLEEP(1.5); SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'injected'; END IF; END`);
+  try {
+    const pending = upload([[await h.pngBuffer(130, 130), 'r201-first.png'], [await h.pngBuffer(131, 131), 'slowfail.png']]);
+    // Thăm dò liên tục trong lúc lô đang chạy (giống người khác mở thư viện)
+    let visible = 0;
+    let done = false;
+    pending.finally(() => { done = true; });
+    while (!done) {
+      visible = Math.max(visible, (await h.sql("SELECT id FROM media WHERE original_name LIKE 'r201-first%'")).length);
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    const r = await pending;
+    assert.equal(r.status, 500);
+    assert.equal(visible, 0, 'file thứ 1 đã hiện trong thư viện trước khi lô hoàn tất → người khác dùng rồi bị bù trừ xoá mất');
+    assert.equal((await h.sql("SELECT COUNT(*) AS n FROM media WHERE original_name LIKE 'r201-first%'"))[0].n, 0);
+  } finally {
+    await h.sql('DROP TRIGGER IF EXISTS t_slow_fail_media');
+  }
+});
