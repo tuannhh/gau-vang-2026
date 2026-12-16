@@ -105,9 +105,9 @@ test('[BUG P1-1] đổi hồ sơ + mật khẩu là một thao tác: mật khẩ
 test('[BUG P2-1] isActive gửi dạng chuỗi "false" phải hiểu là false', async () => {
   const u = await h.createUser({ email: 'strbool@test.local' });
   const r = await put(A, u, { displayName: 'S', role: 'editor', isActive: 'false' });
-  assert.ok([200, 400].includes(r.status));
+  assert.equal(r.status, 200);
   const row = (await h.sql('SELECT is_active FROM users WHERE id=?', [u.id]))[0];
-  if (r.status === 200) assert.equal(row.is_active, 0, 'chuỗi "false" bị hiểu thành true');
+  assert.equal(row.is_active, 0, 'chuỗi "false" bị hiểu thành true');
 });
 
 test('import Excel: tải mẫu, xem trước không ghi, import tạo đúng và không trả mật khẩu', async () => {

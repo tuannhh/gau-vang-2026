@@ -42,7 +42,7 @@ test('thẻ <c> không nhầm với <cols>/<col>; dừng ở maxRows', () => {
   assert.equal(out[2][0], 'r2');
 });
 
-/** Mỗi ca: file .xlsx vài KB nhưng XML dị dạng. Phải xong nhanh (trả dữ liệu hoặc 400), không treo tiến trình. */
+/** Mỗi ca: file .xlsx vài KB, XML thiếu thẻ đóng. Phải báo 400 (file lỗi cấu trúc) và xong nhanh, không treo tiến trình. */
 const HOSTILE = {
   'nhiều <row> không đóng': ['<row r="1">'.repeat(80_000), null],
   'nhiều <c> không đóng trong 1 dòng': [`<row r="1">${'<c r="A1">'.repeat(80_000)}</row>`, null],
@@ -54,7 +54,7 @@ for (const [name, [sheet, shared]] of Object.entries(HOSTILE)) {
   test(`[BUG B01] XML dị dạng không làm treo bộ đọc: ${name}`, () => {
     const buf = craft(sheet, shared);
     const t = Date.now();
-    try { readFirstSheet(buf); } catch (e) { assert.equal(e.status, 400, e.message); }
+    assert.throws(() => readFirstSheet(buf), (e) => e.status === 400, 'XML thiếu thẻ đóng phải báo 400, không được đọc ra dữ liệu');
     const ms = Date.now() - t;
     assert.ok(ms < 1500, `mất ${ms}ms cho file ${buf.length} byte`);
   });

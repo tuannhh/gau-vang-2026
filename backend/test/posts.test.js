@@ -64,6 +64,34 @@ test('[BUG P1-2] sửa bài với đính kèm không tồn tại: 400 và nội 
   assert.equal(row.title, 'Bản gốc', 'tiêu đề đã bị ghi đè dù API báo lỗi');
 });
 
+test('[P1-2] sửa bài đã có đính kèm + tin liên quan, lỗi DB khi ghi tin liên quan: cả 3 bảng giữ nguyên bản cũ', async () => {
+  const mk = async (n) => (await h.sql("INSERT INTO media (storage_key, original_name, mime_type, size_bytes, source) VALUES (?,?, 'application/pdf', 10, 'upload')",
+    [`uploads/t/${h.uid()}.pdf`, n])).insertId;
+  const [fa, fb] = [await mk('a.pdf'), await mk('b.pdf')];
+  const r1 = (await create({ title: 'Liên quan 1', status: 'published' })).body.data.id;
+  const r2 = (await create({ title: 'Liên quan 2', status: 'published' })).body.data.id;
+  const p = (await create({ title: 'Bài có đính kèm', contentHtml: '<p>Cũ</p>', attachmentIds: [fa], relatedIds: [r1] })).body.data.id;
+  const snapshot = async () => ({
+    post: (await h.sql('SELECT title, content_html AS html FROM posts WHERE id=?', [p]))[0],
+    files: (await h.sql('SELECT media_id FROM post_attachments WHERE post_id=? ORDER BY media_id', [p])).map((x) => x.media_id),
+    related: (await h.sql('SELECT related_post_id AS r FROM post_related WHERE post_id=? ORDER BY r', [p])).map((x) => x.r),
+  });
+  const before = await snapshot();
+  assert.deepEqual(before.files, [fa]);
+  assert.deepEqual(before.related, [r1]);
+  await h.sql(`CREATE TRIGGER t_fail_rel_upd BEFORE INSERT ON post_related FOR EACH ROW
+    BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'injected'; END`);
+  try {
+    const r = await h.api('PUT', `/api/v1/admin/posts/${p}`, {
+      cookie: E.cookie, body: { title: 'Bản sửa', contentHtml: '<p>Mới</p>', attachmentIds: [fb], relatedIds: [r2] },
+    });
+    assert.equal(r.status, 500);
+  } finally {
+    await h.sql('DROP TRIGGER IF EXISTS t_fail_rel_upd');
+  }
+  assert.deepEqual(await snapshot(), before);
+});
+
 test('[BUG P1-2] lỗi DB khi ghi tin liên quan: bài, đính kèm, liên quan cùng rollback', async () => {
   const rel = await create({ title: 'Bài để liên kết', status: 'published' });
   await h.sql(`CREATE TRIGGER t_fail_rel BEFORE INSERT ON post_related FOR EACH ROW

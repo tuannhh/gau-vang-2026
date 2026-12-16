@@ -57,7 +57,24 @@ test('[BUG P1-7] thời gian từ chối email không tồn tại ~ bằng sai m
   const known = Math.min(await time('timing@test.local'), await time('timing@test.local'));
   const unknown = Math.min(await time('ghost@test.local'), await time('ghost@test.local'));
   const ratio = known / unknown;
-  assert.ok(ratio > 0.5 && ratio < 2, `chênh thời gian lộ email tồn tại: có tài khoản ${known.toFixed(0)}ms, không có ${unknown.toFixed(0)}ms`);
+  // Ngưỡng rộng để không chập chờn trên máy CI; phần chắc chắn nằm ở test cost bên dưới
+  assert.ok(ratio > 0.33 && ratio < 3, `chênh thời gian lộ email tồn tại: có tài khoản ${known.toFixed(0)}ms, không có ${unknown.toFixed(0)}ms`);
+});
+
+test('[BUG P1-7] email không tồn tại vẫn so bcrypt với hash cùng cost với mật khẩu thật (kiểm tra xác định, không phụ thuộc thời gian)', async () => {
+  const bcrypt = require('bcryptjs');
+  const { BCRYPT_COST } = require('../src/services/auth.service');
+  const orig = bcrypt.compare;
+  const seen = [];
+  bcrypt.compare = (plain, hash, ...rest) => { seen.push(hash); return orig.call(bcrypt, plain, hash, ...rest); };
+  try {
+    const r = await login('nobody-cost@test.local', 'definitely-wrong-1');
+    assert.equal(r.status, 401);
+  } finally {
+    bcrypt.compare = orig;
+  }
+  assert.equal(seen.length, 1, 'email không tồn tại phải vẫn chạy bcrypt.compare đúng 1 lần');
+  assert.equal(bcrypt.getRounds(seen[0]), BCRYPT_COST);
 });
 
 test('/auth/me: có phiên trả người dùng, không có phiên 401', async () => {
