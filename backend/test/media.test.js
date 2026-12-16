@@ -138,3 +138,55 @@ test('[BUG R2-01] file của lô chưa xong không được hiện cho người 
     await h.sql('DROP TRIGGER IF EXISTS t_slow_fail_media');
   }
 });
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+test('[BUG R2-02] lưu bài (chứa ảnh X) đang chạy thì xoá X phải chờ và bị từ chối 409', async () => {
+  const x = (await upload([[await h.pngBuffer(140, 140), 'r202-save.png']])).body.data[0];
+  const p = await h.api('POST', '/api/v1/admin/posts', { cookie: E.cookie, body: { title: 'slowsave bài', contentHtml: '<p>Chưa có ảnh</p>' } });
+  assert.equal(p.status, 201);
+  // UPDATE bài chậm 1,2 giây (đang trong transaction lưu bài) → xoá X chen vào giữa
+  await h.sql(`CREATE TRIGGER t_slow_post_update BEFORE UPDATE ON posts FOR EACH ROW
+    BEGIN IF NEW.title LIKE 'slowsave%' THEN DO SLEEP(1.2); END IF; END`);
+  try {
+    const save = h.api('PUT', `/api/v1/admin/posts/${p.body.data.id}`, {
+      cookie: E.cookie, body: { title: 'slowsave bài', contentHtml: `<p><img src="${x.url}" alt=""></p>` },
+    });
+    await sleep(400);
+    const del = await h.api('DELETE', `/api/v1/admin/media/${x.id}`, { cookie: E.cookie });
+    assert.equal((await save).status, 200);
+    assert.equal(del.status, 409, 'xoá được ảnh mà bài vừa lưu đang dùng → ảnh vỡ');
+    assert.equal((await h.sql('SELECT COUNT(*) AS n FROM media WHERE id=?', [x.id]))[0].n, 1);
+    assert.ok(h.storedFiles().includes(x.storageKey));
+  } finally {
+    await h.sql('DROP TRIGGER IF EXISTS t_slow_post_update');
+  }
+});
+
+test('[BUG R2-02] xoá ảnh X đang chạy thì lưu bài chứa X phải chờ và bị từ chối 400 (không lưu bài có ảnh vỡ)', async () => {
+  const x = (await upload([[await h.pngBuffer(141, 141), 'slowdel.png']])).body.data[0];
+  await h.sql(`CREATE TRIGGER t_slow_media_delete BEFORE DELETE ON media FOR EACH ROW
+    BEGIN IF OLD.original_name LIKE 'slowdel%' THEN DO SLEEP(1.2); END IF; END`);
+  try {
+    const del = h.api('DELETE', `/api/v1/admin/media/${x.id}`, { cookie: E.cookie });
+    await sleep(400);
+    const save = await h.api('POST', '/api/v1/admin/posts', {
+      cookie: E.cookie, body: { title: 'Bài dùng ảnh đang bị xoá', contentHtml: `<p><img src="${x.url}" alt=""></p>` },
+    });
+    assert.equal((await del).status, 204);
+    assert.equal(save.status, 400, 'bài được lưu với ảnh đã bị xoá → ảnh vỡ');
+    assert.equal((await h.sql("SELECT COUNT(*) AS n FROM posts WHERE title='Bài dùng ảnh đang bị xoá'"))[0].n, 0);
+  } finally {
+    await h.sql('DROP TRIGGER IF EXISTS t_slow_media_delete');
+  }
+});
+
+test('bài cũ đã có sẵn ảnh vỡ (key không còn trong thư viện) vẫn sửa được', async () => {
+  const ghost = 'uploads/2020/01/0123456789abcdef0123456789abcdef.webp';
+  const [ins] = await Promise.all([h.sql("INSERT INTO posts (title, slug, content_html, status) VALUES ('Bài cũ ảnh vỡ', ?, ?, 'draft')",
+    [`bai-cu-${h.uid()}`, `<p><img src="/media/${ghost}"></p>`])]);
+  const r = await h.api('PUT', `/api/v1/admin/posts/${ins.insertId}`, {
+    cookie: E.cookie, body: { title: 'Bài cũ ảnh vỡ (đã sửa)', contentHtml: `<p>Sửa chữ</p><p><img src="/media/${ghost}"></p>` },
+  });
+  assert.equal(r.status, 200);
+});
