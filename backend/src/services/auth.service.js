@@ -5,6 +5,10 @@ const config = require('../config');
 const users = require('../repositories/user.repo');
 const { unauthorized, conflict, badRequest, notFound } = require('../common/errors');
 
+/** Cost bcrypt dùng chung cho mọi mật khẩu (form, import Excel, đổi mật khẩu). */
+const BCRYPT_COST = 12;
+const hashPassword = (plain) => bcrypt.hash(plain, BCRYPT_COST);
+
 // Hash giả dùng khi email không tồn tại — giữ thời gian phản hồi tương đương, tránh dò email.
 const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', 10);
 
@@ -42,7 +46,7 @@ function publicUser(u) {
 
 async function createUser({ email, password, displayName, role }) {
   if (await users.findAuthByEmail(email.toLowerCase())) throw conflict('Email đã tồn tại');
-  const id = await users.create({ email: email.toLowerCase(), passwordHash: await bcrypt.hash(password, 12), displayName, role });
+  const id = await users.create({ email: email.toLowerCase(), passwordHash: await hashPassword(password), displayName, role });
   return users.findById(id);
 }
 
@@ -54,7 +58,7 @@ async function updateUser(actorId, id, { displayName, role, isActive, password }
   if (losingAdmin && (await users.countActiveAdmins()) <= 1) throw badRequest('Phải còn ít nhất 1 quản trị viên đang hoạt động');
   if (actorId === id && !isActive) throw badRequest('Không thể tự khoá tài khoản của mình');
   await users.update(id, { displayName, role, isActive });
-  if (password) await users.setPassword(id, await bcrypt.hash(password, 12));
+  if (password) await users.setPassword(id, await hashPassword(password));
   return users.findById(id);
 }
 
@@ -62,7 +66,7 @@ async function changeOwnPassword(userId, currentPassword, newPassword) {
   const u = await users.findById(userId);
   const auth = await users.findAuthByEmail(u.email);
   if (!(await bcrypt.compare(currentPassword, auth.passwordHash))) throw badRequest('Mật khẩu hiện tại không đúng');
-  await users.setPassword(userId, await bcrypt.hash(newPassword, 12));
+  await users.setPassword(userId, await hashPassword(newPassword));
 }
 
-module.exports = { login, verify, createUser, updateUser, changeOwnPassword, signToken };
+module.exports = { login, verify, createUser, updateUser, changeOwnPassword, signToken, hashPassword, BCRYPT_COST };

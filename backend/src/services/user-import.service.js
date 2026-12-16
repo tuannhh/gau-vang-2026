@@ -4,7 +4,7 @@
  * Luồng: xem trước (kiểm tra từng dòng, không ghi gì) → người quản trị xác nhận → tạo các dòng hợp lệ.
  * Tài khoản đã có (trùng email) được bỏ qua, không sửa — muốn đổi thì sửa từng tài khoản trên CMS.
  */
-const bcrypt = require('bcryptjs');
+const { hashPassword } = require('./auth.service');
 const users = require('../repositories/user.repo');
 const { buildXlsx, readFirstSheet } = require('../common/xlsx');
 const { userCreate } = require('../validators/user');
@@ -128,7 +128,7 @@ async function run(buffer) {
     if (r.status !== 'ok') continue;
     try {
       const { email, password, displayName, role } = r._input;
-      await users.create({ email, passwordHash: await bcrypt.hash(password, 12), displayName, role });
+      await users.create({ email, passwordHash: await hashPassword(password), displayName, role });
       r.status = 'created';
       r.message = 'Đã tạo';
     } catch (e) {
