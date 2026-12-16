@@ -10,3 +10,8 @@
 - **Proxy FE** `/api/public/*`: chỉ GET, chỉ các path trong allowlist.
 - **Audit**: thao tác ghi trong CMS ghi vào `audit_logs`.
 - **Bí mật**: chỉ ở `.env` (gitignore) hoặc Secret Manager; không log mật khẩu/token.
+
+## Tải ảnh từ link ngoài (v12) — chống SSRF
+- `common/safe-fetch.js`: chỉ http/https cổng mặc định, không user:pass; chặn IP nội bộ/loopback/link-local/metadata/CGNAT/IPv6 ULA, IPv4-mapped (cả dạng hex) và NAT64 ngay trong `lookup` của socket (không có khe kiểm tra-rồi-dùng); IP viết thẳng trong link kiểm tra riêng vì socket không gọi lookup. Tối đa 3 lần chuyển hướng (mỗi lần kiểm tra lại), giới hạn `MAX_UPLOAD_MB`, 15 giây.
+- Chỉ gọi khi người dùng CMS đã đăng nhập lưu bài; file nhận theo magic bytes, chỉ ảnh; nén qua sharp như ảnh tải lên.
+- Bộ tối ưu ảnh Next chỉ nhận ảnh từ bucket của web (không thành proxy ảnh tuỳ ý).

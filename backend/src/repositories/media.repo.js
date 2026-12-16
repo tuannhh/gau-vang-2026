@@ -14,6 +14,10 @@ module.exports = {
     return r.insertId;
   },
   findById: (id) => db.one(`SELECT ${COLS} FROM media WHERE id = ?`, [id]),
+  /** Kích thước ảnh theo danh sách storage key (gắn width/height cho ảnh trong nội dung bài) */
+  dimsByKeys: (keys) => (keys.length
+    ? db.query(`SELECT storage_key AS storageKey, width, height FROM media WHERE storage_key IN (${keys.map(() => '?').join(',')})`, keys)
+    : Promise.resolve([])),
   findBySourceRef: (source, ref) => db.one(`SELECT ${COLS} FROM media WHERE source = ? AND source_ref = ? LIMIT 1`, [source, ref]),
   list: async ({ q, type, limit, offset }) => {
     const where = [];

@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { apiGet } from '@/lib/api';
 import { formatDate } from '@/lib/text';
+import { imgProps } from '@/lib/img';
 
 /** Link tới trang chuyên mục: chuyên mục "tin-tuc" trùng trang tổng hợp nên dùng tham số lọc. */
 export const categoryHref = (slug) => (slug === 'tin-tuc' ? '/tin-tuc?chuyen-muc=tin-tuc' : `/${slug}`);
@@ -39,7 +40,7 @@ export default async function NewsListing({ site, cat, page, basePath }) {
             <div className="news-grid">
               {posts.map((p) => (
                 <Link key={p.id} className="card-news" href={p.path} data-reveal>
-                  <div className="ph">{p.thumbnail ? <img src={p.thumbnail.url} alt={p.thumbnail.alt} loading="lazy" /> : null}</div>
+                  <div className="ph">{p.thumbnail ? <img {...imgProps(p.thumbnail.url, { widths: [384, 640, 828], sizes: '(max-width: 700px) 92vw, 400px', fallbackW: 640 })} alt={p.thumbnail.alt} loading="lazy" decoding="async" /> : null}</div>
                   {p.category ? <span className="tag">{p.category.name}</span> : null}
                   <h3>{p.title}</h3>
                   {p.excerpt ? <p>{p.excerpt}</p> : null}

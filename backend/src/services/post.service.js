@@ -2,6 +2,7 @@
 const posts = require('../repositories/post.repo');
 const categories = require('../repositories/category.repo');
 const mediaRepo = require('../repositories/media.repo');
+const mediaService = require('./media.service');
 const storage = require('../storage');
 const { cleanHtml, slugify, toEmbedUrl } = require('../common/text');
 const { paged, offsetOf } = require('../common/pagination');
@@ -44,7 +45,7 @@ async function uniqueSlug(base, exceptId) {
   return slug;
 }
 
-async function normalizeInput(input, exceptId = 0) {
+async function normalizeInput(input, exceptId = 0, userId = null) {
   if (input.categoryId && !(await categories.findById(input.categoryId))) throw badRequest('Chuyên mục không tồn tại');
   for (const [key, label] of [['coverMediaId', 'Ảnh đầu bài'], ['thumbnailMediaId', 'Ảnh thumbnail']]) {
     if (!input[key]) continue;
@@ -57,7 +58,9 @@ async function normalizeInput(input, exceptId = 0) {
   if (input.status === 'published' && !publishedAt) publishedAt = new Date();
   // Cột DATETIME làm tròn mili-giây lên giây kế tiếp → bài vừa đăng có thể "ở tương lai" vài trăm ms.
   if (publishedAt) publishedAt.setMilliseconds(0);
-  return { ...input, slug, contentHtml: cleanHtml(input.contentHtml), publishedAt };
+  // Lọc HTML rồi tải ảnh đang nằm ở trang ngoài về máy chủ (được nén như ảnh tải lên)
+  const localized = await mediaService.localizeImages(cleanHtml(input.contentHtml), userId);
+  return { ...input, slug, contentHtml: localized.html, publishedAt, imageReport: { localized: localized.done, failed: localized.failed } };
 }
 
 async function setAttachments(postId, ids = []) {
@@ -88,8 +91,47 @@ async function detail(id) {
   };
 }
 
+/**
+ * Gắn width/height thật (từ thư viện file) cho ảnh trong nội dung bài: trình duyệt giữ chỗ đúng tỉ lệ (không giật trang),
+ * FE biết ảnh gốc lớn hơn khung hiển thị để cho bấm phóng to và chọn cỡ ảnh nén phù hợp.
+ */
+async function withImageSizes(html) {
+  const base = storage.publicBase();
+  const tags = [...String(html || '').matchAll(/<img\b[^>]*>/gi)].map((m) => m[0]);
+  const keyOf = (tag) => {
+    const src = (tag.match(/\ssrc="([^"]+)"/i) || [])[1] || '';
+    return src.startsWith(base) ? src.slice(base.length) : null;
+  };
+  const keys = [...new Set(tags.map(keyOf).filter(Boolean))].slice(0, 200);
+  if (!keys.length) return html;
+  const dims = new Map((await mediaRepo.dimsByKeys(keys)).map((d) => [d.storageKey, d]));
+  let out = html;
+  for (const tag of new Set(tags)) {
+    const d = dims.get(keyOf(tag));
+    if (!d || !d.width || !d.height || /\swidth=/i.test(tag)) continue;
+    out = out.split(tag).join(tag.replace(/^<img\b/i, `<img width="${d.width}" height="${d.height}"`));
+  }
+  return out;
+}
+
+/** Lấy slug bài từ link dán vào (đầy đủ hoặc chỉ đường dẫn): đoạn cuối của path, bỏ ?query và #hash. */
+function slugFromLink(link) {
+  let path = String(link || '').trim();
+  try { path = new URL(path, 'http://x').pathname; } catch { return null; }
+  const last = decodeURIComponent(path).split('/').filter(Boolean).pop() || '';
+  return /^[a-z0-9-]{1,190}$/.test(last) ? last : null;
+}
+
 module.exports = {
   toListDto,
+  /** CMS: tìm bài theo link (dùng cho ô chọn tin liên quan) — mọi trạng thái, kể cả nháp. */
+  async findByLink(link) {
+    const slug = slugFromLink(link);
+    if (!slug) throw badRequest('Link bài viết không hợp lệ');
+    const p = await posts.findBySlug(slug);
+    if (!p) throw notFound('Không tìm thấy bài viết theo link này');
+    return toListDto(p);
+  },
   postPath,
   async adminList({ q, status, categoryId, page, limit }) {
     const { rows, total } = await posts.listPlain({ q, status, categoryId }, { limit, offset: offsetOf(page, limit), sort: 'updated' });
@@ -97,21 +139,21 @@ module.exports = {
   },
   detail,
   async create(input, userId) {
-    const data = await normalizeInput(input);
     const related = await checkRelated(0, input.relatedIds);
+    const data = await normalizeInput(input, 0, userId);
     const id = await posts.create({ ...data, authorId: userId });
     await setAttachments(id, input.attachmentIds);
     await posts.replaceRelated(id, related);
-    return detail(id);
+    return { ...(await detail(id)), imageReport: data.imageReport };
   },
-  async update(id, input) {
+  async update(id, input, userId = null) {
     if (!(await posts.findById(id))) throw notFound('Không tìm thấy bài viết');
-    const data = await normalizeInput(input, id);
     const related = await checkRelated(id, input.relatedIds);
+    const data = await normalizeInput(input, id, userId);
     await posts.update(id, data);
     await setAttachments(id, input.attachmentIds);
     await posts.replaceRelated(id, related);
-    return detail(id);
+    return { ...(await detail(id)), imageReport: data.imageReport };
   },
   async remove(id) {
     if (!(await posts.findById(id))) throw notFound('Không tìm thấy bài viết');
@@ -142,7 +184,7 @@ module.exports = {
       : (await posts.list({ publicOnly: true, categoryId: p.categoryId || undefined, excludeId: p.id }, { limit: 4, offset: 0 })).rows;
     return {
       ...toListDto(p),
-      contentHtml: p.contentHtml,
+      contentHtml: await withImageSizes(p.contentHtml),
       attachments: files.map((f) => ({ id: f.id, name: f.originalName, mimeType: f.mimeType, sizeBytes: f.sizeBytes, url: storage.publicUrl(f.storageKey) })),
       related: related.map(toListDto),
     };

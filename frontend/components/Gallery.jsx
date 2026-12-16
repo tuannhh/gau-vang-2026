@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SecTitle } from '@/components/Sections';
+import { imgProps, imgSrc } from '@/lib/img';
 
 const AUTOPLAY_MS = 4000;
 const ZOOMS = [1, 1.5, 2, 3];
@@ -72,7 +73,7 @@ function Slideshow({ album, onClose }) {
             onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
             onDoubleClick={() => (zoom ? resetView() : setZoom(2))}
           >
-            <img key={cur.id} src={cur.url} alt={cur.caption || `Ảnh Gấu vàng ${year}`} draggable="false" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})` }} />
+            <img key={cur.id} {...imgProps(cur.url, { widths: [828, 1200, 1920], sizes: '92vw', fallbackW: 1200 })} alt={cur.caption || `Ảnh Gấu vàng ${year}`} draggable="false" style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${scale})` }} />
             {cur.caption && scale === 1 ? <figcaption className="ss-cap">{cur.caption}</figcaption> : null}
           </div>
         </figure>
@@ -88,7 +89,7 @@ function Slideshow({ album, onClose }) {
         <div className="ss-thumbs" ref={thumbs}>
           {photos.map((p, k) => (
             <button key={p.id} type="button" aria-label={`Ảnh ${k + 1}`} aria-current={k === i} onClick={() => { setI(k); resetView(); }}>
-              <img src={p.url} alt="" loading="lazy" />
+              <img src={imgSrc(p.url, 256)} alt="" loading="lazy" decoding="async" />
             </button>
           ))}
         </div>
@@ -120,7 +121,7 @@ export default function Gallery({ items, intro }) {
           {albums.map((a) => (
             <button key={a.year} type="button" className="album-card" onClick={() => setOpen(a)} data-reveal>
               <span className="stack" aria-hidden="true">
-                {a.photos.slice(0, 3).map((p, k) => <img key={p.id} src={p.url} alt="" loading="lazy" className={`l${k}`} />).reverse()}
+                {a.photos.slice(0, 3).map((p, k) => <img key={p.id} {...imgProps(p.url, { widths: [384, 640], sizes: '(max-width: 520px) 45vw, 300px', fallbackW: 640 })} alt="" loading="lazy" decoding="async" className={`l${k}`} />).reverse()}
               </span>
               <span className="album-meta">
                 <b>Năm {a.year}</b>

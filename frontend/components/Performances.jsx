@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { SecTitle } from '@/components/Sections';
+import { imgProps } from '@/lib/img';
 
 // Khai báo ngoài component cha: nếu khai báo bên trong, mỗi lần mở/đóng video React dựng lại thẻ
 // và thẻ mới bị ẩn (hiệu ứng hiện dần chỉ chạy 1 lần) — chính là lỗi "đóng popup thì mất video".
@@ -12,7 +13,7 @@ function VideoCard({ v, onOpen }) {
     <li className="pv-slide">
       <button type="button" className="pv" onClick={() => onOpen(v)}>
         <span className="frame">
-          {v.thumbnailUrl ? <img src={v.thumbnailUrl} alt="" loading="lazy" /> : null}
+          {v.thumbnailUrl ? <img {...imgProps(v.thumbnailUrl, { widths: [384, 640, 828], sizes: '(max-width: 640px) 80vw, 400px', fallbackW: 640 })} alt="" loading="lazy" decoding="async" /> : null}
           <span className="play" aria-hidden="true"><i /></span>
         </span>
         <span className="pv-t">{v.title}</span>

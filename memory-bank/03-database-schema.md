@@ -31,3 +31,6 @@ Không nhập mã nhân viên và cờ "đã nghỉ việc" từ file Excel (d�
 | Bảng | Mục đích | Ghi chú |
 |---|---|---|
 | post_related | Tin liên quan ("Đọc tiếp") người đăng chọn cho từng bài | khoá chính (`post_id`, `related_post_id`), `sort_order` giữ thứ tự; xoá bài nào thì dòng liên quan tự xoá (CASCADE cả 2 phía) |
+
+## Migration 006
+- `media.source` thêm giá trị `url`: ảnh tải về từ link ngoài khi lưu bài; `source_ref` = `sha256:<hash link>` để không tải trùng.

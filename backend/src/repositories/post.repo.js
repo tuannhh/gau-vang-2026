@@ -47,6 +47,7 @@ module.exports = {
     return { rows, total: n };
   },
   findById: (id) => db.one(`SELECT ${LIST_COLS}, p.content_html AS contentHtml, p.cover_media_id AS coverMediaId, p.thumbnail_media_id AS thumbnailMediaId ${FROM} WHERE p.id = ?`, [id]),
+  findBySlug: (slug) => db.one(`SELECT ${LIST_COLS} ${FROM} WHERE p.slug = ?`, [slug]),
   findPublicBySlug: (slug) =>
     db.one(
       `SELECT ${LIST_COLS}, p.content_html AS contentHtml ${FROM}

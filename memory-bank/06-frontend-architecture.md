@@ -83,3 +83,10 @@ SPA HTML/JS thuần ở `/admin`: đăng nhập, tổng quan, bài viết, chuy�
 - CMS: thẻ "Tin liên quan – mục Đọc tiếp" dưới khung soạn nội dung. Tìm bài theo tiêu đề (gõ ≥ 2 ký tự, `GET /admin/posts?q=`), bấm "+ Thêm", sắp xếp ↑ ↓, gỡ. Tối đa 6 tin; gửi `relatedIds` khi lưu bài.
 - BE: `checkRelated` bỏ trùng, bỏ chính bài, kiểm tra bài tồn tại TRƯỚC khi ghi bài; `replaceRelated` ghi trong transaction. Trang công khai chỉ hiện bài đã xuất bản, đúng thứ tự đã chọn; bài chưa chọn tin nào thì lấy 4 tin mới nhất cùng chuyên mục.
 - FE: thẻ trong cột "Đọc tiếp" xếp ảnh trên (trọn 1.91:1), tiêu đề dưới (tối đa 3 dòng); cột không còn sticky. ≤960px: lưới nhiều cột; ≤520px: thẻ ngang ảnh 118px như trang chủ.
+
+## Ảnh: nén, phóng to, banner (v12)
+- Bộ tối ưu ảnh Next bật lại (`next.config.mjs` → `images.remotePatterns` chỉ cho bucket `storage.googleapis.com/gau-vang-media-*`, WebP, cache 31 ngày). `lib/img.js`: `imgSrc`/`imgSrcSet`/`imgProps` dùng cho thumbnail tin, ảnh đầu bài, album, video, chân dung; ảnh ở host khác (YouTube, máy local) giữ nguyên link.
+- Ảnh trong nội dung bài: `optimizeProseHtml` đổi `src` sang `/_next/image` + `srcset` (640–1920, không vượt bề rộng gốc), tải lười, giữ ảnh gốc ở `data-full`. BE `publicDetail` gắn `width/height` thật từ bảng media cho ảnh của nhà (`storage.publicBase()`).
+- `components/ArticleLightbox.jsx`: ảnh có bề rộng gốc > 1.15 × khung hiển thị được gắn class `zoomable` (con trỏ kính lúp, Enter/Space mở). Popup nền mờ, ← → chuyển ảnh, Esc/bấm nền đóng, trả focus về ảnh.
+- Banner `.page-hero` (trang bài, tin tức, Gấu vàng): quầng sáng vàng + khiên `shield-v2.webp` mờ (opacity .16, xoay 10°, trôi nhẹ) bên phải. Tiêu đề vàng gradient: `line-height` phải bằng chu kỳ nền 1.2em, lệch là dòng dưới đổi tông.
+- `devIndicators: false`: ẩn nút "N" của Next khi chạy dev.

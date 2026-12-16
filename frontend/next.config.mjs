@@ -2,7 +2,14 @@
 const nextConfig = {
   output: 'standalone',
   poweredByHeader: false,
-  images: { unoptimized: true },
+  devIndicators: false, // ẩn nút "N" của Next khi chạy thử trên máy (bản Cloud không có nút này)
+  // Bộ tối ưu ảnh của Next (sharp): chỉ nhận ảnh từ bucket Cloud Storage của web (chống dùng làm proxy ảnh tuỳ ý).
+  // File tải lên không bao giờ đổi nội dung (tên ngẫu nhiên) → cache bản nén 31 ngày.
+  images: {
+    remotePatterns: [{ protocol: 'https', hostname: 'storage.googleapis.com', pathname: '/gau-vang-media-*/**' }],
+    formats: ['image/webp'],
+    minimumCacheTTL: 2678400,
+  },
   async headers() {
     return [{ source: '/:path*', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },

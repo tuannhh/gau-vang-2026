@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { gsap } from 'gsap';
 import { keep, nameKeep, initials } from '@/lib/text';
 import { awardArt } from '@/lib/kv';
+import { imgSrc } from '@/lib/img';
 
 function AwardTitle({ award, className = '' }) {
   const art = awardArt(award.slug);
@@ -15,7 +16,7 @@ function AwardTitle({ award, className = '' }) {
 
 function Avatar({ l }) {
   return l.photoUrl
-    ? <img className="av" src={l.photoUrl} alt="" loading="lazy" width="64" height="64" />
+    ? <img className="av" src={imgSrc(l.photoUrl, 64)} alt="" loading="lazy" decoding="async" width="64" height="64" />
     : <span className="av mono" aria-hidden="true">{initials(l.fullName)}</span>;
 }
 
@@ -62,7 +63,7 @@ function Pop({ active, year }) {
       style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999, '--arrow': `${pos?.arrow ?? 40}px` }}
     >
       <div className="frame">
-        {l.photoUrl ? <img src={l.photoUrl} alt="" /> : <span className="mono">{initials(l.fullName)}</span>}
+        {l.photoUrl ? <img src={imgSrc(l.photoUrl, 384)} alt="" /> : <span className="mono">{initials(l.fullName)}</span>}
       </div>
       <div className="tx">
         <AwardTitle award={l.award} />

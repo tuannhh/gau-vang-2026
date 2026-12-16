@@ -79,9 +79,13 @@ router.get('/posts', async (req, res) => {
   const q = parse(pageQuery.extend({ q: text(100).optional(), status: z.enum(['draft', 'published']).optional(), categoryId: z.coerce.number().int().positive().optional() }), req.query);
   res.json(await posts.adminList(q));
 });
+router.get('/posts/lookup', async (req, res) => {
+  const q = parse(z.object({ link: text(1000).min(1, 'Cần dán link bài viết') }), req.query);
+  res.json({ data: await posts.findByLink(q.link) });
+});
 router.get('/posts/:id', async (req, res) => res.json({ data: await posts.detail(idParam(req)) }));
 router.post('/posts', async (req, res) => created(res, await posts.create(parse(postSchema, req.body), req.user.id)));
-router.put('/posts/:id', async (req, res) => res.json({ data: await posts.update(idParam(req), parse(postSchema, req.body)) }));
+router.put('/posts/:id', async (req, res) => res.json({ data: await posts.update(idParam(req), parse(postSchema, req.body), req.user.id) }));
 router.delete('/posts/:id', async (req, res) => { await posts.remove(idParam(req)); res.status(204).end(); });
 
 // ---------------- Thư viện file / Google Drive ----------------

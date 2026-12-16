@@ -3,7 +3,10 @@
  * Quản lý file: upload trực tiếp và nhập từ Google Drive.
  * Loại file được nhận dựa trên "magic bytes" (nội dung thật), không tin phần mở rộng/Content-Type client gửi.
  */
+const crypto = require('crypto');
 const { imageSize } = require('image-size');
+const { fetchBuffer } = require('../common/safe-fetch');
+const log = require('../common/logger');
 const { optimizeImage } = require('../common/image');
 const config = require('../config');
 const storage = require('../storage');
@@ -108,6 +111,45 @@ async function importFromDrive(url, userId) {
   return { imported, skipped };
 }
 
+/** Tải 1 ảnh từ link ngoài về máy chủ (qua bước nén như ảnh tải lên). Cùng link đã tải thì dùng lại. */
+async function importFromUrl(url, userId) {
+  const ref = `sha256:${crypto.createHash('sha256').update(url).digest('hex')}`;
+  const existed = await media.findBySourceRef('url', ref);
+  if (existed) return toDto(existed);
+  const buffer = await fetchBuffer(url, { maxBytes: config.storage.maxUploadMb * 1024 * 1024, accept: 'image/*' });
+  const type = detectType(buffer, '');
+  if (!type || !type.mime.startsWith('image/')) throw badRequest('Link không phải ảnh');
+  let name = 'anh';
+  try { name = decodeURIComponent(new URL(url).pathname.split('/').pop() || 'anh'); } catch { /* giữ tên mặc định */ }
+  return store(buffer, { originalName: name.slice(0, 120), source: 'url', sourceRef: ref, uploadedBy: userId });
+}
+
+const MAX_LOCALIZE = 40;
+/**
+ * Ảnh trong nội dung bài đang trỏ sang trang khác (dán từ web/AMIS…) → tải về máy chủ, nén, thay link.
+ * Ảnh không tải được thì giữ link cũ, không chặn việc lưu bài.
+ */
+async function localizeImages(html, userId) {
+  const own = [storage.publicBase(), `${config.publicBaseUrl}/media/`];
+  const srcs = [...new Set([...String(html || '').matchAll(/<img\b[^>]*?\ssrc="([^"]+)"/gi)].map((m) => m[1]))];
+  let out = String(html || '');
+  let done = 0;
+  let failed = 0;
+  for (const raw of srcs.slice(0, MAX_LOCALIZE)) {
+    const url = raw.replace(/&amp;/g, '&');
+    if (!/^https?:\/\//i.test(url) || own.some((p) => url.startsWith(p))) continue;
+    try {
+      const m = await importFromUrl(url, userId);
+      out = out.split(`src="${raw}"`).join(`src="${m.url}"`);
+      done++;
+    } catch (err) {
+      failed++;
+      log.warn('Không tải được ảnh ngoài về máy chủ', { url: url.slice(0, 200), error: err.message });
+    }
+  }
+  return { html: out, done, failed };
+}
+
 async function list({ q, type, page, limit }) {
   const { rows, total } = await media.list({ q, type, limit, offset: offsetOf(page, limit) });
   return paged(rows.map(toDto), total, page, limit);
@@ -127,4 +169,4 @@ async function updateAlt(id, altText) {
   return toDto(await media.findById(id));
 }
 
-module.exports = { upload, importFromDrive, list, remove, updateAlt, store, toDto, detectType };
+module.exports = { upload, importFromDrive, importFromUrl, localizeImages, list, remove, updateAlt, store, toDto, detectType };

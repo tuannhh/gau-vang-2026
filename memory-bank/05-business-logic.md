@@ -37,3 +37,7 @@ Không xoá được nếu file đang dùng làm ảnh bìa/icon/ảnh người 
 
 ## Cấu hình trang
 `site_settings` chỉ nhận các key trong `SETTING_DEFAULTS`. Key mới: `honor_total` (trống = tự đếm số Gấu vàng xuất sắc), `honor_since` (2011), `perf_title`, `perf_intro` (đoạn cách nhau bằng dòng trống; đoạn cuối hiện như lời mời xem). Ngày giờ, địa điểm lễ trao giải và email/điện thoại liên hệ để trống — admin điền trong CMS; có `event_date` thì hero hiện đồng hồ đếm ngược.
+
+## Lưu bài viết (v12)
+- Ảnh trong nội dung trỏ sang trang khác (dán từ web, AMIS…) được tải về máy chủ và nén khi lưu bài; ảnh không tải được thì giữ link cũ, CMS báo số ảnh đã tải/không tải được và nạp lại nội dung với link mới.
+- Tin liên quan: dán link bài (đầy đủ hoặc `/chuyen-muc/bai`) → `GET /admin/posts/lookup?link=` lấy slug ở đoạn cuối đường dẫn; hoặc tìm theo tiêu đề.

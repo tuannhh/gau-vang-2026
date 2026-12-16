@@ -6,6 +6,8 @@ import { formatDate, fileSize } from '@/lib/text';
 import { StoryItem } from '@/components/Sections';
 import { categoryHref } from '@/components/NewsListing';
 import ShareFacebook from '@/components/ShareFacebook';
+import ArticleLightbox from '@/components/ArticleLightbox';
+import { imgProps, optimizeProseHtml } from '@/lib/img';
 
 const SITE_URL = (process.env.SITE_URL || 'http://localhost:3140').replace(/\/$/, '');
 
@@ -60,7 +62,7 @@ export default async function Article({ category, slug }) {
               {/* Ảnh đầu bài (không bắt buộc): vừa chiều ngang cột nội dung, giữ nguyên tỉ lệ ảnh */}
               {p.cover && !p.videoEmbedUrl ? (
                 <figure className="article-cover">
-                  <img src={p.cover.url} alt={p.cover.alt} width={p.cover.width || undefined} height={p.cover.height || undefined} />
+                  <img {...imgProps(p.cover.url, { widths: [640, 828, 1080, 1200, 1920], sizes: '(max-width: 960px) 92vw, 748px', maxW: p.cover.width || undefined, fallbackW: 1080 })} data-full={p.cover.url} alt={p.cover.alt} width={p.cover.width || undefined} height={p.cover.height || undefined} decoding="async" />
                 </figure>
               ) : null}
               {p.videoEmbedUrl ? (
@@ -69,7 +71,8 @@ export default async function Article({ category, slug }) {
                 </div>
               ) : null}
               {/* HTML đã được BE lọc theo allowlist (sanitize-html) khi lưu */}
-              <div className="prose" dangerouslySetInnerHTML={{ __html: p.contentHtml || '' }} />
+              <div className="prose" dangerouslySetInnerHTML={{ __html: optimizeProseHtml(p.contentHtml) }} />
+              <ArticleLightbox />
               {p.attachments?.length ? (
                 <div className="attachments">
                   <h2>Tài liệu đính kèm</h2>

@@ -820,7 +820,7 @@
     let items = initial.map((r) => ({ ...r }));
     const list = h('ol', { class: 'rel-list' });
     const results = h('div', { class: 'rel-results' });
-    const search = h('input', { type: 'search', placeholder: 'Gõ vài chữ trong tiêu đề bài để tìm…', autocomplete: 'off', 'aria-label': 'Tìm bài liên quan' });
+    const search = h('input', { type: 'search', placeholder: 'Dán link bài, hoặc gõ vài chữ trong tiêu đề để tìm…', autocomplete: 'off', 'aria-label': 'Dán link hoặc tìm bài liên quan' });
     const move = (i, d) => { const j = i + d; [items[i], items[j]] = [items[j], items[i]]; render(); };
     const render = () => list.replaceChildren(...(items.length
       ? items.map((r, i) => h('li', {},
@@ -836,9 +836,21 @@
       const q = search.value.trim();
       const my = ++seq;
       if (q.length < 2) { results.replaceChildren(); return; }
-      const r = await api(`/admin/posts?q=${encodeURIComponent(q)}&limit=8`);
+      // Dán link (https://… hoặc /chuyen-muc/bai) → tìm đúng 1 bài theo link; còn lại tìm theo tiêu đề
+      const isLink = /^(https?:\/\/|\/)/i.test(q) || /^[^\s]+\/[a-z0-9-]+\/?$/i.test(q);
+      let found;
+      if (isLink) {
+        try { found = [(await api(`/admin/posts/lookup?link=${encodeURIComponent(q)}`)).data]; } catch (e) {
+          if (my === seq) results.replaceChildren(h('p', { class: 'muted' }, e.message || 'Không tìm thấy bài viết theo link này'));
+          return;
+        }
+      } else {
+        found = (await api(`/admin/posts?q=${encodeURIComponent(q)}&limit=8`)).data;
+      }
       if (my !== seq) return; // đã gõ tiếp, bỏ kết quả cũ
-      const hits = r.data.filter((x) => x.id !== postId && !items.some((y) => y.id === x.id));
+      if (isLink && found[0].id === postId) { results.replaceChildren(h('p', { class: 'muted' }, 'Đây là link của chính bài đang soạn.')); return; }
+      if (isLink && items.some((y) => y.id === found[0].id)) { results.replaceChildren(h('p', { class: 'muted' }, 'Bài này đã có trong danh sách.')); return; }
+      const hits = found.filter((x) => x.id !== postId && !items.some((y) => y.id === x.id));
       results.replaceChildren(...(hits.length
         ? hits.map((x) => h('button', {
           type: 'button', class: 'rel-hit',
@@ -855,7 +867,7 @@
     render();
     const el = h('div', { class: 'card form rel-card' },
       h('label', {}, `Tin liên quan – mục "Đọc tiếp" (tối đa ${MAX_RELATED} tin)`,
-        h('span', { class: 'hint' }, 'Hiện ở cột bên phải bài viết, theo đúng thứ tự dưới đây. Dùng ↑ ↓ để sắp xếp.')),
+        h('span', { class: 'hint' }, 'Hiện ở cột bên phải bài viết, theo đúng thứ tự dưới đây. Dán link bài (copy từ thanh địa chỉ trình duyệt) hoặc tìm theo tiêu đề, rồi bấm "+ Thêm". Dùng ↑ ↓ để sắp xếp.')),
       list, search, results);
     return { el, ids: () => items.map((r) => r.id) };
   }
@@ -933,7 +945,15 @@
           relatedIds: relatedBox.ids(),
         };
         const r = await api(id ? `/admin/posts/${id}` : '/admin/posts', { method: id ? 'PUT' : 'POST', body });
-        toast('Đã lưu bài viết');
+        const rep = r.data.imageReport || {};
+        if (rep.localized) {
+          // Ảnh trang ngoài đã được tải về máy chủ và nén → nạp lại nội dung để editor dùng link mới
+          quill.setContents([]);
+          quill.clipboard.dangerouslyPasteHTML(r.data.contentHtml || '');
+        }
+        toast(['Đã lưu bài viết',
+          rep.localized ? `${rep.localized} ảnh từ trang ngoài đã được tải về máy chủ và nén` : '',
+          rep.failed ? `${rep.failed} ảnh không tải về được, vẫn dùng link cũ` : ''].filter(Boolean).join('. '), !!rep.failed);
         if (!id) location.hash = `#/posts/${r.data.id}`;
       });
     });

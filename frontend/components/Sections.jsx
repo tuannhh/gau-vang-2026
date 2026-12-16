@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { keep, formatDate } from '@/lib/text';
 import { KV, awardArt, honorSummary } from '@/lib/kv';
+import { imgProps } from '@/lib/img';
 
 /** Tên giải: chữ vàng 3D từ bộ key visual, giải mới chưa có ảnh thì dùng chữ thường. */
 export function AwardName({ award, className = '' }) {
@@ -70,7 +71,7 @@ function SectionHead({ id, title, desc, more }) {
 export function StoryItem({ p }) {
   return (
     <Link className="story" href={p.path} data-reveal>
-      <div className="ph">{p.thumbnail ? <img src={p.thumbnail.url} alt={p.thumbnail.alt} loading="lazy" /> : null}</div>
+      <div className="ph">{p.thumbnail ? <img {...imgProps(p.thumbnail.url, { widths: [384, 640], sizes: '(max-width: 520px) 118px, 170px', fallbackW: 384 })} alt={p.thumbnail.alt} loading="lazy" decoding="async" /> : null}</div>
       <div className="tx">
         {p.category ? <span className="tag">{p.category.name}</span> : null}
         <h3>{p.title}</h3>
@@ -89,7 +90,7 @@ export function NewsSection({ posts, categories, byCategory, intro }) {
         {lead ? (
           <div className="news-layout">
             <Link className="lead-story" href={lead.path} data-reveal>
-              <div className="ph">{lead.thumbnail ? <img src={lead.thumbnail.url} alt={lead.thumbnail.alt} /> : null}</div>
+              <div className="ph">{lead.thumbnail ? <img {...imgProps(lead.thumbnail.url, { widths: [640, 828, 1200], sizes: '(max-width: 900px) 92vw, 700px', fallbackW: 828 })} alt={lead.thumbnail.alt} decoding="async" /> : null}</div>
               <div className="body">
                 {lead.category ? <span className="tag">{lead.category.name}</span> : null}
                 <h3>{lead.title}</h3>
