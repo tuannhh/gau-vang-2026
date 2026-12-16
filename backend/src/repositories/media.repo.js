@@ -40,8 +40,10 @@ module.exports = {
               (SELECT COUNT(*) FROM laureates WHERE photo_media_id = ?) +
               (SELECT COUNT(*) FROM gallery_items WHERE media_id = ?) +
               (SELECT COUNT(*) FROM event_locations WHERE banner_media_id = ?) +
-              (SELECT COUNT(*) FROM performances WHERE thumbnail_media_id = ?) AS n`,
-      [id, id, id, id, id, id, id, id],
+              (SELECT COUNT(*) FROM performances WHERE thumbnail_media_id = ?) +
+              -- Ảnh chèn trong nội dung bài: key là chuỗi hex ngẫu nhiên nên tìm chuỗi là đủ chính xác
+              (SELECT COUNT(*) FROM posts p JOIN media mm ON mm.id = ? WHERE p.content_html LIKE CONCAT('%', mm.storage_key, '%')) AS n`,
+      [id, id, id, id, id, id, id, id, id],
     );
     return r.n;
   },

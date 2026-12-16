@@ -188,9 +188,10 @@ async function list({ q, type, page, limit }) {
 async function remove(id) {
   const m = await media.findById(id);
   if (!m) throw notFound('Không tìm thấy file');
-  if ((await media.usage(id)) > 0) throw conflict('File đang được sử dụng (ảnh bìa, đính kèm, giải thưởng, thư viện...). Gỡ khỏi nơi dùng trước khi xoá.');
+  if ((await media.usage(id)) > 0) throw conflict('File đang được sử dụng (ảnh bìa, ảnh trong nội dung bài, đính kèm, giải thưởng, thư viện...). Gỡ khỏi nơi dùng trước khi xoá.');
   await media.remove(id);
-  await storage.remove(m.storageKey).catch(() => {});
+  // Bản ghi đã xoá: file còn sót trong kho không ảnh hưởng người dùng, nhưng phải để lại dấu vết để dọn
+  await storage.remove(m.storageKey).catch((e) => log.warn('Không xoá được file trong kho (file mồ côi)', { key: m.storageKey, error: e.message }));
 }
 
 module.exports = { upload, uploadMany, importFromDrive, importFromUrl, localizeImages, list, remove, store, toDto, detectType };
