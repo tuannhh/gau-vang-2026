@@ -78,3 +78,8 @@ SPA HTML/JS thuần ở `/admin`: đăng nhập, tổng quan, bài viết, chuy�
 ## Nút cuộn lên đầu (v10)
 - `components/ToTop.jsx`, gắn trong `app/layout.js`: nút tròn 44px góc dưới phải (điện thoại 40px, nằm trên thanh điều hướng dưới), hiện khi cuộn quá 80% chiều cao màn hình.
 - Vòng vàng quanh nút chạy theo tiến trình cuộn trang (`stroke-dashoffset`, cập nhật bằng requestAnimationFrame). Nền xanh đậm + viền vàng để nổi trên cả khối nền sáng và nền tối. Tôn trọng `prefers-reduced-motion`.
+
+## Tin liên quan "Đọc tiếp" (v11)
+- CMS: thẻ "Tin liên quan – mục Đọc tiếp" dưới khung soạn nội dung. Tìm bài theo tiêu đề (gõ ≥ 2 ký tự, `GET /admin/posts?q=`), bấm "+ Thêm", sắp xếp ↑ ↓, gỡ. Tối đa 6 tin; gửi `relatedIds` khi lưu bài.
+- BE: `checkRelated` bỏ trùng, bỏ chính bài, kiểm tra bài tồn tại TRƯỚC khi ghi bài; `replaceRelated` ghi trong transaction. Trang công khai chỉ hiện bài đã xuất bản, đúng thứ tự đã chọn; bài chưa chọn tin nào thì lấy 4 tin mới nhất cùng chuyên mục.
+- FE: thẻ trong cột "Đọc tiếp" xếp ảnh trên (trọn 1.91:1), tiêu đề dưới (tối đa 3 dòng); cột không còn sticky. ≤960px: lưới nhiều cột; ≤520px: thẻ ngang ảnh 118px như trang chủ.

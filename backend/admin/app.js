@@ -814,6 +814,52 @@
       h('button', { class: 'btn btn-sm', disabled: !meta.hasMore, onclick: () => go(meta.page + 1) }, 'Sau ›'));
   }
 
+  // ---------- Tin liên quan ("Đọc tiếp") do người đăng chọn ----------
+  const MAX_RELATED = 6;
+  function relatedPicker(postId, initial) {
+    let items = initial.map((r) => ({ ...r }));
+    const list = h('ol', { class: 'rel-list' });
+    const results = h('div', { class: 'rel-results' });
+    const search = h('input', { type: 'search', placeholder: 'Gõ vài chữ trong tiêu đề bài để tìm…', autocomplete: 'off', 'aria-label': 'Tìm bài liên quan' });
+    const move = (i, d) => { const j = i + d; [items[i], items[j]] = [items[j], items[i]]; render(); };
+    const render = () => list.replaceChildren(...(items.length
+      ? items.map((r, i) => h('li', {},
+        h('span', { class: 'rel-title' }, r.title, r.status === 'draft' ? h('span', { class: 'muted' }, ' · Nháp, chưa hiện trên web') : null),
+        h('span', { class: 'rel-actions' },
+          h('button', { class: 'btn btn-sm', type: 'button', title: 'Đưa lên', disabled: i === 0, onclick: () => move(i, -1) }, '↑'),
+          h('button', { class: 'btn btn-sm', type: 'button', title: 'Đưa xuống', disabled: i === items.length - 1, onclick: () => move(i, 1) }, '↓'),
+          h('button', { class: 'btn btn-sm btn-danger', type: 'button', title: 'Gỡ khỏi danh sách', onclick: () => { items.splice(i, 1); render(); find(); } }, 'Gỡ'))))
+      : [h('li', { class: 'rel-empty muted' }, 'Chưa chọn tin nào. Khi chưa chọn, web tự hiện 4 tin mới nhất cùng chuyên mục.')]));
+    let timer = 0;
+    let seq = 0;
+    async function find() {
+      const q = search.value.trim();
+      const my = ++seq;
+      if (q.length < 2) { results.replaceChildren(); return; }
+      const r = await api(`/admin/posts?q=${encodeURIComponent(q)}&limit=8`);
+      if (my !== seq) return; // đã gõ tiếp, bỏ kết quả cũ
+      const hits = r.data.filter((x) => x.id !== postId && !items.some((y) => y.id === x.id));
+      results.replaceChildren(...(hits.length
+        ? hits.map((x) => h('button', {
+          type: 'button', class: 'rel-hit',
+          onclick: () => {
+            if (items.length >= MAX_RELATED) return toast(`Chọn tối đa ${MAX_RELATED} tin liên quan`, true);
+            items.push({ id: x.id, title: x.title, status: x.status, path: x.path });
+            render(); find();
+          },
+        }, h('span', {}, x.title), h('span', { class: 'muted' }, x.status === 'draft' ? 'Nháp' : fmtDate(x.publishedAt)), h('b', {}, '+ Thêm')))
+        : [h('p', { class: 'muted' }, 'Không tìm thấy bài phù hợp.')]));
+    }
+    search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => find().catch((e) => toast(e.message, true)), 250); });
+    search.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); }); // không lưu bài khi bấm Enter trong ô tìm
+    render();
+    const el = h('div', { class: 'card form rel-card' },
+      h('label', {}, `Tin liên quan – mục "Đọc tiếp" (tối đa ${MAX_RELATED} tin)`,
+        h('span', { class: 'hint' }, 'Hiện ở cột bên phải bài viết, theo đúng thứ tự dưới đây. Dùng ↑ ↓ để sắp xếp.')),
+      list, search, results);
+    return { el, ids: () => items.map((r) => r.id) };
+  }
+
   // ---------- Soạn bài viết ----------
   async function postEditor(id) {
     const cats = await loadCategories();
@@ -821,6 +867,7 @@
     let cover = p.cover ? { id: p.coverMediaId, url: p.cover.url, originalName: p.slug || 'anh-dau-bai' } : null;
     let thumb = p.thumbnailMediaId && p.thumbnail ? { id: p.thumbnailMediaId, url: p.thumbnail.url, originalName: p.slug || 'thumbnail' } : null;
     let attachments = [...(p.attachments || [])];
+    const relatedBox = relatedPicker(id, p.relatedPosts || []);
 
     const title = h('input', { name: 'title', value: p.title || '', placeholder: 'Tiêu đề bài viết', required: true, maxlength: 255, style: 'font-size:22px;font-weight:700;padding:12px' });
     const excerpt = h('textarea', { name: 'excerpt', rows: 3, maxlength: 600, placeholder: 'Sa-pô: 1–2 câu tóm tắt hiển thị ở danh sách tin' }, p.excerpt || '');
@@ -852,7 +899,7 @@
         h('label', {}, 'File đính kèm', attachBox),
         h('label', {}, 'Slug', h('input', { name: 'slug', value: p.slug || '', placeholder: 'tự tạo từ tiêu đề' }))));
 
-    const form = h('form', { class: 'editor-layout' }, h('div', { class: 'grid' }, title, excerpt, pasteHint, editorEl), side);
+    const form = h('form', { class: 'editor-layout' }, h('div', { class: 'grid' }, title, excerpt, pasteHint, editorEl, relatedBox.el), side);
     view.replaceChildren(h('div', { class: 'toolbar' }, h('h1', {}, id ? 'Sửa bài viết' : 'Viết bài mới'), h('a', { class: 'btn', href: '#/posts' }, '← Danh sách')), form);
 
     const quill = new window.Quill(editorEl, {
@@ -883,6 +930,7 @@
           videoUrl: b.videoUrl, status: b.status, isFeatured: b.isFeatured,
           publishedAt: b.publishedAt ? new Date(b.publishedAt).toISOString() : null,
           attachmentIds: attachments.map((a) => a.id),
+          relatedIds: relatedBox.ids(),
         };
         const r = await api(id ? `/admin/posts/${id}` : '/admin/posts', { method: id ? 'PUT' : 'POST', body });
         toast('Đã lưu bài viết');

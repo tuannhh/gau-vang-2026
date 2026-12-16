@@ -66,11 +66,26 @@ async function setAttachments(postId, ids = []) {
   await posts.replaceAttachments(postId, unique);
 }
 
+const MAX_RELATED = 6;
+
+/** Chuẩn hoá tin liên quan theo thứ tự người đăng chọn: bỏ trùng, bỏ chính bài này, kiểm tra bài tồn tại.
+ *  Gọi TRƯỚC khi ghi bài để dữ liệu sai không làm bài được lưu dở. */
+async function checkRelated(postId, ids = []) {
+  const unique = [...new Set(ids)].filter((rid) => rid !== postId).slice(0, MAX_RELATED);
+  for (const rid of unique) if (!(await posts.findById(rid))) throw badRequest(`Bài liên quan #${rid} không tồn tại`);
+  return unique;
+}
+
 async function detail(id) {
   const p = await posts.findById(id);
   if (!p) throw notFound('Không tìm thấy bài viết');
   const files = await posts.attachments(id);
-  return { ...toListDto(p), contentHtml: p.contentHtml, coverMediaId: p.coverMediaId, thumbnailMediaId: p.thumbnailMediaId, attachments: files.map((f) => ({ ...f, url: storage.publicUrl(f.storageKey) })) };
+  const related = await posts.relatedForAdmin(id);
+  return {
+    ...toListDto(p), contentHtml: p.contentHtml, coverMediaId: p.coverMediaId, thumbnailMediaId: p.thumbnailMediaId,
+    attachments: files.map((f) => ({ ...f, url: storage.publicUrl(f.storageKey) })),
+    relatedPosts: related.map((r) => ({ id: r.id, title: r.title, status: r.status, path: postPath(r.categorySlug, r.slug) })),
+  };
 }
 
 module.exports = {
@@ -83,15 +98,19 @@ module.exports = {
   detail,
   async create(input, userId) {
     const data = await normalizeInput(input);
+    const related = await checkRelated(0, input.relatedIds);
     const id = await posts.create({ ...data, authorId: userId });
     await setAttachments(id, input.attachmentIds);
+    await posts.replaceRelated(id, related);
     return detail(id);
   },
   async update(id, input) {
     if (!(await posts.findById(id))) throw notFound('Không tìm thấy bài viết');
     const data = await normalizeInput(input, id);
+    const related = await checkRelated(id, input.relatedIds);
     await posts.update(id, data);
     await setAttachments(id, input.attachmentIds);
+    await posts.replaceRelated(id, related);
     return detail(id);
   },
   async remove(id) {
@@ -116,15 +135,16 @@ module.exports = {
     if (!p) throw notFound('Không tìm thấy bài viết');
     posts.incrementView(p.id).catch(() => {});
     const files = await posts.attachments(p.id);
-    const related = await posts.list(
-      { publicOnly: true, categoryId: p.categoryId || undefined, excludeId: p.id },
-      { limit: 4, offset: 0 },
-    );
+    // "Đọc tiếp": ưu tiên tin người đăng chọn; bài chưa chọn thì lấy tin mới nhất cùng chuyên mục
+    const picked = await posts.relatedPublic(p.id);
+    const related = picked.length
+      ? picked
+      : (await posts.list({ publicOnly: true, categoryId: p.categoryId || undefined, excludeId: p.id }, { limit: 4, offset: 0 })).rows;
     return {
       ...toListDto(p),
       contentHtml: p.contentHtml,
       attachments: files.map((f) => ({ id: f.id, name: f.originalName, mimeType: f.mimeType, sizeBytes: f.sizeBytes, url: storage.publicUrl(f.storageKey) })),
-      related: related.rows.map(toListDto),
+      related: related.map(toListDto),
     };
   },
 };

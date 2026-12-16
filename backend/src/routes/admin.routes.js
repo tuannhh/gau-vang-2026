@@ -72,6 +72,7 @@ const postSchema = z.object({
   isFeatured: bool,
   publishedAt: z.union([z.string().datetime({ offset: true }), z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/), z.literal(''), z.null()]).optional().transform((v) => v || null),
   attachmentIds: z.array(z.coerce.number().int().positive()).max(30).optional().default([]),
+  relatedIds: z.array(z.coerce.number().int().positive()).max(6, 'Tối đa 6 tin liên quan').optional().default([]),
 });
 router.use('/posts', auditTrail('post'));
 router.get('/posts', async (req, res) => {

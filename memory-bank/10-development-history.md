@@ -64,6 +64,9 @@
 ## 2026-12-16 — Bản v10
 - Thêm nút cuộn lên đầu trang, có vòng tiến trình chạy theo vị trí cuộn.
 
+## 2026-12-16 — Bản v11
+- "Đọc tiếp": thẻ ảnh trên, tiêu đề dưới cho cân đối. Người đăng chọn và sắp xếp tin liên quan trong CMS (tối đa 6); chưa chọn thì web lấy 4 tin mới nhất cùng chuyên mục.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

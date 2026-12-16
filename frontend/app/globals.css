@@ -606,9 +606,24 @@ button { font: inherit; color: inherit; }
 .attachments h2 { font-size: 1.05rem; margin-bottom: 12px; }
 .attachments a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--paper-2); font-weight: 600; }
 .attachments a:hover { color: var(--royal-500); }
-.aside-list { position: sticky; top: 100px; display: grid; gap: 14px; }
+/* "Đọc tiếp": thẻ ảnh trên (trọn tỉ lệ 1.91:1), tiêu đề dưới — cột hẹp không bóp tiêu đề thành nhiều dòng ngắn.
+   Không dính (sticky) vì danh sách có thể dài hơn màn hình. */
+.aside-list { display: grid; gap: 14px; align-content: start; }
 .aside-list h2 { font-size: 1.05rem; padding-bottom: 10px; border-bottom: 2px solid var(--royal-800); }
-@media (max-width: 960px) { .article { grid-template-columns: 1fr; } .aside-list { position: static; } }
+.aside-list .story { grid-template-columns: 1fr; gap: 12px; padding: 10px 10px 14px; }
+.aside-list .story .ph { width: 100%; }
+.aside-list .story .tx { padding-inline: 4px; align-content: start; }
+.aside-list .story h3 { font-size: 1rem; line-height: 1.4; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+@media (max-width: 960px) {
+  .article { grid-template-columns: 1fr; }
+  .aside-list { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .aside-list h2, .aside-list > .meta { grid-column: 1 / -1; }
+}
+/* Điện thoại: đủ rộng để quay lại kiểu ngang gọn như trang chủ */
+@media (max-width: 520px) {
+  .aside-list .story { grid-template-columns: 118px minmax(0, 1fr); padding: 12px; }
+  .aside-list .story .tx { padding-inline: 0; align-content: center; }
+}
 
 /* Hiệu ứng xuất hiện khi cuộn — chỉ bật khi JS sẵn sàng */
 .js [data-reveal] { opacity: 0; transform: translateY(28px); }

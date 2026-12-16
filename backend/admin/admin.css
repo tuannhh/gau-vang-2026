@@ -124,3 +124,15 @@ td.actions { white-space: nowrap; text-align: right; }
   .editor-layout { grid-template-columns: 1fr; }
   .view { padding: 16px; }
 }
+
+/* Tin liên quan trong màn soạn bài */
+.rel-card { display: grid; gap: 10px; }
+.rel-list { margin: 0; padding: 0 0 0 22px; display: grid; gap: 6px; }
+.rel-list li { padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #fff; }
+.rel-list li.rel-empty { list-style: none; margin-left: -22px; border-style: dashed; }
+.rel-title { min-width: 0; font-weight: 600; }
+.rel-actions { display: inline-flex; gap: 4px; flex: none; }
+.rel-results { display: grid; gap: 4px; }
+.rel-hit { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; text-align: left; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fafbfd; cursor: pointer; font: inherit; color: inherit; }
+.rel-hit:hover { border-color: #9fb0e6; background: #f1f4ff; }
+.rel-hit b { font-size: 13px; color: #1d4ed8; white-space: nowrap; }

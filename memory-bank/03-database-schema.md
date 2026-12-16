@@ -26,3 +26,8 @@ Mọi thời gian lưu UTC (`timezone: 'Z'` trong pool). FE hiển thị theo As
 `docker compose --profile tools run --rm seed`: tạo admin từ `ADMIN_EMAIL/ADMIN_PASSWORD`, 11 giải kèm icon, 720 người đạt giải, 4 chuyên mục, 7 bài mẫu, 7 ảnh thư viện (chú thích "ảnh minh hoạ"). Bài và ảnh mẫu là ảnh AI — cần thay bằng ảnh thật.
 
 Không nhập mã nhân viên và cờ "đã nghỉ việc" từ file Excel (dữ liệu nhân sự, không cần cho trang công khai).
+
+## Bảng thêm ở migration 005
+| Bảng | Mục đích | Ghi chú |
+|---|---|---|
+| post_related | Tin liên quan ("Đọc tiếp") người đăng chọn cho từng bài | khoá chính (`post_id`, `related_post_id`), `sort_order` giữ thứ tự; xoá bài nào thì dòng liên quan tự xoá (CASCADE cả 2 phía) |

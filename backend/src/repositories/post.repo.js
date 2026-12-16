@@ -14,13 +14,15 @@ const FROM = `FROM posts p
   LEFT JOIN media t ON t.id = p.thumbnail_media_id
   LEFT JOIN users u ON u.id = p.author_id`;
 
+const PUBLIC_WHERE = "p.status = 'published' AND p.published_at <= UTC_TIMESTAMP() AND (c.id IS NULL OR c.is_visible = 1)";
+
 /** Danh sách cột được phép sắp xếp (allowlist, không nhận tên cột tuỳ ý từ client) */
 const SORTS = { newest: 'p.published_at DESC, p.id DESC', updated: 'p.updated_at DESC', popular: 'p.view_count DESC, p.id DESC' };
 
 function buildWhere({ publicOnly, categoryId, categoryIds, status, featured, q, excludeId }) {
   const where = [];
   const params = [];
-  if (publicOnly) where.push("p.status = 'published' AND p.published_at <= UTC_TIMESTAMP() AND (c.id IS NULL OR c.is_visible = 1)");
+  if (publicOnly) where.push(PUBLIC_WHERE);
   if (status) { where.push('p.status = ?'); params.push(status); }
   if (categoryId) { where.push('p.category_id = ?'); params.push(categoryId); }
   if (categoryIds && categoryIds.length) { where.push(`p.category_id IN (${categoryIds.map(() => '?').join(',')})`); params.push(...categoryIds); }
@@ -73,6 +75,29 @@ module.exports = {
        FROM post_attachments pa JOIN media m ON m.id = pa.media_id WHERE pa.post_id = ? ORDER BY pa.sort_order, m.id`,
       [postId],
     ),
+  /** Tin liên quan người đăng đã chọn (CMS): cả bài nháp, để người soạn thấy đủ. */
+  relatedForAdmin: (postId) =>
+    db.query(
+      `SELECT p.id, p.title, p.slug, p.status, c.slug AS categorySlug
+       FROM post_related pr JOIN posts p ON p.id = pr.related_post_id LEFT JOIN categories c ON c.id = p.category_id
+       WHERE pr.post_id = ? ORDER BY pr.sort_order, p.id`,
+      [postId],
+    ),
+  /** Tin liên quan cho trang công khai: chỉ bài đã xuất bản, đúng thứ tự người đăng sắp. */
+  relatedPublic: (postId) =>
+    db.queryRaw(
+      `SELECT ${LIST_COLS} ${FROM} JOIN post_related pr ON pr.related_post_id = p.id
+       WHERE pr.post_id = ? AND ${PUBLIC_WHERE} ORDER BY pr.sort_order, p.id`,
+      [postId],
+    ),
+  replaceRelated: (postId, ids) =>
+    db.withTransaction(async (tx) => {
+      await tx.query('DELETE FROM post_related WHERE post_id = ?', [postId]);
+      let i = 0;
+      for (const rid of ids) {
+        await tx.query('INSERT INTO post_related (post_id, related_post_id, sort_order) VALUES (?,?,?)', [postId, rid, i++]);
+      }
+    }),
   replaceAttachments: (postId, mediaIds) =>
     db.withTransaction(async (tx) => {
       await tx.query('DELETE FROM post_attachments WHERE post_id = ?', [postId]);
