@@ -29,7 +29,10 @@
 | Mở 1 bài tăng 2 lượt xem; BE lỗi tạm thời thành trang 404 | `generateMetadata` và trang gọi API riêng; `apiGet` trả null cho mọi lỗi | `loadPost`/`getSite` bọc `React.cache`; trang bài dùng `throwOnError` → `app/error.js` (Next 16: prop `retry`, không phải `reset`) |
 | Thanh tab mobile: neo `#van-nghe` bị header che, tab không sáng | Header cố định; tab chỉ so pathname | `section[id] { scroll-margin-top }`; AppShell theo dõi khối đang xem |
 | QA tự động: bấm neo không cuộn, scroll-spy đứng yên | Tab trình duyệt tự động không chạy `requestAnimationFrame` nên `scroll-behavior: smooth` không cuộn | Khi QA đặt `scroll-behavior: auto` và giả lập rAF; không sửa code vì lý do này |
-| Migration chạy dở không chạy lại được | File 003/004/006 có `ALTER TABLE` không kiểm tra tồn tại | Migration mới: idempotent (kiểm tra `information_schema`), mỗi file 1 thay đổi |
+| Migration chạy dở không chạy lại được | 003/004 có `ADD COLUMN`/FK không kiểm tra tồn tại; chết sau DDL, trước khi ghi `schema_migrations` → lần sau lỗi trùng cột (006 chỉ `MODIFY` về cùng định nghĩa nên chạy lại được). `GET_LOCK` chỉ chặn 2 tiến trình chạy cùng lúc | Không sửa file cũ; phục hồi theo 07. Migration mới: idempotent, mỗi file 1 thay đổi |
+| Khoá `FOR SHARE` không chặn được `FOR UPDATE` của luồng khác | `SELECT id … WHERE storage_key IN (…) FOR SHARE` dùng index phụ "phủ" cột cần đọc → InnoDB chỉ khoá bản ghi index phụ, không khoá dòng chính | Đổi key ra id trước, rồi khoá `WHERE id IN (…) FOR SHARE` (`media.repo.lockForUse`) |
+| Cấp số thứ tự song song bị trùng / deadlock | `COUNT+1` không khoá; `FOR UPDATE` trên khoảng năm chưa có dòng → gap lock 2 bên → deadlock | `db.withNamedLock` (GET_LOCK trên kết nối riêng, nhả sau commit) + `MAX+1` |
+| Test tìm file theo tên gốc không thấy | Ảnh JPEG/PNG đổi đuôi thành `.webp` sau khi nén | Tìm `LIKE 'tên%'` |
 | Cloud Run: BE không khởi động, `Cannot find module './storage'` | `.gcloudignore` ghi `storage` (không có `/`) nên gcloud bỏ cả `src/storage`; `.dockerignore` thì chỉ bỏ ở gốc | Ghi `/storage`, `/node_modules`, `/test` (neo ở gốc) |
 
 ## CMS: thanh công cụ Quill (v15)

@@ -87,6 +87,15 @@
 ## 2026-12-16 — Bản v16
 - Backend nâng sharp 0.34.5 → 0.35.6 (vá lỗ hổng libvips CVE-2026-33327/33328/35590/35591). Đã thử nén JPEG có EXIF xoay, PNG trong suốt, ảnh nhỏ, GIF, file hỏng: hành vi như cũ.
 
+## 2026-12-16 — Vòng audit chéo 3 (sau re-audit Codex Round 2, cùng nhánh, chưa deploy)
+Codex: GO có điều kiện, 3 P1 chặn merge — đã đóng, kèm test đỏ → xanh (log đỏ trong thư mục audit `evidence/round3`).
+- R2-01: upload công bố cả lô trong 1 transaction; chỉ dọn object không có bản ghi.
+- R2-02: lưu bài khoá chia sẻ các file dùng; xoá file khoá độc quyền → không còn bài có ảnh vỡ do chạy đồng thời.
+- R2-03: ảnh sharp đọc lỗi không bao giờ được lưu nguyên bản (đọc lại chế độ dễ dãi rồi bỏ metadata, hoặc 400).
+- R2-06: thứ tự album MAX+1 trong khoá tên theo năm. CMS: album dùng tiếp phần đã tải, lưu theo nhóm ≤100.
+- R3-11/P1-6: giới hạn 2 upload đồng thời/instance (đo: 6 request ~600MB → ~360MB).
+- Breadcrumb cấp tổng hợp đổi thành "Tất cả tin" (đề xuất Codex). Siết test lỏng. 78 test.
+
 ## 2026-12-16 — Vòng audit chéo 1 (nhánh `audit/round1`, chưa deploy)
 Codex audit, Claude sửa. Có bộ test tự động đầu tiên (node:test + MySQL tmpfs, 66 test) và CI.
 - Repo: `src/storage` vào git (trước bị `.gitignore` bỏ).
@@ -96,7 +105,7 @@ Codex audit, Claude sửa. Có bộ test tự động đầu tiên (node:test + 
 - File/Album: upload nhiều file và thêm ảnh album không để lại dữ liệu dở; CMS tự chia lô; không xoá được ảnh đang nằm trong nội dung bài.
 - API: bật/tắt nhận đúng `"false"`; lỗi multer trả 400 tiếng Việt.
 - Excel: parser tuyến tính (hết treo CPU với file độc hại).
-- Ảnh: bỏ EXIF/GPS mọi trường hợp; HEIC/AVIF không thành MP4.
+- Ảnh: bỏ EXIF/GPS khi bản nén không nhỏ hơn; HEIC/AVIF không thành MP4. (Round 3 đóng nốt nhánh sharp lỗi.)
 - Web: 1 lượt mở = 1 lượt xem; BE lỗi → trang "tạm thời chưa tải được" (500) thay vì 404; proxy không cache lỗi; bộ tối ưu ảnh chỉ nhận đúng bucket; neo không bị header che; tab mobile sáng theo khối; chip chuyên mục 44px; breadcrumb không lặp.
 - Chờ chủ dự án duyệt: rate limit dùng chung giữa instance, audit đăng nhập, quyền DB tối thiểu, đổi mật khẩu admin Cloud, unique index Drive, đo RAM upload.
 

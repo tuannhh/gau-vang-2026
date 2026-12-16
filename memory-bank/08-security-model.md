@@ -9,7 +9,7 @@
 - **HTTP**: helmet + CSP (CMS tự host Quill, không CDN); FE có nosniff, X-Frame-Options, Referrer-Policy.
 - **Proxy FE** `/api/public/*`: chỉ GET, chỉ các path trong allowlist.
 - **Audit**: thao tác ghi trong `/api/v1/admin` ghi vào `audit_logs` (đăng nhập/đổi mật khẩu chưa có).
-- **Ảnh tải lên**: bỏ EXIF/XMP/IPTC (GPS) kể cả khi bản nén không nhỏ hơn; ảnh HEIF/AVIF không bị nhận nhầm là MP4.
+- **Ảnh tải lên** (JPEG/PNG/WebP): chỉ giữ file gốc khi đọc được ảnh, không có EXIF/XMP/IPTC và bản nén không nhỏ hơn; ảnh lỗi nhẹ (cắt cụt) đọc lại chế độ dễ dãi rồi lưu bản đã bỏ metadata; không đọc được → 400. GIF giữ nguyên (sharp không nén GIF; metadata GIF chưa xử lý). Ảnh HEIF/AVIF không bị nhận nhầm là MP4.
 - **Excel**: `common/xlsx.js` quét XML tuyến tính (không regex lồng) — file 2–3 KB độc hại trước làm treo CPU 5–16 giây.
 - **Bí mật**: chỉ ở `.env` (gitignore) hoặc Secret Manager; không log mật khẩu/token.
 
