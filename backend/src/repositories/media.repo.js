@@ -37,10 +37,28 @@ module.exports = {
     const { n } = await db.one(`SELECT COUNT(*) AS n FROM media ${w}`, params);
     return { rows, total: n };
   },
-  remove: (id) => db.query('DELETE FROM media WHERE id = ?', [id]),
+  remove: (id, q = db) => q.query('DELETE FROM media WHERE id = ?', [id]),
+  /** Khoá độc quyền 1 file trước khi kiểm tra nơi dùng và xoá (phải là câu đầu tiên của transaction xoá). */
+  lockById: async (tx, id) => (await tx.query(`SELECT ${COLS} FROM media WHERE id = ? FOR UPDATE`, [id]))[0] || null,
+  /**
+   * Khoá chia sẻ các file một bài đang dùng (theo id tăng dần) đến hết transaction lưu bài:
+   * lệnh xoá file đó phải chờ, và thấy bài đã lưu khi kiểm tra nơi dùng.
+   */
+  lockForUse: async (tx, ids, keys) => {
+    const all = new Set(ids);
+    if (keys.length) {
+      const found = await tx.query(`SELECT id FROM media WHERE storage_key IN (${keys.map(() => '?').join(',')})`, keys);
+      found.forEach((r) => all.add(r.id));
+    }
+    const sorted = [...all].sort((x, y) => x - y);
+    if (!sorted.length) return [];
+    // Phải khoá theo KHOÁ CHÍNH: khoá chia sẻ qua index phụ "phủ" cột cần đọc (storage_key → id) chỉ khoá
+    // bản ghi index phụ, không khoá dòng chính → lệnh xoá (khoá theo id) không phải chờ. Đã kiểm trên MySQL 8.4.
+    return tx.query(`SELECT id, storage_key AS storageKey FROM media WHERE id IN (${sorted.map(() => '?').join(',')}) ORDER BY id FOR SHARE`, sorted);
+  },
   /** Ảnh đang được dùng ở đâu (để chặn xoá nhầm) */
-  usage: async (id) => {
-    const r = await db.one(
+  usage: async (id, q = db) => {
+    const [r] = await q.query(
       `SELECT (SELECT COUNT(*) FROM posts WHERE cover_media_id = ? OR thumbnail_media_id = ?) +
               (SELECT COUNT(*) FROM post_attachments WHERE media_id = ?) +
               (SELECT COUNT(*) FROM awards WHERE icon_media_id = ?) +

@@ -71,6 +71,26 @@ async function checkAttachments(ids = []) {
   return unique;
 }
 
+// Key file trong kho (storage/index.js buildKey): uploads/YYYY/MM/<32 hex>.<đuôi>
+const MEDIA_KEY_RE = /uploads\/\d{4}\/\d{2}\/[0-9a-f]{32}\.[a-z0-9]{2,5}/g;
+
+/**
+ * Câu đầu tiên của transaction lưu bài: khoá chia sẻ mọi file bài dùng (ảnh bìa, thumbnail, đính kèm, ảnh trong
+ * nội dung) rồi kiểm tra lại chúng còn tồn tại. Xoá file chạy cùng lúc phải chờ (→ 409), hoặc đã xoá xong (→ 400 ở đây).
+ * Key đã có sẵn trong nội dung cũ mà không còn bản ghi (ảnh vỡ từ trước) thì cho qua để vẫn sửa được bài.
+ */
+async function lockReferencedMedia(tx, data, attachmentIds, oldHtml = '') {
+  const ids = [...new Set([data.coverMediaId, data.thumbnailMediaId, ...attachmentIds].filter(Boolean))];
+  const keys = [...new Set(String(data.contentHtml || '').match(MEDIA_KEY_RE) || [])];
+  const rows = await mediaRepo.lockForUse(tx, ids, keys);
+  const haveIds = new Set(rows.map((r) => r.id));
+  const haveKeys = new Set(rows.map((r) => r.storageKey));
+  if (ids.some((i) => !haveIds.has(i))) throw badRequest('Ảnh đầu bài, thumbnail hoặc file đính kèm vừa bị xoá khỏi thư viện. Hãy chọn lại rồi lưu.');
+  if (keys.some((k) => !haveKeys.has(k) && !String(oldHtml).includes(k))) {
+    throw badRequest('Có ảnh trong nội dung vừa bị xoá khỏi thư viện. Hãy chèn lại ảnh rồi lưu.');
+  }
+}
+
 const MAX_RELATED = 6;
 
 /** Chuẩn hoá tin liên quan theo thứ tự người đăng chọn: bỏ trùng, bỏ chính bài này, kiểm tra bài tồn tại.
@@ -146,6 +166,7 @@ module.exports = {
     const data = await normalizeInput(input, 0, userId);
     // Bài + đính kèm + tin liên quan: cùng commit hoặc cùng rollback
     const id = await db.withTransaction(async (tx) => {
+      await lockReferencedMedia(tx, data, attachments);
       const newId = await posts.create({ ...data, authorId: userId }, tx);
       await posts.replaceAttachments(tx, newId, attachments);
       await posts.replaceRelated(tx, newId, related);
@@ -154,11 +175,13 @@ module.exports = {
     return { ...(await detail(id)), imageReport: data.imageReport };
   },
   async update(id, input, userId = null) {
-    if (!(await posts.findById(id))) throw notFound('Không tìm thấy bài viết');
+    const old = await posts.findById(id);
+    if (!old) throw notFound('Không tìm thấy bài viết');
     const related = await checkRelated(id, input.relatedIds);
     const attachments = await checkAttachments(input.attachmentIds);
     const data = await normalizeInput(input, id, userId);
     await db.withTransaction(async (tx) => {
+      await lockReferencedMedia(tx, data, attachments, old.contentHtml);
       await posts.update(id, data, tx);
       await posts.replaceAttachments(tx, id, attachments);
       await posts.replaceRelated(tx, id, related);

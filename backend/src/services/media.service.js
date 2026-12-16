@@ -229,11 +229,16 @@ async function list({ q, type, page, limit }) {
 }
 
 async function remove(id) {
-  const m = await media.findById(id);
-  if (!m) throw notFound('Không tìm thấy file');
-  if ((await media.usage(id)) > 0) throw conflict('File đang được sử dụng (ảnh bìa, ảnh trong nội dung bài, đính kèm, giải thưởng, thư viện...). Gỡ khỏi nơi dùng trước khi xoá.');
-  await media.remove(id);
-  // Bản ghi đã xoá: file còn sót trong kho không ảnh hưởng người dùng, nhưng phải để lại dấu vết để dọn
+  const m = await db.withTransaction(async (tx) => {
+    // Khoá là câu ĐẦU TIÊN: lần đọc nơi dùng ngay sau đó lấy ảnh chụp dữ liệu sau khi có khoá, nên thấy mọi
+    // bài vừa lưu xong (bài đang lưu giữ khoá chia sẻ trên file này → lệnh xoá chờ tới khi bài commit).
+    const row = await media.lockById(tx, id);
+    if (!row) throw notFound('Không tìm thấy file');
+    if ((await media.usage(id, tx)) > 0) throw conflict('File đang được sử dụng (ảnh bìa, ảnh trong nội dung bài, đính kèm, giải thưởng, thư viện...). Gỡ khỏi nơi dùng trước khi xoá.');
+    await media.remove(id, tx);
+    return row;
+  });
+  // Xoá object sau commit. File còn sót trong kho không ảnh hưởng người dùng, nhưng phải để lại dấu vết để dọn
   await storage.remove(m.storageKey).catch((e) => log.warn('Không xoá được file trong kho (file mồ côi)', { key: m.storageKey, error: e.message }));
 }
 
