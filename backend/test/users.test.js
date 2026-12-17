@@ -138,3 +138,13 @@ test('import Excel: tải mẫu, xem trước không ghi, import tạo đúng v�
   assert.equal(again.status, 200);
   assert.equal(await count(), before + 2, 'import lại không tạo trùng');
 });
+
+test('[BUG 9.12] sửa tài khoản thiếu isActive → 400, không âm thầm khoá tài khoản', async () => {
+  const u = await h.createUser({ email: 'missing-active@test.local' });
+  const r = await put(A, u, { displayName: 'Đổi tên', role: 'editor' });
+  assert.equal(r.status, 400);
+  assert.match(r.body.error.message, /hoạt động/i);
+  const row = (await h.sql('SELECT is_active, display_name FROM users WHERE id=?', [u.id]))[0];
+  assert.equal(row.is_active, 1, 'tài khoản không được bị khoá');
+  assert.notEqual(row.display_name, 'Đổi tên', 'không lưu gì khi thiếu trường bắt buộc');
+});
