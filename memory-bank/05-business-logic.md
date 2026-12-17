@@ -29,7 +29,12 @@ Không xoá được nếu file đang dùng làm ảnh bìa/icon/ảnh người 
 Thêm lô: tối đa 100 ảnh/request, nguyên tử; thứ tự = `MAX(sort_order)+1` cấp trong khoá tên `GET_LOCK` theo năm (nhả sau commit). CMS lưu theo nhóm ≤100, nhóm lỗi thì giữ lại ảnh chưa lưu để "Lưu tiếp".
 
 ## Tài khoản
+Sửa tài khoản (PUT) bắt buộc gửi `isActive`; thiếu → 400 (trước đây thiếu = khoá tài khoản).
 Không được hạ quyền/khoá admin đang hoạt động cuối cùng. Kiểm tra này chạy trong transaction, khoá tập admin đang hoạt động (`SELECT … ORDER BY id FOR UPDATE`) rồi mới khoá dòng đích — 2 admin hạ quyền nhau cùng lúc thì 1 người bị từ chối.
+
+## Chuyên mục, giải thưởng
+- Tối đa 2 cấp: không chọn cha là chuyên mục con, và chuyên mục đang có con không được đưa vào dưới chuyên mục khác (website chỉ hiển thị 2 cấp).
+- Slug giải tự sinh từ tên; tên không có chữ/số (chỉ ký hiệu) → 400.
 
 ## Đường dẫn bài viết
 - `/<slug chuyên mục>/<slug bài>` (`post.service.postPath`; bài không chuyên mục dùng `tin-tuc`). Link cũ `/tin-tuc/<slug>` và link sai chuyên mục chuyển hướng 308 về đường dẫn chuẩn.

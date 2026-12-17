@@ -87,6 +87,12 @@
 ## 2026-12-16 — Bản v16
 - Backend nâng sharp 0.34.5 → 0.35.6 (vá lỗ hổng libvips CVE-2026-33327/33328/35590/35591). Đã thử nén JPEG có EXIF xoay, PNG trong suốt, ảnh nhỏ, GIF, file hỏng: hành vi như cũ.
 
+## 2026-12-17 — Các mục chủ dự án duyệt (mục 9 báo cáo Round 1)
+- 9.2: giới hạn đăng nhập sai dùng chung giữa instance (bảng `rate_limits`, migration 007).
+- 9.3: nhật ký đăng nhập/đổi mật khẩu (`audit_logs`, entity `auth`, email đã che).
+- 9.12: PUT tài khoản bắt buộc `isActive`. B07: chặn chuyên mục 3 cấp khi chuyển cha. B08: tên giải phải tạo được slug.
+- 9.4 (tách user DB): kế hoạch trong 07, làm sau deploy v17. 91 test.
+
 ## 2026-12-16 — Vòng audit chéo 3 (sau re-audit Codex Round 2, cùng nhánh, chưa deploy)
 Codex: GO có điều kiện, 3 P1 chặn merge — đã đóng, kèm test đỏ → xanh (log đỏ trong thư mục audit `evidence/round3`).
 - R2-01: upload công bố cả lô trong 1 transaction; chỉ dọn object không có bản ghi.

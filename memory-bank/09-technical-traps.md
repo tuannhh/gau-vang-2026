@@ -17,6 +17,9 @@
 | Ngắt "phía / sau", "thăng tiến / nghề nghiệp" | Trình duyệt ngắt theo khoảng trắng | Thêm từ ghép vào `PHRASES` |
 | Ô ghép giải năm 2012/2013 bị trống | Excel gộp ô (merged cell) | Parser mang giá trị giải từ dòng trên xuống |
 | `express-rate-limit` cảnh báo | Bản 8 bỏ default export | `const { rateLimit } = require(...)` |
+| Giới hạn tần suất lỏng hơn cấu hình trên Cloud Run | Store mặc định nằm trong bộ nhớ từng instance → N instance = N lần | Giới hạn có ý nghĩa bảo mật dùng `MysqlRateLimitStore` |
+| Test giả lập "instance thứ 2" vẫn dùng chung bộ nhớ | `createApp` nạp route bên trong hàm: gọi sau khi đã trả lại `require.cache` cũ thì lấy module cũ | Gọi `createApp()` trong lúc cache đang là bộ module mới (`test/login-limit-shared.test.js`) |
+| Cờ bật/tắt thiếu bị hiểu là `false` | `validate.bool` có `.default(false)` | Trường mà `false` gây hậu quả (khoá tài khoản) dùng `requiredBool` |
 | Cổng 8080 bận trên máy dev | Dịch vụ khác | `BACKEND_PORT=8140`, `FRONTEND_PORT=3140` trong `.env` |
 | Nhập thư mục Drive báo 0 file dù thư mục có file Excel | Bộ lọc thư mục chỉ nhận ảnh/PDF/MP4, lệch với upload thường; file bị loại không được báo | Dùng chung danh sách định dạng với upload, trả file không hỗ trợ vào `skipped` kèm lý do |
 | Dừng `next dev` nhưng cổng vẫn bận | Tiến trình con `start-server.js` còn sống | Tìm PID theo cổng rồi dừng |

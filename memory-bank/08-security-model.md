@@ -1,6 +1,6 @@
 # 08. Bảo mật
 
-- **Đăng nhập**: bcrypt cost 12 (`auth.service.BCRYPT_COST`, dùng chung cho import); hash giả cùng cost khi email không tồn tại (trước 16/12/2026 hash giả cost 10 → dò được email qua thời gian). Giới hạn 10 lần/15 phút/IP **trên mỗi instance** (bộ nhớ trong; tối đa 3 instance). Đăng nhập và đổi mật khẩu chưa ghi audit (đang chờ duyệt).
+- **Đăng nhập**: bcrypt cost 12 (`auth.service.BCRYPT_COST`, dùng chung cho import); hash giả cùng cost khi email không tồn tại (trước 16/12/2026 hash giả cost 10 → dò được email qua thời gian). Giới hạn 10 lần/15 phút/IP **dùng chung mọi instance**: bộ đếm trong bảng `rate_limits` (`MysqlRateLimitStore`, giờ theo đồng hồ DB). Giới hạn API công khai vẫn đếm theo từng instance (chỉ để chống tải).
 - **Phiên**: JWT HS256 trong cookie `gv_admin` (httpOnly, SameSite=Strict, Secure khi production). Đổi mật khẩu hoặc khoá tài khoản → tăng `token_version`, token cũ hết hiệu lực.
 - **CSRF**: mọi request ghi vào `/api/v1/admin` phải có header `X-Requested-With: gauvang-admin` (trình duyệt không gửi header tuỳ ý xuyên site mà không qua CORS preflight).
 - **Phân quyền**: `requireRole('admin')` cho cấu hình và tài khoản; không xoá/hạ quyền admin cuối cùng.
@@ -8,7 +8,7 @@
 - **SSRF**: Drive import chỉ dùng ID đã kiểm tra định dạng, URL do server dựng.
 - **HTTP**: helmet + CSP (CMS tự host Quill, không CDN); FE có nosniff, X-Frame-Options, Referrer-Policy.
 - **Proxy FE** `/api/public/*`: chỉ GET, chỉ các path trong allowlist.
-- **Audit**: thao tác ghi trong `/api/v1/admin` ghi vào `audit_logs` (đăng nhập/đổi mật khẩu chưa có).
+- **Audit**: thao tác ghi trong `/api/v1/admin` ghi vào `audit_logs`. Đăng nhập/đổi mật khẩu ghi `entity='auth'`: `login`, `login_failed` (`entity_id` = email đã che `ng***@domain`, không có user_id), `password_change`, `password_change_failed`, kèm IP. Không bao giờ ghi mật khẩu; lỗi ghi nhật ký không chặn đăng nhập. Trang tổng quan "Hoạt động gần đây" bỏ qua `auth`; xem lịch sử đăng nhập bằng truy vấn `SELECT … FROM audit_logs WHERE entity='auth'`.
 - **Ảnh tải lên** (JPEG/PNG/WebP): chỉ giữ file gốc khi đọc được ảnh, không có EXIF/XMP/IPTC và bản nén không nhỏ hơn; ảnh lỗi nhẹ (cắt cụt) đọc lại chế độ dễ dãi rồi lưu bản đã bỏ metadata; không đọc được → 400. GIF giữ nguyên (sharp không nén GIF; metadata GIF chưa xử lý). Ảnh HEIF/AVIF không bị nhận nhầm là MP4.
 - **Excel**: `common/xlsx.js` quét XML tuyến tính (không regex lồng) — file 2–3 KB độc hại trước làm treo CPU 5–16 giây.
 - **Bí mật**: chỉ ở `.env` (gitignore) hoặc Secret Manager; không log mật khẩu/token.

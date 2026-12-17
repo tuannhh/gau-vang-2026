@@ -50,3 +50,12 @@ Triệu chứng: BE không khởi động, log migrate báo trùng cột/khoá n
 3. Chạy tay phần còn thiếu (DDL nào chưa có thì chạy; các câu `UPDATE` trong 003/004 có điều kiện nên chạy lại an toàn).
 4. Ghi nhận: `INSERT INTO schema_migrations (name) VALUES ('003_location_address.sql');` (hoặc 004), rồi khởi động lại BE.
 Nên sao lưu (Cloud SQL backup on-demand) trước bước 3.
+
+## Kế hoạch tách quyền tài khoản DB (đã duyệt 17/12/2026, làm sau đợt deploy v17)
+Hiện app và migrate dùng chung user `gauvang` (quyền rộng). Mục tiêu: app chỉ có quyền dữ liệu.
+1. Tách migrate khỏi lúc app khởi động: Cloud Run Job `gau-vang-migrate` chạy `node scripts/migrate.js` trước mỗi lần deploy; app bỏ bước migrate khi start (cờ cấu hình, mặc định giữ hành vi cũ cho local).
+2. Tạo user `gauvang_app`: `GRANT SELECT, INSERT, UPDATE, DELETE ON gauvang.* TO 'gauvang_app'@'%';` (cần thêm `EXECUTE` nếu sau này dùng procedure). `GET_LOCK` không cần quyền riêng.
+3. Mật khẩu mới vào Secret Manager (người có quyền GCP tạo, Claude không xử lý secret); service `gau-vang-api` đổi `DB_USER`/`DB_PASSWORD` sang user mới; job migrate giữ user cũ.
+4. Smoke: đăng nhập CMS, đăng bài, upload, xoá file; log không có `command denied`.
+5. Rollback: trả `DB_USER` của service về user cũ (revision trước).
+
