@@ -148,3 +148,14 @@ test('[BUG 9.12] sửa tài khoản thiếu isActive → 400, không âm thầm 
   assert.equal(row.is_active, 1, 'tài khoản không được bị khoá');
   assert.notEqual(row.display_name, 'Đổi tên', 'không lưu gì khi thiếu trường bắt buộc');
 });
+
+test('[BUG R3 9.12] isActive: null → 400, giữ nguyên trạng thái và phiên đăng nhập', async () => {
+  const u = await h.createUser({ email: 'null-active@test.local' });
+  const before = (await h.sql('SELECT token_version FROM users WHERE id=?', [u.id]))[0].token_version;
+  const r = await put(A, u, { displayName: 'Đổi tên null', role: 'editor', isActive: null });
+  assert.equal(r.status, 400);
+  const row = (await h.sql('SELECT is_active, display_name, token_version FROM users WHERE id=?', [u.id]))[0];
+  assert.equal(row.is_active, 1, 'null bị hiểu thành false → khoá nhầm tài khoản');
+  assert.notEqual(row.display_name, 'Đổi tên null');
+  assert.equal(row.token_version, before, 'phiên đăng nhập không được bị huỷ');
+});

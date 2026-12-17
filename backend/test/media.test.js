@@ -181,6 +181,37 @@ test('[BUG R2-02] xoá ảnh X đang chạy thì lưu bài chứa X phải chờ
   }
 });
 
+test('[BUG R3 P1-A] PUT dùng nội dung cũ: ảnh X đã bị gỡ khỏi bài và xoá trong lúc chờ → PUT bị từ chối, không đưa X trở lại', async () => {
+  // Y tạo trước X để có id nhỏ hơn: lệnh lưu khoá Y trước (theo id tăng dần) và chờ ở đó, chưa đụng tới X
+  const y = (await upload([[await h.pngBuffer(150, 150), 'p1a-y.png']])).body.data[0];
+  const x = (await upload([[await h.pngBuffer(151, 151), 'p1a-x.png']])).body.data[0];
+  const p = await h.api('POST', '/api/v1/admin/posts', { cookie: E.cookie, body: { title: 'Bài P1-A', contentHtml: `<p><img src="${x.url}" alt=""></p>` } });
+  assert.equal(p.status, 201);
+  const mysql = require('mysql2/promise');
+  const hold = await mysql.createConnection({ host: '127.0.0.1', port: Number(process.env.TEST_DB_PORT || 3407), user: process.env.TEST_DB_USER || 'root',
+    password: process.env.TEST_DB_PASSWORD || 'test-only-root', database: h.DB_NAME });
+  try {
+    await hold.beginTransaction();
+    await hold.query('SELECT id FROM media WHERE id = ? FOR UPDATE', [y.id]);
+    // PUT A: soạn từ bản có X, thêm Y → đọc nội dung cũ (có X) rồi chờ khoá Y
+    const putA = h.api('PUT', `/api/v1/admin/posts/${p.body.data.id}`, {
+      cookie: E.cookie, body: { title: 'Bài P1-A', contentHtml: `<p><img src="${x.url}" alt=""><img src="${y.url}" alt=""></p>` },
+    });
+    await sleep(400);
+    // PUT B gỡ X rồi xoá X: hợp lệ vì không còn bài nào dùng X
+    const putB = await h.api('PUT', `/api/v1/admin/posts/${p.body.data.id}`, { cookie: E.cookie, body: { title: 'Bài P1-A', contentHtml: '<p>Đã gỡ ảnh</p>' } });
+    assert.equal(putB.status, 200);
+    assert.equal((await h.api('DELETE', `/api/v1/admin/media/${x.id}`, { cookie: E.cookie })).status, 204);
+    await hold.rollback();
+    const a = await putA;
+    const html = (await h.sql('SELECT content_html FROM posts WHERE id=?', [p.body.data.id]))[0].content_html;
+    assert.equal(a.status, 400, 'PUT A được lưu dù X đã bị xoá → bài có ảnh vỡ');
+    assert.ok(!html.includes(x.storageKey), 'URL ảnh đã xoá bị ghi lại vào bài');
+  } finally {
+    await hold.end().catch(() => {});
+  }
+});
+
 test('bài cũ đã có sẵn ảnh vỡ (key không còn trong thư viện) vẫn sửa được', async () => {
   const ghost = 'uploads/2020/01/0123456789abcdef0123456789abcdef.webp';
   const [ins] = await Promise.all([h.sql("INSERT INTO posts (title, slug, content_html, status) VALUES ('Bài cũ ảnh vỡ', ?, ?, 'draft')",

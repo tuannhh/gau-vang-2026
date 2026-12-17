@@ -38,7 +38,7 @@ Object.assign(process.env, {
   DB_USER: TEST_DB.user,
   DB_PASSWORD: TEST_DB.password,
   DB_NAME,
-  DB_POOL_SIZE: '10',
+  DB_POOL_SIZE: process.env.DB_POOL_SIZE || '10', // file test có thể thu nhỏ pool (tái hiện cạn kết nối)
   JWT_SECRET: 'test-jwt-secret-only-for-automated-tests-000',
   STORAGE_DRIVER: 'local',
   STORAGE_DIR,
