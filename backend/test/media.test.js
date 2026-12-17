@@ -221,3 +221,56 @@ test('bài cũ đã có sẵn ảnh vỡ (key không còn trong thư viện) v�
   });
   assert.equal(r.status, 200);
 });
+
+// ---- R3-04: lỗi ngay trong bước dọn object của lần lưu lỗi ----
+// Các ca dưới kiểm hành vi đã có từ e8ce52c (không phải tái hiện lỗi mới): xanh ngay, bổ sung độ phủ theo Codex.
+const mediaRepo = require('../src/repositories/media.repo');
+const storageMod = require('../src/storage');
+const logger = require('../src/common/logger');
+
+async function failingBatch(prefix) {
+  await h.sql(`CREATE TRIGGER t_fail_${prefix} BEFORE INSERT ON media FOR EACH ROW
+    BEGIN IF NEW.original_name LIKE '${prefix}-fail%' THEN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'injected'; END IF; END`);
+  const before = h.storedFiles().length;
+  const warns = [];
+  const origWarn = logger.warn;
+  logger.warn = (msg, meta) => { warns.push(msg); origWarn.call(logger, msg, meta); };
+  try {
+    const r = await upload([[await h.pngBuffer(160, 160), `${prefix}-ok.png`], [await h.pngBuffer(161, 161), `${prefix}-fail.png`]]);
+    return { r, before, after: h.storedFiles().length, warns, rows: (await h.sql('SELECT COUNT(*) AS n FROM media WHERE original_name LIKE ?', [`${prefix}%`]))[0].n };
+  } finally {
+    logger.warn = origWarn;
+    await h.sql(`DROP TRIGGER IF EXISTS t_fail_${prefix}`);
+  }
+}
+
+test('R3-04: INSERT lỗi + không kiểm tra được bản ghi (existingKeys lỗi) → DB rollback, giữ lại object, ghi log file mồ côi', async () => {
+  const orig = mediaRepo.existingKeys;
+  mediaRepo.existingKeys = async () => { throw new Error('db down (injected)'); };
+  let res;
+  try { res = await failingBatch('r304a'); } finally { mediaRepo.existingKeys = orig; }
+  assert.equal(res.r.status, 500);
+  assert.equal(res.rows, 0, 'transaction phải rollback cả lô');
+  assert.equal(res.after - res.before, 2, 'không kiểm tra được DB thì không được xoá object');
+  assert.ok(res.warns.some((m) => /mồ côi/.test(m)), 'phải ghi log file mồ côi');
+});
+
+test('R3-04: INSERT lỗi + xoá object lỗi (storage.remove lỗi) → vẫn trả lỗi gốc, DB rollback, ghi log file mồ côi', async () => {
+  const orig = storageMod.remove;
+  storageMod.remove = async () => { throw new Error('storage down (injected)'); };
+  let res;
+  try { res = await failingBatch('r304b'); } finally { storageMod.remove = orig; }
+  assert.equal(res.r.status, 500);
+  assert.equal(res.rows, 0);
+  assert.equal(res.after - res.before, 2, 'xoá lỗi thì object còn lại');
+  assert.equal(res.warns.filter((m) => /mồ côi/.test(m)).length, 2, 'mỗi object không xoá được có 1 dòng log');
+});
+
+test('R3-04: DB xác nhận object đã có bản ghi (commit thành công nhưng báo lỗi) → không xoá object đang được tham chiếu', async () => {
+  const orig = mediaRepo.existingKeys;
+  mediaRepo.existingKeys = async (keys) => keys; // giả lập: mọi key đều đã có bản ghi
+  let res;
+  try { res = await failingBatch('r304c'); } finally { mediaRepo.existingKeys = orig; }
+  assert.equal(res.r.status, 500);
+  assert.equal(res.after - res.before, 2, 'object có bản ghi tham chiếu không được bị xoá');
+});
