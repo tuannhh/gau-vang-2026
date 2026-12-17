@@ -46,11 +46,10 @@ async function one(sql, params = []) {
   return rows[0] || null;
 }
 
-/** Chạy callback trong transaction; lỗi => rollback toàn bộ. */
-async function withTransaction(fn) {
-  const conn = await getPool().getConnection();
+/** Chạy fn(tx) trong transaction trên kết nối conn đã lấy sẵn; lỗi => rollback toàn bộ. */
+async function runTransaction(conn, fn) {
+  await conn.beginTransaction();
   try {
-    await conn.beginTransaction();
     const tx = {
       query: async (sql, params = []) => (await conn.execute(sql, params))[0],
     };
@@ -61,27 +60,42 @@ async function withTransaction(fn) {
     // Giữ lỗi gốc; lỗi rollback chỉ ghi log (kết nối hỏng thì MySQL tự huỷ transaction)
     await conn.rollback().catch((e) => log.warn('Rollback lỗi', { error: e.message }));
     throw err;
+  }
+}
+
+/** Chạy callback trong transaction; lỗi => rollback toàn bộ. */
+async function withTransaction(fn) {
+  const conn = await getPool().getConnection();
+  try {
+    return await runTransaction(conn, fn);
   } finally {
     conn.release();
   }
 }
 
 /**
- * Chạy fn khi đang giữ khoá tên (GET_LOCK) trên 1 kết nối riêng; khoá chỉ nhả sau khi fn xong — tức là sau khi
- * transaction bên trong đã commit. Dùng để tuần tự hoá việc cấp số thứ tự khi không có dòng nào để khoá.
+ * Giữ khoá tên (GET_LOCK) rồi chạy transaction fn(tx) trên CÙNG 1 kết nối; khoá nhả sau commit/rollback.
+ * Dùng để tuần tự hoá thao tác không có sẵn dòng nào để khoá (cấp số thứ tự, sửa cấu trúc cây).
+ * Không được giữ khoá trên 1 kết nối rồi xin thêm kết nối khác: N request giữ đủ N kết nối của pool sẽ chờ nhau mãi.
  */
-async function withNamedLock(name, fn, timeoutSec = 10) {
+async function withLockedTransaction(name, fn, timeoutSec = 10) {
   const conn = await getPool().getConnection();
+  let locked = false;
+  let healthy = true;
   try {
     const [[{ ok }]] = await conn.query('SELECT GET_LOCK(?, ?) AS ok', [name, timeoutSec]);
     if (ok !== 1) throw new AppError(503, 'Hệ thống đang bận xử lý thao tác khác, vui lòng thử lại');
-    try {
-      return await fn();
-    } finally {
-      await conn.query('SELECT RELEASE_LOCK(?)', [name]).catch((e) => log.warn('Không nhả được khoá tên', { name, error: e.message }));
-    }
+    locked = true;
+    return await runTransaction(conn, fn);
   } finally {
-    conn.release();
+    if (locked) {
+      await conn.query('SELECT RELEASE_LOCK(?)', [name]).catch((e) => {
+        healthy = false;
+        log.warn('Không nhả được khoá tên', { name, error: e.message });
+      });
+    }
+    // Không trả về pool 1 kết nối có thể vẫn giữ khoá: huỷ nó để MySQL tự nhả khoá theo phiên
+    if (healthy) conn.release(); else conn.destroy();
   }
 }
 
@@ -94,4 +108,4 @@ async function close() {
   pool = undefined;
 }
 
-module.exports = { getPool, query, queryRaw, one, withTransaction, withNamedLock, ping, close };
+module.exports = { getPool, query, queryRaw, one, withTransaction, withLockedTransaction, ping, close };

@@ -56,25 +56,29 @@ module.exports = {
     if (!slug) throw badRequest('Tên chuyên mục không hợp lệ');
     // Chuyên mục là đoạn đầu đường dẫn bài viết (/<chuyên mục>/<bài>) nên không được trùng trang cố định của website
     if (RESERVED_SLUGS.has(slug)) throw conflict(`Slug "${slug}" trùng với trang có sẵn của website — hãy đặt slug khác`);
-    const dup = await categories.findBySlug(slug);
-    if (dup && dup.id !== id) throw conflict('Slug chuyên mục đã tồn tại');
-    if (input.parentId) {
-      if (input.parentId === id) throw badRequest('Chuyên mục cha không thể là chính nó');
-      const parent = await categories.findById(input.parentId);
-      if (!parent) throw badRequest('Chuyên mục cha không tồn tại');
-      if (parent.parentId) throw badRequest('Chỉ hỗ trợ 2 cấp chuyên mục');
-      // Chuyên mục đang có con mà đưa vào dưới chuyên mục khác → con của nó thành cấp 3 (website không hiển thị)
-      if (id && (await categories.countChildren(id)) > 0) {
-        throw badRequest('Chỉ hỗ trợ 2 cấp chuyên mục: chuyên mục này đang có chuyên mục con, hãy chuyển các chuyên mục con ra trước');
+    if (input.parentId && input.parentId === id) throw badRequest('Chuyên mục cha không thể là chính nó');
+    // Kiểm tra cấu trúc cây và ghi trong 1 transaction giữ khoá tên: 2 thao tác cùng lúc (chuyển A xuống C
+    // + tạo B dưới A) phải chạy lần lượt, nếu không cả hai cùng qua kiểm tra và tạo ra cấp 3.
+    return db.withLockedTransaction('gv-category-tree', async (tx) => {
+      const dup = await categories.findBySlug(slug, tx);
+      if (dup && dup.id !== id) throw conflict('Slug chuyên mục đã tồn tại');
+      if (id && !(await categories.findById(id, tx))) throw notFound('Không tìm thấy chuyên mục');
+      if (input.parentId) {
+        const parent = await categories.findById(input.parentId, tx);
+        if (!parent) throw badRequest('Chuyên mục cha không tồn tại');
+        if (parent.parentId) throw badRequest('Chỉ hỗ trợ 2 cấp chuyên mục');
+        // Chuyên mục đang có con mà đưa vào dưới chuyên mục khác → con của nó thành cấp 3 (website không hiển thị)
+        if (id && (await categories.countChildren(id, tx)) > 0) {
+          throw badRequest('Chỉ hỗ trợ 2 cấp chuyên mục: chuyên mục này đang có chuyên mục con, hãy chuyển các chuyên mục con ra trước');
+        }
       }
-    }
-    const data = { ...input, slug };
-    if (id) {
-      if (!(await categories.findById(id))) throw notFound('Không tìm thấy chuyên mục');
-      await categories.update(id, data);
-      return categories.findById(id);
-    }
-    return categories.findById(await categories.create(data));
+      const data = { ...input, slug };
+      if (id) {
+        await categories.update(id, data, tx);
+        return categories.findById(id, tx);
+      }
+      return categories.findById(await categories.create(data, tx), tx);
+    });
   },
   async removeCategory(id) {
     if (!(await categories.findById(id))) throw notFound('Không tìm thấy chuyên mục');
@@ -125,12 +129,12 @@ module.exports = {
     for (const it of items) await ensureImage(it.mediaId, `Ảnh #${it.mediaId}`);
     // Cả lô cùng commit hoặc cùng rollback; 2 lô cùng năm chạy lần lượt (khoá tên theo năm, nhả sau commit)
     // để số thứ tự nối tiếp ảnh cuối cùng (MAX, không phải COUNT — album có thể đã xoá ảnh ở giữa) và không trùng.
-    return db.withNamedLock(`gv-gallery-order-${year ?? 'none'}`, () => db.withTransaction(async (tx) => {
+    return db.withLockedTransaction(`gv-gallery-order-${year ?? 'none'}`, async (tx) => {
       let order = (await gallery.maxOrderByYear(year, tx)) + 1;
       const ids = [];
       for (const it of items) ids.push(await gallery.create({ year, mediaId: it.mediaId, caption: it.caption || null, sortOrder: order++, isVisible: true }, tx));
       return { ids };
-    }));
+    });
   },
   async removeGallery(id) {
     if (!(await gallery.findById(id))) throw notFound('Không tìm thấy ảnh');

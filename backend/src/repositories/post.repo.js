@@ -63,6 +63,8 @@ module.exports = {
     );
     return r.insertId;
   },
+  /** Đọc nội dung hiện hành của bài và khoá dòng bài đến hết transaction lưu (gọi SAU khi đã khoá file — thứ tự media → bài). */
+  lockContent: async (tx, id) => (await tx.query('SELECT content_html AS contentHtml FROM posts WHERE id = ? FOR UPDATE', [id]))[0] || null,
   update: (id, p, q = db) =>
     q.query(
       `UPDATE posts SET category_id=?, title=?, slug=?, excerpt=?, content_html=?, cover_media_id=?, thumbnail_media_id=?, video_url=?, status=?, is_featured=?, published_at=? WHERE id=?`,
