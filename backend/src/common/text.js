@@ -78,4 +78,11 @@ function toEmbedUrl(url) {
   return null;
 }
 
-module.exports = { slugify, randomKey, cleanHtml, toEmbedUrl };
+/** Che email để ghi nhật ký: "nguyenvana@misa.com.vn" → "ng***@misa.com.vn" (tối đa 40 ký tự). */
+function maskEmail(email) {
+  const [local = '', domain = ''] = String(email || '').toLowerCase().split('@');
+  const head = local.slice(0, local.length > 2 ? 2 : 1);
+  return `${head}***${domain ? `@${domain}` : ''}`.slice(0, 40);
+}
+
+module.exports = { slugify, randomKey, cleanHtml, toEmbedUrl, maskEmail };

@@ -45,7 +45,8 @@ const audit = {
     db.query('INSERT INTO audit_logs (user_id, action, entity, entity_id, ip) VALUES (?,?,?,?,?)', [userId ?? null, action, entity, entityId == null ? null : String(entityId), ip ?? null]),
   recent: (limit) =>
     db.queryRaw(`SELECT a.id, a.action, a.entity, a.entity_id AS entityId, a.created_at AS createdAt, u.display_name AS userName
-      FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT ?`, [limit]),
+      FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id
+      WHERE a.entity <> 'auth' ORDER BY a.id DESC LIMIT ?` /* đăng nhập không chen vào "Hoạt động gần đây" */, [limit]),
 };
 
 module.exports = { gallery, settings, audit };
