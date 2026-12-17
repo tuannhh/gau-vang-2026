@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const net = require('net');
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
+const { MysqlRateLimitStore } = require('../repositories/rate-limit.store');
 const config = require('../config');
 const log = require('../common/logger');
 const auth = require('../services/auth.service');
@@ -72,9 +73,11 @@ function auditTrail(entity) {
   };
 }
 
+// Đăng nhập: bộ đếm trong MySQL, dùng chung giữa các instance (bộ nhớ riêng từng instance cho phép 10 lần × số instance)
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
+  store: new MysqlRateLimitStore({ prefix: 'login' }),
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: { message: 'Đăng nhập sai quá nhiều lần, vui lòng thử lại sau 15 phút' } },

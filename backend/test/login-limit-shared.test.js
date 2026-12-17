@@ -49,3 +49,16 @@ test('[BUG 9.2] sai 10 lần ở instance 1 → instance 2 cũng chặn (429)', 
   const r = await loginAt(secondUrl, 'flood@test.local');
   assert.equal(r.status, 429, 'instance 2 phải thấy số lần sai của instance 1');
 });
+
+test('hết cửa sổ 15 phút thì đếm lại từ đầu (cho đăng nhập lại)', async () => {
+  await h.sql("UPDATE rate_limits SET reset_at = NOW(3) - INTERVAL 1 SECOND WHERE k LIKE 'login:%'");
+  assert.equal((await loginAt(h.baseUrl, 'flood@test.local')).status, 401);
+  assert.equal((await h.sql("SELECT hits FROM rate_limits WHERE k LIKE 'login:%'"))[0].hits, 1);
+});
+
+test('nhiều request cùng lúc vẫn đếm đủ (không mất lượt)', async () => {
+  await h.sql('DELETE FROM rate_limits');
+  const st = await Promise.all(Array.from({ length: 15 }, (_, i) => loginAt(i % 2 ? h.baseUrl : secondUrl, 'burst@test.local').then((r) => r.status)));
+  assert.equal(st.filter((s) => s === 401).length, 10, `đúng 10 lượt được thử, còn lại 429: ${st.join(',')}`);
+  assert.equal(st.filter((s) => s === 429).length, 5);
+});
