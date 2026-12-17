@@ -63,6 +63,10 @@ module.exports = {
       const parent = await categories.findById(input.parentId);
       if (!parent) throw badRequest('Chuyên mục cha không tồn tại');
       if (parent.parentId) throw badRequest('Chỉ hỗ trợ 2 cấp chuyên mục');
+      // Chuyên mục đang có con mà đưa vào dưới chuyên mục khác → con của nó thành cấp 3 (website không hiển thị)
+      if (id && (await categories.countChildren(id)) > 0) {
+        throw badRequest('Chỉ hỗ trợ 2 cấp chuyên mục: chuyên mục này đang có chuyên mục con, hãy chuyển các chuyên mục con ra trước');
+      }
     }
     const data = { ...input, slug };
     if (id) {
@@ -84,6 +88,7 @@ module.exports = {
   },
   async saveAward(id, input) {
     const slug = slugify(input.slug || input.name);
+    if (!slug) throw badRequest('Tên giải cần có chữ hoặc số (để tạo đường dẫn)');
     const dup = await awards.findBySlug(slug);
     if (dup && dup.id !== id) throw conflict('Giải thưởng đã tồn tại');
     await ensureImage(input.iconMediaId, 'Biểu tượng');

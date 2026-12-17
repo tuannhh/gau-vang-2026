@@ -26,12 +26,15 @@ const slug = z
  */
 const TRUE_VALUES = new Set([true, 1, 'true', '1', 'on']);
 const FALSE_VALUES = new Set([false, 0, 'false', '0', 'off', '', null]); // null: giữ như hành vi cũ
-const bool = z
-  .preprocess((v) => (TRUE_VALUES.has(v) ? true : FALSE_VALUES.has(v) ? false : v), z.boolean({ error: 'Giá trị bật/tắt không hợp lệ' }))
-  .default(false);
+const toBool = (v) => (TRUE_VALUES.has(v) ? true : FALSE_VALUES.has(v) ? false : v);
+const bool = z.preprocess(toBool, z.boolean({ error: 'Giá trị bật/tắt không hợp lệ' })).default(false);
+/** Cờ bắt buộc gửi: thiếu → 400 (dùng khi "thiếu = false" gây hậu quả, ví dụ khoá tài khoản). */
+const requiredBool = (label) => z.preprocess(toBool, z.boolean({
+  error: (iss) => (iss.input === undefined ? `Thiếu ${label}` : `${label[0].toUpperCase()}${label.slice(1)} không hợp lệ`),
+}));
 const pageQuery = z.object({
   page: z.coerce.number().int().min(1).max(10000).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(12),
 });
 
-module.exports = { z, parse, id, optionalId, slug, pageQuery, bool };
+module.exports = { z, parse, id, optionalId, slug, pageQuery, bool, requiredBool };

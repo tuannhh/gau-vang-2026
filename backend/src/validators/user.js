@@ -1,6 +1,6 @@
 'use strict';
 /** Quy tắc dữ liệu tài khoản — dùng chung cho form thêm/sửa (admin.routes) và import Excel (user-import.service) */
-const { z, bool } = require('../common/validate');
+const { z, requiredBool } = require('../common/validate');
 
 const text = (max) => z.string().trim().max(max);
 
@@ -16,7 +16,7 @@ const userCreate = z.object({
 const userUpdate = z.object({
   displayName: text(120).min(1),
   role: z.enum(ROLES),
-  isActive: bool,
+  isActive: requiredBool('trạng thái hoạt động (isActive)'), // thiếu mà mặc định false sẽ khoá nhầm tài khoản
   password: z.union([password, z.literal('')]).optional(),
 });
 

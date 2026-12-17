@@ -26,5 +26,6 @@ module.exports = {
       [c.parentId ?? null, c.name, c.slug, c.description ?? null, c.layout, c.sortOrder, c.isVisible ? 1 : 0, c.showOnHome ? 1 : 0, id],
     ),
   remove: (id) => db.query('DELETE FROM categories WHERE id = ?', [id]),
+  countChildren: async (id) => (await db.one('SELECT COUNT(*) AS n FROM categories WHERE parent_id = ?', [id])).n,
   countPosts: async (id) => (await db.one('SELECT COUNT(*) AS n FROM posts WHERE category_id = ?', [id])).n,
 };
