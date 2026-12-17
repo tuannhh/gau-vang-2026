@@ -93,6 +93,14 @@
 - 9.12: PUT tài khoản bắt buộc `isActive`. B07: chặn chuyên mục 3 cấp khi chuyển cha. B08: tên giải phải tạo được slug.
 - 9.4 (tách user DB): kế hoạch trong 07, làm sau deploy v17. 91 test.
 
+## 2026-12-17 — Codex chốt Round 3 (NO-GO → sửa, chưa push)
+- P1-B: `db.withLockedTransaction` thay `withNamedLock` (hết cạn pool khi nhiều lô album khác năm).
+- P1-A: lưu bài so ngoại lệ "ảnh vỡ từ trước" với nội dung hiện hành khoá trong transaction.
+- B07 đồng thời: khoá tên `gv-category-tree`. 9.12: `isActive: null` → 400.
+- R3-04: test tiêm lỗi bước dọn object (kiểm đột biến). R3-05: ngưỡng thời gian đăng nhập trở lại 0,5–2 (trung vị 5 mẫu).
+- R3-11: đo bằng image production trong container 512 MiB: anon đỉnh ~297 MB, không OOM, hàng đợi đầy trả 503, dịch vụ phục hồi.
+- 98 test xanh trên Windows/Node 26 (2 lần) và Linux/Node 24 (container, giống CI).
+
 ## 2026-12-16 — Vòng audit chéo 3 (sau re-audit Codex Round 2, cùng nhánh, chưa deploy)
 Codex: GO có điều kiện, 3 P1 chặn merge — đã đóng, kèm test đỏ → xanh (log đỏ trong thư mục audit `evidence/round3`).
 - R2-01: upload công bố cả lô trong 1 transaction; chỉ dọn object không có bản ghi.
