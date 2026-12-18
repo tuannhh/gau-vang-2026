@@ -93,6 +93,12 @@
 - 9.12: PUT tài khoản bắt buộc `isActive`. B07: chặn chuyên mục 3 cấp khi chuyển cha. B08: tên giải phải tạo được slug.
 - 9.4 (tách user DB): kế hoạch trong 07, làm sau deploy v17. 91 test.
 
+## 2026-12-18 — Bản v17
+- PR tuannhh/gau-vang-2026#1 (nhánh `audit/round1`) gộp vào main. CI GitHub: lần đầu đỏ 1 test quá chặt (P1-1 chỉ nhận 400, máy CI ra 403 hợp lệ) → sửa test, CI xanh.
+- Backup Cloud SQL on-demand trước deploy. Deploy `-Tag v17`; migration 007 chạy khi container khởi động.
+- Smoke chỉ đọc: `/readyz`, API public, trang chủ, tin tức, bài viết, ảnh GCS đều 200; log không có lỗi.
+- Còn lại: đổi mật khẩu admin Cloud (chủ dự án), tách user DB (9.4), cân nhắc min-instances 1 trước ngày lễ, xem RAM trên Cloud Run khi có upload thật.
+
 ## 2026-12-17 — Codex chốt Round 3 (NO-GO → sửa, chưa push)
 - P1-B: `db.withLockedTransaction` thay `withNamedLock` (hết cạn pool khi nhiều lô album khác năm).
 - P1-A: lưu bài so ngoại lệ "ảnh vỡ từ trước" với nội dung hiện hành khoá trong transaction.

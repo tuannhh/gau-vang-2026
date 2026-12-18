@@ -27,7 +27,9 @@ Máy hiện tại: BE http://localhost:8140 (CMS `/admin`), FE http://localhost:
 - Project `prapplication-479309`, vùng `asia-southeast1`.
 - Website: https://gau-vang-web-ksesady2lq-as.a.run.app — CMS: https://gau-vang-api-ksesady2lq-as.a.run.app/admin
 - Triển khai lại: `.\scripts\deploy-cloudrun.ps1 -Tag vN` (build bằng Cloud Build rồi deploy BE và FE; thêm `-Seed` để chạy job seed).
-- Bản đang chạy: `v16` (2026-12-16). Migration chạy tự động khi container BE khởi động (khoá `GET_LOCK`), nên bản v3 không cần `-Seed`.
+- Bản đang chạy: `v17` (2026-12-18, revision `gau-vang-api-00018-pn6`, `gau-vang-web-00016-htt`; migration 007 đã chạy). Quay lại v16: `gcloud run services update-traffic gau-vang-api --to-revisions gau-vang-api-00017-jt8=100` và `gau-vang-web --to-revisions gau-vang-web-00015-szp=100` (bảng `rate_limits` để lại không ảnh hưởng v16). Backup on-demand trước deploy: id `1797561014343`.
+- `/healthz` trên Cloud Run trả 404 của Google (đường dẫn dành riêng của Cloud Run), không phải lỗi app; kiểm tra sống bằng `/readyz`.
+- Bản trước: `v16` (2026-12-16). Migration chạy tự động khi container BE khởi động (khoá `GET_LOCK`), nên bản v3 không cần `-Seed`.
 
 | Thành phần | Tên | Ghi chú |
 |---|---|---|
