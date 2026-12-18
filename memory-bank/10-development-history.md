@@ -87,6 +87,42 @@
 ## 2026-12-16 — Bản v16
 - Backend nâng sharp 0.34.5 → 0.35.6 (vá lỗ hổng libvips CVE-2026-33327/33328/35590/35591). Đã thử nén JPEG có EXIF xoay, PNG trong suốt, ảnh nhỏ, GIF, file hỏng: hành vi như cũ.
 
+## 2026-12-17 — Các mục chủ dự án duyệt (mục 9 báo cáo Round 1)
+- 9.2: giới hạn đăng nhập sai dùng chung giữa instance (bảng `rate_limits`, migration 007).
+- 9.3: nhật ký đăng nhập/đổi mật khẩu (`audit_logs`, entity `auth`, email đã che).
+- 9.12: PUT tài khoản bắt buộc `isActive`. B07: chặn chuyên mục 3 cấp khi chuyển cha. B08: tên giải phải tạo được slug.
+- 9.4 (tách user DB): kế hoạch trong 07, làm sau deploy v17. 91 test.
+
+## 2026-12-17 — Codex chốt Round 3 (NO-GO → sửa, chưa push)
+- P1-B: `db.withLockedTransaction` thay `withNamedLock` (hết cạn pool khi nhiều lô album khác năm).
+- P1-A: lưu bài so ngoại lệ "ảnh vỡ từ trước" với nội dung hiện hành khoá trong transaction.
+- B07 đồng thời: khoá tên `gv-category-tree`. 9.12: `isActive: null` → 400.
+- R3-04: test tiêm lỗi bước dọn object (kiểm đột biến). R3-05: ngưỡng thời gian đăng nhập trở lại 0,5–2 (trung vị 5 mẫu).
+- R3-11: đo bằng image production trong container 512 MiB: anon đỉnh ~297 MB, không OOM, hàng đợi đầy trả 503, dịch vụ phục hồi.
+- 98 test xanh trên Windows/Node 26 (2 lần) và Linux/Node 24 (container, giống CI).
+
+## 2026-12-16 — Vòng audit chéo 3 (sau re-audit Codex Round 2, cùng nhánh, chưa deploy)
+Codex: GO có điều kiện, 3 P1 chặn merge — đã đóng, kèm test đỏ → xanh (log đỏ trong thư mục audit `evidence/round3`).
+- R2-01: upload công bố cả lô trong 1 transaction; chỉ dọn object không có bản ghi.
+- R2-02: lưu bài khoá chia sẻ các file dùng; xoá file khoá độc quyền → không còn bài có ảnh vỡ do chạy đồng thời.
+- R2-03: ảnh sharp đọc lỗi không bao giờ được lưu nguyên bản (đọc lại chế độ dễ dãi rồi bỏ metadata, hoặc 400).
+- R2-06: thứ tự album MAX+1 trong khoá tên theo năm. CMS: album dùng tiếp phần đã tải, lưu theo nhóm ≤100.
+- R3-11/P1-6: giới hạn 2 upload đồng thời/instance (đo: 6 request ~600MB → ~360MB).
+- Breadcrumb cấp tổng hợp đổi thành "Tất cả tin" (đề xuất Codex). Siết test lỏng. 78 test.
+
+## 2026-12-16 — Vòng audit chéo 1 (nhánh `audit/round1`, chưa deploy)
+Codex audit, Claude sửa. Có bộ test tự động đầu tiên (node:test + MySQL tmpfs, 66 test) và CI.
+- Repo: `src/storage` vào git (trước bị `.gitignore` bỏ).
+- Đăng nhập: hash giả cùng cost 12 (hết dò email qua thời gian).
+- Tài khoản: chặn race hạ quyền/khoá 2 admin cuối cùng (transaction + `FOR UPDATE`).
+- Bài viết: lưu bài + đính kèm + bài liên quan trong 1 transaction.
+- File/Album: upload nhiều file và thêm ảnh album không để lại dữ liệu dở; CMS tự chia lô; không xoá được ảnh đang nằm trong nội dung bài.
+- API: bật/tắt nhận đúng `"false"`; lỗi multer trả 400 tiếng Việt.
+- Excel: parser tuyến tính (hết treo CPU với file độc hại).
+- Ảnh: bỏ EXIF/GPS khi bản nén không nhỏ hơn; HEIC/AVIF không thành MP4. (Round 3 đóng nốt nhánh sharp lỗi.)
+- Web: 1 lượt mở = 1 lượt xem; BE lỗi → trang "tạm thời chưa tải được" (500) thay vì 404; proxy không cache lỗi; bộ tối ưu ảnh chỉ nhận đúng bucket; neo không bị header che; tab mobile sáng theo khối; chip chuyên mục 44px; breadcrumb không lặp.
+- Chờ chủ dự án duyệt: rate limit dùng chung giữa instance, audit đăng nhập, quyền DB tối thiểu, đổi mật khẩu admin Cloud, unique index Drive, đo RAM upload.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

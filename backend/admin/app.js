@@ -472,6 +472,51 @@
     }, true);
   }
 
+  /**
+   * Tải file lên thư viện theo lô: ≤10 file (giới hạn API) và ≤24MB mỗi lô (Cloud Run nhận tối đa ~32MB/request).
+   * Ngoại lệ: 1 file lớn hơn 24MB (tối đa 25MB/file) đi riêng 1 lô — vẫn dưới giới hạn ~32MB của Cloud Run.
+   * Mỗi lô là nguyên tử ở máy chủ. Lỗi ở 1 lô: các lô trước đã lưu → gắn vào err.uploaded để nơi gọi vẫn dùng được.
+   */
+  async function uploadInBatches(files) {
+    const MAX_FILES = 10;
+    const MAX_BYTES = 24 * 1024 * 1024;
+    const batches = [];
+    let cur = [];
+    let size = 0;
+    for (const f of files) {
+      if (cur.length && (cur.length >= MAX_FILES || size + f.size > MAX_BYTES)) { batches.push(cur); cur = []; size = 0; }
+      cur.push(f);
+      size += f.size;
+    }
+    if (cur.length) batches.push(cur);
+    const uploaded = [];
+    for (const batch of batches) {
+      const fd = new FormData();
+      for (const f of batch) fd.append('files', f);
+      try {
+        uploaded.push(...(await api('/admin/media', { method: 'POST', form: fd })).data);
+      } catch (err) {
+        err.uploaded = uploaded;
+        throw err;
+      }
+    }
+    return uploaded;
+  }
+
+  /**
+   * Gửi danh sách theo nhóm ≤size, lần lượt; dừng ở nhóm lỗi đầu tiên.
+   * Trả { saved: phần tử đã lưu, rest: phần tử chưa lưu (kể cả nhóm lỗi), error }.
+   */
+  async function saveInChunks(items, size, send) {
+    let i = 0;
+    while (i < items.length) {
+      const part = items.slice(i, i + size);
+      try { await send(part); } catch (error) { return { saved: items.slice(0, i), rest: items.slice(i), error }; }
+      i += part.length;
+    }
+    return { saved: items, rest: [], error: null };
+  }
+
   /** Khối tải lên: kéo-thả/chọn file + dán link Google Drive */
   function uploadPanel(onDone) {
     const fileInput = h('input', { type: 'file', multiple: true, class: 'hidden', accept: 'image/*,.pdf,.mp4,.docx,.xlsx,.pptx' });
@@ -480,10 +525,17 @@
       h('p', { class: 'muted' }, 'Ảnh JPG/PNG/WEBP/GIF, PDF, MP4, DOCX/XLSX/PPTX — tối đa 25MB/file. Ảnh được tự động nén (WebP, tối đa 2560px) khi lưu.'));
     async function send(files) {
       if (!files.length) return;
-      const fd = new FormData();
-      for (const f of files) fd.append('files', f);
       zone.classList.add('drag');
-      try { const r = await api('/admin/media', { method: 'POST', form: fd }); toast(`Đã tải lên ${r.data.length} file`); onDone(r.data); } catch (e) { toast(e.message, true); } finally { zone.classList.remove('drag'); }
+      try {
+        const data = await uploadInBatches(files);
+        toast(`Đã tải lên ${data.length} file`);
+        onDone(data);
+      } catch (e) {
+        if (e.uploaded?.length) {
+          onDone(e.uploaded);
+          toast(`Đã tải lên ${e.uploaded.length}/${files.length} file. Phần còn lại lỗi: ${e.message}`, true);
+        } else toast(e.message, true);
+      } finally { zone.classList.remove('drag'); }
     }
     fileInput.addEventListener('change', () => send([...fileInput.files]));
     zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag'); });
@@ -737,11 +789,24 @@
 
       /** Bước 2: nhập chú thích cho từng ảnh rồi lưu vào album */
       function captionStep(year, items) {
-        const rows = items.map((m) => ({ m, input: h('input', { placeholder: 'Chú thích (không bắt buộc)', maxlength: 300, value: m.altText || '' }) }));
-        const save = h('button', { class: 'btn btn-primary', type: 'button' }, `Lưu ${items.length} ảnh vào album ${year}`);
+        const ALBUM_BATCH = 100; // API nhận tối đa 100 ảnh/lần; mỗi lần là nguyên tử
+        let rows = items.map((m) => ({ m, input: h('input', { placeholder: 'Chú thích (không bắt buộc)', maxlength: 300, value: m.altText || '' }) }));
+        const total = rows.length;
+        let savedTotal = 0;
+        const save = h('button', { class: 'btn btn-primary', type: 'button' }, `Lưu ${total} ảnh vào album ${year}`);
         save.addEventListener('click', () => busy(save, async () => {
-          await api('/admin/gallery/batch', { method: 'POST', body: { year, items: rows.map((r) => ({ mediaId: r.m.id, caption: r.input.value.trim() || null })) } });
-          closeAllModals(); toast(`Đã thêm ${items.length} ảnh vào album ${year}`); routes.gallery();
+          const { saved, rest, error } = await saveInChunks(rows, ALBUM_BATCH, (part) => api('/admin/gallery/batch', {
+            method: 'POST', body: { year, items: part.map((r) => ({ mediaId: r.m.id, caption: r.input.value.trim() || null })) },
+          }));
+          saved.forEach((r) => r.input.closest('.cap-row')?.remove());
+          savedTotal += saved.length;
+          rows = rest; // nhóm đã lưu bỏ khỏi danh sách → bấm lưu lại không bị trùng ảnh
+          if (error) {
+            save.textContent = `Lưu tiếp ${rows.length} ảnh còn lại`;
+            toast(savedTotal ? `Đã lưu ${savedTotal}/${total} ảnh vào album. Phần còn lại lỗi: ${error.message}` : error.message, true);
+            return;
+          }
+          closeAllModals(); toast(`Đã thêm ${savedTotal} ảnh vào album ${year}`); routes.gallery();
         }));
         openModal(h('div', {}, h('h2', {}, `Album ${year} — chú thích ảnh`),
           h('p', { class: 'muted' }, 'Chú thích hiện trên lớp nền xanh navy, chữ trắng nghiêng khi xem ảnh trên website. Có thể để trống.'),
@@ -755,19 +820,21 @@
         const getYear = () => { const y = Number(yearInput.value); if (!(y >= 2000 && y <= 2100)) { toast('Năm không hợp lệ', true); return null; } return y; };
         const fileInput = h('input', { type: 'file', multiple: true, accept: 'image/*', class: 'hidden' });
         const zone = h('div', { class: 'dropzone' }, h('p', {}, 'Kéo thả ảnh vào đây hoặc ', h('button', { class: 'btn btn-sm', type: 'button', onclick: () => fileInput.click() }, 'Chọn ảnh từ máy')),
-          h('p', { class: 'muted' }, 'JPG/PNG/WEBP, tối đa 25MB/ảnh, tối đa 10 ảnh mỗi lần tải'));
+          h('p', { class: 'muted' }, 'JPG/PNG/WEBP, tối đa 25MB/ảnh, chọn bao nhiêu ảnh cũng được (hệ thống tự chia lô)'));
         async function send(files) {
           const y = getYear(); if (!y || !files.length) return;
           zone.classList.add('drag');
           try {
-            const uploaded = [];
-            for (let i = 0; i < files.length; i += 10) {
-              const fd = new FormData();
-              for (const f of files.slice(i, i + 10)) fd.append('files', f);
-              uploaded.push(...(await api('/admin/media', { method: 'POST', form: fd })).data);
-            }
+            const uploaded = await uploadInBatches(files);
             captionStep(y, uploaded.filter((m) => m.mimeType.startsWith('image/')));
-          } catch (e) { toast(e.message, true); } finally { zone.classList.remove('drag'); }
+          } catch (e) {
+            // Lô sau lỗi: vẫn cho dùng các ảnh đã tải xong (không phải tải lại), báo rõ số lượng
+            const ok = (e.uploaded || []).filter((m) => m.mimeType.startsWith('image/'));
+            if (ok.length) {
+              toast(`Đã tải lên ${ok.length}/${files.length} ảnh. Phần còn lại lỗi: ${e.message}. Có thể lưu phần đã tải rồi chọn lại ảnh lỗi.`, true);
+              captionStep(y, ok);
+            } else toast(e.message, true);
+          } finally { zone.classList.remove('drag'); }
         }
         fileInput.addEventListener('change', () => send([...fileInput.files]));
         zone.addEventListener('dragover', (e) => { e.preventDefault(); zone.classList.add('drag'); });

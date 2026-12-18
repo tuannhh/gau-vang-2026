@@ -42,3 +42,20 @@ User DB `gauvang` tạo bằng gcloud nên có quyền `cloudsqlsuperuser` trên
 
 Chi phí chính là Cloud SQL f1-micro, khoảng 9–10 USD/tháng; Cloud Run và bucket gần như không đáng kể ở lượng truy cập nội bộ.
 Trước ngày lễ nên đặt `--min-instances 1` cho cả 2 service để không ai phải chờ khởi động.
+
+## Phục hồi migration chạy dở (003/004)
+Triệu chứng: BE không khởi động, log migrate báo trùng cột/khoá ngoại. Không sửa file migration.
+1. Xem bản ghi: `SELECT name FROM schema_migrations ORDER BY name;` — file lỗi chưa có tên ở đây.
+2. Kiểm trạng thái thật: `SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='event_locations' AND COLUMN_NAME='address';` (003) hoặc cột `posts.thumbnail_media_id` + `information_schema.TABLE_CONSTRAINTS` có `fk_posts_thumbnail` (004).
+3. Chạy tay phần còn thiếu (DDL nào chưa có thì chạy; các câu `UPDATE` trong 003/004 có điều kiện nên chạy lại an toàn).
+4. Ghi nhận: `INSERT INTO schema_migrations (name) VALUES ('003_location_address.sql');` (hoặc 004), rồi khởi động lại BE.
+Nên sao lưu (Cloud SQL backup on-demand) trước bước 3.
+
+## Kế hoạch tách quyền tài khoản DB (đã duyệt 17/12/2026, làm sau đợt deploy v17)
+Hiện app và migrate dùng chung user `gauvang` (quyền rộng). Mục tiêu: app chỉ có quyền dữ liệu.
+1. Tách migrate khỏi lúc app khởi động: Cloud Run Job `gau-vang-migrate` chạy `node scripts/migrate.js` trước mỗi lần deploy; app bỏ bước migrate khi start (cờ cấu hình, mặc định giữ hành vi cũ cho local).
+2. Tạo user `gauvang_app`: `GRANT SELECT, INSERT, UPDATE, DELETE ON gauvang.* TO 'gauvang_app'@'%';` (cần thêm `EXECUTE` nếu sau này dùng procedure). `GET_LOCK` không cần quyền riêng.
+3. Mật khẩu mới vào Secret Manager (người có quyền GCP tạo, Claude không xử lý secret); service `gau-vang-api` đổi `DB_USER`/`DB_PASSWORD` sang user mới; job migrate giữ user cũ.
+4. Smoke: đăng nhập CMS, đăng bài, upload, xoá file; log không có `command denied`.
+5. Rollback: trả `DB_USER` của service về user cũ (revision trước).
+

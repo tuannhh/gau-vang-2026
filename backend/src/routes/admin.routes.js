@@ -16,8 +16,9 @@ const { audit } = require('../repositories/misc.repo');
 const { requireAuth, requireRole, requireCsrfHeader, auditTrail } = require('../middleware');
 const userImport = require('../services/user-import.service');
 const { userCreate, userUpdate } = require('../validators/user');
-const { parse, z, id, optionalId, pageQuery } = require('../common/validate');
+const { parse, z, id, optionalId, pageQuery, bool } = require('../common/validate');
 const { badRequest } = require('../common/errors');
+const { concurrencyLimit } = require('../common/concurrency');
 
 const router = express.Router();
 router.use(requireAuth, requireCsrfHeader);
@@ -27,8 +28,15 @@ const upload = multer({
   limits: { fileSize: config.storage.maxUploadMb * 1024 * 1024, files: 10 },
 });
 
+// Upload và nhập Drive nén ảnh trong RAM: giới hạn số request chạy cùng lúc (xem common/concurrency.js)
+const heavyMedia = concurrencyLimit({
+  max: config.storage.uploadConcurrency,
+  queueMax: config.storage.uploadQueueMax,
+  waitMs: 60_000,
+  message: 'Máy chủ đang xử lý nhiều file cùng lúc, vui lòng thử lại sau ít phút',
+});
+
 const idParam = (req) => parse(z.object({ id }), req.params).id;
-const bool = z.coerce.boolean().default(false);
 const text = (max) => z.string().trim().max(max);
 const created = (res, data) => { res.locals.createdId = data?.id; res.status(201).json({ data }); };
 
@@ -96,13 +104,11 @@ router.get('/media', async (req, res) => {
   const q = parse(pageQuery.extend({ q: text(100).optional(), type: z.enum(['image', 'file']).optional(), limit: z.coerce.number().int().min(1).max(100).default(30) }), req.query);
   res.json(await mediaSvc.list(q));
 });
-router.post('/media', upload.array('files', 10), async (req, res) => {
+router.post('/media', heavyMedia, upload.array('files', 10), async (req, res) => {
   if (!req.files?.length) throw badRequest('Chưa chọn file');
-  const out = [];
-  for (const f of req.files) out.push(await mediaSvc.upload(f, req.user.id));
-  res.status(201).json({ data: out });
+  res.status(201).json({ data: await mediaSvc.uploadMany(req.files, req.user.id) });
 });
-router.post('/media/import-drive', async (req, res) => {
+router.post('/media/import-drive', heavyMedia, async (req, res) => {
   const { url } = parse(z.object({ url: text(500).min(10, 'Cần dán link Google Drive') }), req.body);
   res.status(201).json({ data: await mediaSvc.importFromDrive(url, req.user.id) });
 });

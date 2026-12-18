@@ -17,6 +17,9 @@
 | Ngắt "phía / sau", "thăng tiến / nghề nghiệp" | Trình duyệt ngắt theo khoảng trắng | Thêm từ ghép vào `PHRASES` |
 | Ô ghép giải năm 2012/2013 bị trống | Excel gộp ô (merged cell) | Parser mang giá trị giải từ dòng trên xuống |
 | `express-rate-limit` cảnh báo | Bản 8 bỏ default export | `const { rateLimit } = require(...)` |
+| Giới hạn tần suất lỏng hơn cấu hình trên Cloud Run | Store mặc định nằm trong bộ nhớ từng instance → N instance = N lần | Giới hạn có ý nghĩa bảo mật dùng `MysqlRateLimitStore` |
+| Test giả lập "instance thứ 2" vẫn dùng chung bộ nhớ | `createApp` nạp route bên trong hàm: gọi sau khi đã trả lại `require.cache` cũ thì lấy module cũ | Gọi `createApp()` trong lúc cache đang là bộ module mới (`test/login-limit-shared.test.js`) |
+| Cờ bật/tắt thiếu bị hiểu là `false` | `validate.bool` có `.default(false)` | Trường mà `false` gây hậu quả (khoá tài khoản) dùng `requiredBool` |
 | Cổng 8080 bận trên máy dev | Dịch vụ khác | `BACKEND_PORT=8140`, `FRONTEND_PORT=3140` trong `.env` |
 | Nhập thư mục Drive báo 0 file dù thư mục có file Excel | Bộ lọc thư mục chỉ nhận ảnh/PDF/MP4, lệch với upload thường; file bị loại không được báo | Dùng chung danh sách định dạng với upload, trả file không hỗ trợ vào `skipped` kèm lý do |
 | Dừng `next dev` nhưng cổng vẫn bận | Tiến trình con `start-server.js` còn sống | Tìm PID theo cổng rồi dừng |
@@ -25,6 +28,18 @@
 | Popup video bị khung khác che, nền trình chiếu lộ nội dung phía sau | Popup nằm trong section có `transform`/stacking context | Render popup bằng `createPortal(…, document.body)`; nền trình chiếu đặc |
 | `next dev` báo ENOENT đường dẫn bị lặp 2 lần | Truyền thư mục dự án làm tham số trong khi cwd khác | Chạy `next dev` với cwd là `frontend/` |
 | sharp trên Alpine | Cần bản prebuilt linuxmusl | Giữ `package-lock.json` có các gói `@img/sharp-linuxmusl-*` |
+| Clone repo về thiếu `backend/src/storage/index.js` | `.gitignore` ghi `storage/` (không neo) nên bỏ cả `src/storage` | Ghi `/backend/storage/` và `/storage/` (neo gốc) |
+| Mở 1 bài tăng 2 lượt xem; BE lỗi tạm thời thành trang 404 | `generateMetadata` và trang gọi API riêng; `apiGet` trả null cho mọi lỗi | `loadPost`/`getSite` bọc `React.cache`; trang bài dùng `throwOnError` → `app/error.js` (Next 16: prop `retry`, không phải `reset`) |
+| Thanh tab mobile: neo `#van-nghe` bị header che, tab không sáng | Header cố định; tab chỉ so pathname | `section[id] { scroll-margin-top }`; AppShell theo dõi khối đang xem |
+| QA tự động: bấm neo không cuộn, scroll-spy đứng yên | Tab trình duyệt tự động không chạy `requestAnimationFrame` nên `scroll-behavior: smooth` không cuộn | Khi QA đặt `scroll-behavior: auto` và giả lập rAF; không sửa code vì lý do này |
+| Migration chạy dở không chạy lại được | 003/004 có `ADD COLUMN`/FK không kiểm tra tồn tại; chết sau DDL, trước khi ghi `schema_migrations` → lần sau lỗi trùng cột (006 chỉ `MODIFY` về cùng định nghĩa nên chạy lại được). `GET_LOCK` chỉ chặn 2 tiến trình chạy cùng lúc | Không sửa file cũ; phục hồi theo 07. Migration mới: idempotent, mỗi file 1 thay đổi |
+| Khoá `FOR SHARE` không chặn được `FOR UPDATE` của luồng khác | `SELECT id … WHERE storage_key IN (…) FOR SHARE` dùng index phụ "phủ" cột cần đọc → InnoDB chỉ khoá bản ghi index phụ, không khoá dòng chính | Đổi key ra id trước, rồi khoá `WHERE id IN (…) FOR SHARE` (`media.repo.lockForUse`) |
+| Cấp số thứ tự song song bị trùng / deadlock | `COUNT+1` không khoá; `FOR UPDATE` trên khoảng năm chưa có dòng → gap lock 2 bên → deadlock | `db.withLockedTransaction` (GET_LOCK + transaction trên CÙNG 1 kết nối, nhả sau commit) + `MAX+1` |
+| Cạn pool kết nối khi giữ khoá tên | Giữ GET_LOCK trên kết nối 1 rồi xin kết nối 2 cho transaction: N request khác khoá giữ đủ N kết nối của pool → chờ nhau mãi, mọi API treo (Codex R3 P1-B, test `pool-lock.test.js` với pool 2) | Không bao giờ giữ 1 kết nối rồi xin thêm kết nối khác; dùng `withLockedTransaction` |
+| Ngoại lệ dựa trên dữ liệu đọc trước transaction | "Ảnh vỡ từ trước thì cho lưu" so với nội dung bài đọc trước transaction → người khác vừa gỡ + xoá ảnh, bản cũ ghi lại URL ảnh đã mất (Codex R3 P1-A) | Đọc lại nội dung hiện hành `FOR UPDATE` trong chính transaction lưu, sau khi khoá file (thứ tự media → bài) |
+| Kiểm tra cây chuyên mục rồi mới ghi | 2 thao tác đồng thời (chuyển A xuống C + tạo B dưới A) cùng qua kiểm tra → 3 cấp | Kiểm tra + ghi trong `withLockedTransaction('gv-category-tree')` |
+| Đo RAM trong container | Bộ nhớ cgroup gồm cả page cache của file ghi vào kho local (thu hồi được) → số `memory.current` chạm giới hạn mà không OOM | Xem phần `anon` trong `memory.stat`; Git Bash đổi `/app/...` trong `docker run -e` thành đường dẫn Windows → đặt `MSYS_NO_PATHCONV=1` |
+| Test tìm file theo tên gốc không thấy | Ảnh JPEG/PNG đổi đuôi thành `.webp` sau khi nén | Tìm `LIKE 'tên%'` |
 | Cloud Run: BE không khởi động, `Cannot find module './storage'` | `.gcloudignore` ghi `storage` (không có `/`) nên gcloud bỏ cả `src/storage`; `.dockerignore` thì chỉ bỏ ở gốc | Ghi `/storage`, `/node_modules`, `/test` (neo ở gốc) |
 
 ## CMS: thanh công cụ Quill (v15)

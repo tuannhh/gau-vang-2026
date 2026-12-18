@@ -55,16 +55,18 @@ module.exports = {
       [slug],
     ),
   slugExists: async (slug, exceptId = 0) => !!(await db.one('SELECT id FROM posts WHERE slug = ? AND id <> ?', [slug, exceptId])),
-  create: async (p) => {
-    const r = await db.query(
+  create: async (p, q = db) => {
+    const r = await q.query(
       `INSERT INTO posts (category_id, title, slug, excerpt, content_html, cover_media_id, thumbnail_media_id, video_url, status, is_featured, published_at, author_id)
        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
       [p.categoryId ?? null, p.title, p.slug, p.excerpt ?? null, p.contentHtml, p.coverMediaId ?? null, p.thumbnailMediaId ?? null, p.videoUrl ?? null, p.status, p.isFeatured ? 1 : 0, p.publishedAt, p.authorId ?? null],
     );
     return r.insertId;
   },
-  update: (id, p) =>
-    db.query(
+  /** Đọc nội dung hiện hành của bài và khoá dòng bài đến hết transaction lưu (gọi SAU khi đã khoá file — thứ tự media → bài). */
+  lockContent: async (tx, id) => (await tx.query('SELECT content_html AS contentHtml FROM posts WHERE id = ? FOR UPDATE', [id]))[0] || null,
+  update: (id, p, q = db) =>
+    q.query(
       `UPDATE posts SET category_id=?, title=?, slug=?, excerpt=?, content_html=?, cover_media_id=?, thumbnail_media_id=?, video_url=?, status=?, is_featured=?, published_at=? WHERE id=?`,
       [p.categoryId ?? null, p.title, p.slug, p.excerpt ?? null, p.contentHtml, p.coverMediaId ?? null, p.thumbnailMediaId ?? null, p.videoUrl ?? null, p.status, p.isFeatured ? 1 : 0, p.publishedAt, id],
     ),
@@ -91,20 +93,20 @@ module.exports = {
        WHERE pr.post_id = ? AND ${PUBLIC_WHERE} ORDER BY pr.sort_order, p.id`,
       [postId],
     ),
-  replaceRelated: (postId, ids) =>
-    db.withTransaction(async (tx) => {
-      await tx.query('DELETE FROM post_related WHERE post_id = ?', [postId]);
-      let i = 0;
-      for (const rid of ids) {
-        await tx.query('INSERT INTO post_related (post_id, related_post_id, sort_order) VALUES (?,?,?)', [postId, rid, i++]);
-      }
-    }),
-  replaceAttachments: (postId, mediaIds) =>
-    db.withTransaction(async (tx) => {
-      await tx.query('DELETE FROM post_attachments WHERE post_id = ?', [postId]);
-      let i = 0;
-      for (const mid of mediaIds) {
-        await tx.query('INSERT INTO post_attachments (post_id, media_id, sort_order) VALUES (?,?,?)', [postId, mid, i++]);
-      }
-    }),
+  /** Thay toàn bộ tin liên quan — chạy trong transaction của lần lưu bài (tx do service truyền vào). */
+  replaceRelated: async (tx, postId, ids) => {
+    await tx.query('DELETE FROM post_related WHERE post_id = ?', [postId]);
+    let i = 0;
+    for (const rid of ids) {
+      await tx.query('INSERT INTO post_related (post_id, related_post_id, sort_order) VALUES (?,?,?)', [postId, rid, i++]);
+    }
+  },
+  /** Thay toàn bộ file đính kèm — chạy trong transaction của lần lưu bài. */
+  replaceAttachments: async (tx, postId, mediaIds) => {
+    await tx.query('DELETE FROM post_attachments WHERE post_id = ?', [postId]);
+    let i = 0;
+    for (const mid of mediaIds) {
+      await tx.query('INSERT INTO post_attachments (post_id, media_id, sort_order) VALUES (?,?,?)', [postId, mid, i++]);
+    }
+  },
 };

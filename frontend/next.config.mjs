@@ -3,10 +3,11 @@ const nextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   devIndicators: false, // ẩn nút "N" của Next khi chạy thử trên máy (bản Cloud không có nút này)
-  // Bộ tối ưu ảnh của Next (sharp): chỉ nhận ảnh từ bucket Cloud Storage của web (chống dùng làm proxy ảnh tuỳ ý).
+  // Bộ tối ưu ảnh của Next (sharp): chỉ nhận ảnh từ ĐÚNG bucket Cloud Storage của web (chống dùng làm proxy ảnh tuỳ ý).
+  // Không dùng ký tự đại diện: ai cũng tạo được bucket mới trùng tiền tố. Tên bucket khớp scripts/deploy-cloudrun.ps1.
   // File tải lên không bao giờ đổi nội dung (tên ngẫu nhiên) → cache bản nén 31 ngày.
   images: {
-    remotePatterns: [{ protocol: 'https', hostname: 'storage.googleapis.com', pathname: '/gau-vang-media-*/**' }],
+    remotePatterns: [{ protocol: 'https', hostname: 'storage.googleapis.com', pathname: `/${process.env.MEDIA_BUCKET || 'gau-vang-media-prapplication-479309'}/**` }],
     formats: ['image/webp'],
     minimumCacheTTL: 2678400,
   },

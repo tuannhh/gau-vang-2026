@@ -66,6 +66,9 @@ const config = Object.freeze({
     gcsBucket: readEnv('GCS_BUCKET', { fallback: '' }),
     gcsPublicBaseUrl: readEnv('GCS_PUBLIC_BASE_URL', { fallback: '' }),
     maxUploadMb: readInt('MAX_UPLOAD_MB', 25),
+    // Số request upload/nhập Drive xử lý cùng lúc mỗi instance (đo: ~125MB RSS/request 23MB) và hàng đợi tối đa
+    uploadConcurrency: readInt('UPLOAD_CONCURRENCY', 2),
+    uploadQueueMax: readInt('UPLOAD_QUEUE_MAX', 20),
   },
   google: {
     /** Chỉ cần khi nhập cả THƯ MỤC Drive (liệt kê file qua Drive API). File lẻ công khai không cần. */

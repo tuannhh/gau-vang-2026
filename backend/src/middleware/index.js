@@ -2,6 +2,7 @@
 const crypto = require('crypto');
 const net = require('net');
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
+const { MysqlRateLimitStore } = require('../repositories/rate-limit.store');
 const config = require('../config');
 const log = require('../common/logger');
 const auth = require('../services/auth.service');
@@ -72,9 +73,11 @@ function auditTrail(entity) {
   };
 }
 
+// Đăng nhập: bộ đếm trong MySQL, dùng chung giữa các instance (bộ nhớ riêng từng instance cho phép 10 lần × số instance)
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
+  store: new MysqlRateLimitStore({ prefix: 'login' }),
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: { message: 'Đăng nhập sai quá nhiều lần, vui lòng thử lại sau 15 phút' } },
@@ -119,6 +122,11 @@ function errorHandler(err, req, res, next) {
     return res.status(413).json({ error: { message: 'Dữ liệu gửi lên quá lớn' } });
   }
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: { message: 'JSON không hợp lệ' } });
+  // Lỗi multipart do người dùng (quá số file, sai tên trường...) là lỗi nhập liệu, không phải lỗi hệ thống
+  if (err.name === 'MulterError') {
+    const msg = { LIMIT_FILE_COUNT: 'Gửi quá nhiều file trong một lần', LIMIT_UNEXPECTED_FILE: 'Trường file không hợp lệ hoặc quá nhiều file' }[err.code];
+    return res.status(400).json({ error: { message: msg || 'Dữ liệu tải lên không hợp lệ' } });
+  }
   if (err instanceof AppError) {
     return res.status(err.status).json({ error: { message: err.message, ...(err.details ? { details: err.details } : {}) } });
   }

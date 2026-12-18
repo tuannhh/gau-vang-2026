@@ -34,3 +34,8 @@ Không nhập mã nhân viên và cờ "đã nghỉ việc" từ file Excel (d�
 
 ## Migration 006
 - `media.source` thêm giá trị `url`: ảnh tải về từ link ngoài khi lưu bài; `source_ref` = `sha256:<hash link>` để không tải trùng.
+
+## Migration 007
+| Bảng | Mục đích | Ghi chú |
+|---|---|---|
+| rate_limits | Bộ đếm giới hạn tần suất dùng chung giữa các instance (đăng nhập sai) | `k` = `login:<ip>`, `hits`, `reset_at` (DATETIME(3), giờ DB); dòng hết hạn hơn 1 ngày tự dọn dần. `CREATE TABLE IF NOT EXISTS` nên chạy lại an toàn |

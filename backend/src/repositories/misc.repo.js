@@ -17,8 +17,10 @@ const gallery = {
     );
   },
   findById: (id) => db.one('SELECT id FROM gallery_items WHERE id = ?', [id]),
-  create: async (g) => {
-    const r = await db.query('INSERT INTO gallery_items (year, media_id, caption, sort_order, is_visible) VALUES (?,?,?,?,?)', [g.year ?? null, g.mediaId, g.caption ?? null, g.sortOrder, g.isVisible ? 1 : 0]);
+  /** Số thứ tự lớn nhất trong năm (0 nếu chưa có ảnh) — gọi trong khoá tên theo năm để không cấp trùng */
+  maxOrderByYear: async (year, q = db) => (await q.query('SELECT COALESCE(MAX(sort_order), 0) AS n FROM gallery_items WHERE year <=> ?', [year]))[0].n,
+  create: async (g, q = db) => {
+    const r = await q.query('INSERT INTO gallery_items (year, media_id, caption, sort_order, is_visible) VALUES (?,?,?,?,?)', [g.year ?? null, g.mediaId, g.caption ?? null, g.sortOrder, g.isVisible ? 1 : 0]);
     return r.insertId;
   },
   update: (id, g) => db.query('UPDATE gallery_items SET year=?, media_id=?, caption=?, sort_order=?, is_visible=? WHERE id=?', [g.year ?? null, g.mediaId, g.caption ?? null, g.sortOrder, g.isVisible ? 1 : 0, id]),
@@ -43,7 +45,8 @@ const audit = {
     db.query('INSERT INTO audit_logs (user_id, action, entity, entity_id, ip) VALUES (?,?,?,?,?)', [userId ?? null, action, entity, entityId == null ? null : String(entityId), ip ?? null]),
   recent: (limit) =>
     db.queryRaw(`SELECT a.id, a.action, a.entity, a.entity_id AS entityId, a.created_at AS createdAt, u.display_name AS userName
-      FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id ORDER BY a.id DESC LIMIT ?`, [limit]),
+      FROM audit_logs a LEFT JOIN users u ON u.id = a.user_id
+      WHERE a.entity <> 'auth' ORDER BY a.id DESC LIMIT ?` /* đăng nhập không chen vào "Hoạt động gần đây" */, [limit]),
 };
 
 module.exports = { gallery, settings, audit };

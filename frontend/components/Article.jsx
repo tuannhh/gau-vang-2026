@@ -1,4 +1,5 @@
 // Trang chi tiết bài viết: dùng chung cho /<chuyên mục>/<bài> và /tin-tuc/<bài>.
+import { cache } from 'react';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { apiGet } from '@/lib/api';
@@ -24,11 +25,15 @@ import '@fontsource/be-vietnam-pro/700.css';
 
 const SITE_URL = (process.env.SITE_URL || 'http://localhost:3140').replace(/\/$/, '');
 
-export async function loadPost(slug) {
+/**
+ * 1 lượt xem = 1 lần gọi BE: metadata và nội dung dùng chung kết quả (cache theo request), vì mỗi lần
+ * gọi /posts/:slug BE tăng lượt xem. BE lỗi tạm thời → ném lỗi (trang lỗi 500, có nút thử lại), không trả 404.
+ */
+export const loadPost = cache(async (slug) => {
   if (!/^[a-z0-9-]{1,190}$/.test(slug)) return null;
-  const r = await apiGet(`/posts/${slug}`, { allow404: true });
+  const r = await apiGet(`/posts/${slug}`, { allow404: true, throwOnError: true });
   return r?.data || null;
-}
+});
 
 export async function articleMetadata(slug) {
   const p = await loadPost(slug);
@@ -55,7 +60,8 @@ export default async function Article({ category, slug }) {
       <section className="page-hero" style={{ paddingBottom: 56 }}>
         <div className="container article-head">
           <nav className="crumbs" aria-label="Đường dẫn">
-            <Link href="/">Trang chủ</Link><span>/</span><Link href="/tin-tuc">Tin tức</Link>
+            {/* Cấp tổng hợp là "Tất cả tin" (không trùng chuyên mục "Tin tức"); luôn giữ liên kết tới chuyên mục của bài */}
+            <Link href="/">Trang chủ</Link><span>/</span><Link href="/tin-tuc">Tất cả tin</Link>
             {p.category ? <><span>/</span><Link href={categoryHref(p.category.slug)}>{p.category.name}</Link></> : null}
           </nav>
           <h1>{p.title}</h1>

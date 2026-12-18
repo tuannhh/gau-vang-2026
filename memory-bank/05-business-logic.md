@@ -16,7 +16,25 @@
 - Nén ảnh (`common/image.js`, sharp): JPEG/PNG/WebP được xoay đúng chiều EXIF, thu về tối đa 2560px cạnh dài (không phóng to), lưu WebP (chất lượng 80, PNG 90, giữ kênh trong suốt), xoá metadata. GIF giữ nguyên. Nén lỗi hoặc không nhỏ hơn thì giữ file gốc.
 
 ## Xoá file
-Không xoá được nếu file đang dùng làm ảnh bìa/icon/ảnh người đạt giải/thư viện.
+Không xoá được nếu file đang dùng làm ảnh bìa/icon/ảnh người đạt giải/thư viện, hoặc đang nằm trong nội dung bài (`content_html` chứa `storage_key`).
+- Xoá: transaction, câu đầu `SELECT … FOR UPDATE` dòng file → kiểm tra nơi dùng → xoá bản ghi → commit → xoá object (lỗi chỉ `log.warn`, object mồ côi).
+- Lưu bài: câu đầu transaction khoá chia sẻ (`FOR SHARE`, theo **khoá chính**, id tăng dần) mọi file bài dùng (ảnh bìa, thumbnail, đính kèm, key ảnh trong nội dung) và kiểm tra lại còn tồn tại → xoá cùng lúc phải chờ: lưu thắng → xoá 409; xoá thắng → lưu 400. Key đã có sẵn trong nội dung cũ mà mất bản ghi (ảnh vỡ từ trước) vẫn cho lưu.
+
+## Tải file lên
+- 1 request = nguyên tử: kiểm tra mọi file → ghi kho từng file (chưa có bản ghi, chưa ai thấy) → tạo bản ghi cả lô trong 1 transaction. Lỗi: chỉ xoá object mà DB xác nhận không có bản ghi; không kiểm tra được thì giữ (mồ côi vô hại).
+- CMS nhiều lô (≤10 file, ≤24MB/lô; 1 file >24MB đi riêng): lô sau lỗi vẫn dùng được các lô trước, báo X/Y.
+- Tối đa `UPLOAD_CONCURRENCY` (mặc định 2) request upload/nhập Drive xử lý cùng lúc mỗi instance, hàng đợi `UPLOAD_QUEUE_MAX` (20), chờ tối đa 60s → 503. Đo: ~125MB RSS/request 23MB; không giới hạn thì 6 request ~600MB > 512Mi.
+
+## Album
+Thêm lô: tối đa 100 ảnh/request, nguyên tử; thứ tự = `MAX(sort_order)+1` cấp trong khoá tên `GET_LOCK` theo năm, cùng kết nối với transaction (nhả sau commit). CMS lưu theo nhóm ≤100, nhóm lỗi thì giữ lại ảnh chưa lưu để "Lưu tiếp".
+
+## Tài khoản
+Sửa tài khoản (PUT) bắt buộc gửi `isActive`; thiếu → 400 (trước đây thiếu = khoá tài khoản).
+Không được hạ quyền/khoá admin đang hoạt động cuối cùng. Kiểm tra này chạy trong transaction, khoá tập admin đang hoạt động (`SELECT … ORDER BY id FOR UPDATE`) rồi mới khoá dòng đích — 2 admin hạ quyền nhau cùng lúc thì 1 người bị từ chối.
+
+## Chuyên mục, giải thưởng
+- Tối đa 2 cấp: không chọn cha là chuyên mục con, và chuyên mục đang có con không được đưa vào dưới chuyên mục khác (website chỉ hiển thị 2 cấp). Kiểm tra và ghi chạy tuần tự trong khoá tên `gv-category-tree` để 2 thao tác đồng thời không tạo ra 3 cấp. PUT tài khoản: `isActive` thiếu hoặc `null` → 400.
+- Slug giải tự sinh từ tên; tên không có chữ/số (chỉ ký hiệu) → 400.
 
 ## Đường dẫn bài viết
 - `/<slug chuyên mục>/<slug bài>` (`post.service.postPath`; bài không chuyên mục dùng `tin-tuc`). Link cũ `/tin-tuc/<slug>` và link sai chuyên mục chuyển hướng 308 về đường dẫn chuẩn.
