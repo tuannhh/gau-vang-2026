@@ -77,8 +77,13 @@ test('[BUG P1-1] hai admin hạ quyền nhau cùng lúc vẫn phải còn ít nh
     ]);
     const n = await activeAdmins();
     assert.ok(n >= 1, `vòng ${round}: còn ${n} admin (kết quả ${r1.status}/${r2.status})`);
-    // Một lệnh thành công, lệnh kia bị từ chối nghiệp vụ — không được là 500 (deadlock)
-    assert.deepEqual([r1.status, r2.status].sort(), [200, 400], `vòng ${round}: ${r1.status}/${r2.status}`);
+    // Đúng 1 lệnh thành công; lệnh kia bị từ chối, không được là 500 (deadlock). Từ chối hợp lệ có 2 dạng:
+    // 400 — cả hai cùng qua kiểm tra quyền, lệnh sau vấp quy tắc "phải còn 1 admin";
+    // 403 — lệnh trước commit xong trước khi lệnh sau kiểm tra quyền: người gửi đã thành editor (máy CI nhanh gặp).
+    const sorted = [r1.status, r2.status].sort();
+    assert.ok(sorted[0] === 200 && [400, 403].includes(sorted[1]), `vòng ${round}: ${r1.status}/${r2.status}`);
+    const roles = (await h.sql('SELECT id, role FROM users WHERE id IN (?,?) ORDER BY id', [A.id, B.id])).map((u) => u.role);
+    assert.deepEqual([...roles].sort(), ['admin', 'editor'], `vòng ${round}: A/B phải còn đúng 1 admin, thấy ${roles}`);
   }
   } finally {
     // Luôn trả lại 2 admin cho các test sau, kể cả khi test này đỏ
