@@ -49,11 +49,14 @@ test('[BUG P1-7] thời gian từ chối email không tồn tại ~ bằng sai m
     body: { email: 'timing@test.local', displayName: 'Timing', role: 'editor', password: 'Timing-password-1' },
   });
   assert.equal(created.status, 201);
+  // Đo thời gian CPU của tiến trình (server chạy cùng tiến trình với test), không đo giờ đồng hồ: các file test
+  // khác chạy song song tranh CPU làm giờ đồng hồ lệch hơn 2 lần dù code đúng (CI đỏ ngày 18/12/2026).
   const time = async (email) => {
-    const t = process.hrtime.bigint();
+    const start = process.cpuUsage();
     const r = await login(email, 'definitely-wrong-1');
     assert.equal(r.status, 401, 'mẫu đo phải là lần từ chối thật, không phải 429');
-    return Number(process.hrtime.bigint() - t) / 1e6;
+    const used = process.cpuUsage(start);
+    return (used.user + used.system) / 1000;
   };
   const median = (xs) => [...xs].sort((a, b) => a - b)[Math.floor(xs.length / 2)];
   // 5 mẫu mỗi loại, đo xen kẽ để nhiễu máy chia đều; xoá bộ đếm giới hạn đăng nhập để không chạm ngưỡng 10 lần
@@ -65,8 +68,8 @@ test('[BUG P1-7] thời gian từ chối email không tồn tại ~ bằng sai m
   const known = median(k);
   const unknown = median(u);
   const ratio = known / unknown;
-  // Ngưỡng gốc 0,5–2 (Round 1); trung vị 5 mẫu xen kẽ đủ ổn định — đo lặp 20 lần: evidence/round3/r3-05-timing-stability.txt
-  assert.ok(ratio > 0.5 && ratio < 2, `chênh thời gian lộ email tồn tại: có tài khoản ${known.toFixed(0)}ms, không có ${unknown.toFixed(0)}ms`);
+  // Ngưỡng gốc 0,5–2 (Round 1); so sánh hai cách đo: evidence/round3/r3-05b-cpu-time.txt
+  assert.ok(ratio > 0.5 && ratio < 2, `chênh thời gian CPU lộ email tồn tại: có tài khoản ${known.toFixed(0)}ms, không có ${unknown.toFixed(0)}ms`);
 });
 
 test('[BUG P1-7] email không tồn tại vẫn so bcrypt với hash cùng cost với mật khẩu thật (kiểm tra xác định, không phụ thuộc thời gian)', async () => {

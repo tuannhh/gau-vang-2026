@@ -129,6 +129,12 @@ Codex audit, Claude sửa. Có bộ test tự động đầu tiên (node:test + 
 - Web: 1 lượt mở = 1 lượt xem; BE lỗi → trang "tạm thời chưa tải được" (500) thay vì 404; proxy không cache lỗi; bộ tối ưu ảnh chỉ nhận đúng bucket; neo không bị header che; tab mobile sáng theo khối; chip chuyên mục 44px; breadcrumb không lặp.
 - Chờ chủ dự án duyệt: rate limit dùng chung giữa instance, audit đăng nhập, quyền DB tối thiểu, đổi mật khẩu admin Cloud, unique index Drive, đo RAM upload.
 
+## 23/12/2026 — Test P1-7 hết báo đỏ nhầm (không đổi code chạy trên web)
+- CI trên `main` lúc gộp v17 (18/12, run 50209877217) đỏ 97/98: test so thời gian từ chối đăng nhập ra tỉ lệ 2,01 (ngưỡng 2). v17 đã deploy mà chưa xem lượt này.
+- Nguyên nhân: test đo giờ đồng hồ trong khi các file test khác tranh CPU. Code đăng nhập đúng, không sửa.
+- Sửa: đo thời gian CPU của tiến trình, giữ ngưỡng 0,5–2. Gài lại 2 kiểu lỗi cũ thì test vẫn đỏ.
+- Thư mục `test` không nằm trong image nên không cần deploy lại. Trước mỗi lần deploy phải xem CI của đúng commit trên `main`.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.
