@@ -6,3 +6,6 @@ node_modules/
 _source/
 *.log
 .env.cloudrun
+
+# Google Drive tự sinh trong mọi thư mục được đồng bộ
+desktop.ini
