@@ -19,7 +19,7 @@ const SETTING_DEFAULTS = {
   wall_intro: '{total} Gấu vàng xuất sắc MISA được vinh danh từ năm {since}. Mỗi cái tên là một câu chuyện.',
   gallery_intro: 'Mỗi mùa giải là một album. Bấm vào album để xem trình chiếu.',
   laureates_title: 'Danh sách Gấu vàng qua các năm',
-  laureates_intro: 'Chọn năm, rê chuột hoặc chạm vào từng cá nhân để xem chức danh và đơn vị.',
+  laureates_intro: 'Chọn năm hoặc hạng mục để xem danh sách Gấu vàng.',
   laureates_empty: 'Dữ liệu đang cập nhật.',
   perf_title: 'Văn nghệ Gấu vàng',
   perf_intro:

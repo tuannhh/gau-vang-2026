@@ -63,6 +63,24 @@ export function locationLine(loc) {
   return eventDateLine(`${p.y}-${p.mo}-${p.d}`, loc.name);
 }
 
+/** "2027-01-14" theo giờ Việt Nam. */
+export function vnDay(value) {
+  const p = vnDateParts(value);
+  return p ? `${p.y}-${p.mo}-${p.d}` : '';
+}
+
+const WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+/** "14:00, Thứ Năm 14/01/2027" theo giờ Việt Nam; chỉ có ngày thì bỏ giờ. */
+export function eventTimeLine(eventAt) {
+  const p = vnDateParts(eventAt);
+  if (!p) return '';
+  const wd = WEEKDAYS[new Date(Date.UTC(+p.y, +p.mo - 1, +p.d)).getUTCDay()];
+  const date = `${wd} ${p.d}/${p.mo}/${p.y}`.replace(/ /g, '\u00a0');
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(eventAt))) return date;
+  const vn = new Date(new Date(eventAt).getTime() + 7 * 3600 * 1000);
+  return `${String(vn.getUTCHours()).padStart(2, '0')}:${String(vn.getUTCMinutes()).padStart(2, '0')}, ${date}`;
+}
+
 /** Thời gian còn lại tới lúc bắt đầu: { d, h, m, s } — "còn 30 ngày 22 giờ 15 phút 08 giây". done=true khi đã tới giờ. */
 export function countdownParts(eventAt, now = Date.now()) {
   const zero = { done: true, d: 0, h: 0, m: 0, s: 0 };
@@ -107,7 +125,7 @@ export function fillHonor(text, { total, since }) {
 export function laureatesText(settings = {}) {
   return {
     title: settings.laureates_title || 'Danh sách Gấu vàng qua các năm',
-    intro: settings.laureates_intro || 'Chọn năm, rê chuột hoặc chạm vào từng cá nhân để xem chức danh và đơn vị.',
+    intro: settings.laureates_intro || 'Chọn năm hoặc hạng mục để xem danh sách Gấu vàng.',
     empty: settings.laureates_empty || 'Dữ liệu đang cập nhật.',
   };
 }
