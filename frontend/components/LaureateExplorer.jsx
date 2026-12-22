@@ -1,11 +1,14 @@
 'use client';
-// Danh sách Gấu vàng theo năm — dạng gọn: mỗi người một dòng tên, rê chuột / chạm / focus để xem thẻ chi tiết
-// (thẻ lấy cảm hứng từ mẫu "Đề cử" của key visual: khung kính chân dung + chữ vàng tên giải).
+// Danh sách Gấu vàng theo năm — dạng gọn: mỗi người một dòng tên.
+// Thẻ chi tiết khi rê chuột / chạm / focus (mẫu "Đề cử" của key visual) đang tạm ẩn, xem SHOW_DETAILS.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { keep, nameKeep, initials } from '@/lib/text';
 import { awardArt } from '@/lib/kv';
 import { imgSrc } from '@/lib/img';
+
+/** PR yêu cầu tạm ẩn ảnh + vị trí công tác (23/12/2026): chỉ hiện tên. Đổi thành true để bật lại thẻ chi tiết. */
+const SHOW_DETAILS = false;
 
 function AwardTitle({ award, className = '' }) {
   const art = awardArt(award.slug);
@@ -15,7 +18,7 @@ function AwardTitle({ award, className = '' }) {
 }
 
 function Avatar({ l }) {
-  return l.photoUrl
+  return SHOW_DETAILS && l.photoUrl
     ? <img className="av" src={imgSrc(l.photoUrl, 64)} alt="" loading="lazy" decoding="async" width="64" height="64" />
     : <span className="av mono" aria-hidden="true">{initials(l.fullName)}</span>;
 }
@@ -191,7 +194,7 @@ export default function LaureateExplorer({ years, awards, initialYear, initialAw
                 <ul>
                   {list.map((l) => (
                     <li key={l.id}>
-                      <button
+                      {SHOW_DETAILS ? <button
                         type="button"
                         className={`ln${active?.l.id === l.id ? ' on' : ''}`}
                         aria-describedby={active?.l.id === l.id ? 'laureate-pop' : undefined}
@@ -209,14 +212,14 @@ export default function LaureateExplorer({ years, awards, initialYear, initialAw
                         <Avatar l={l} />
                         <span className="nm">{nameKeep(l.fullName)}</span>
                         <span className="sr-only">{[l.position, l.unit].filter(Boolean).join(', ')}</span>
-                      </button>
+                      </button> : <span className="ln plain"><Avatar l={l} /><span className="nm">{nameKeep(l.fullName)}</span></span>}
                     </li>
                   ))}
                 </ul>
               </section>
             ))}
       </div>
-      <Pop active={active} year={year} />
+      {SHOW_DETAILS ? <Pop active={active} year={year} /> : null}
     </div>
   );
 }

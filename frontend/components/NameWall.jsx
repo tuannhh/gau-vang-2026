@@ -2,7 +2,7 @@
 // Bức tường vinh danh kiểu màn LED sân khấu:
 // - Nền: TOÀN BỘ tên Gấu vàng các năm (xáo ngẫu nhiên mỗi lần mở trang) chạy thành nhiều hàng ngang ngược chiều,
 //   vệt sáng vàng quét qua, tên lấp lánh ngẫu nhiên.
-// - Tâm: chữ vàng 3D "GẤU VÀNG" dưới luồng đèn rọi. Cứ vài giây một cái tên trên tường bừng sáng, bay ra giữa
+// - Tâm: logo Gấu Vàng + chữ vàng 3D "GẤU VÀNG" dưới luồng đèn rọi. Cứ vài giây một cái tên trên tường bừng sáng, bay ra giữa
 //   sân khấu, phóng to kèm chữ vàng tên giải và năm. Bấm vào tên bất kỳ trên tường để đưa người đó lên sân khấu.
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { SecTitle } from '@/components/Sections';
@@ -106,7 +106,7 @@ export default function NameWall({ names, summary, intro }) {
         const r = c.getBoundingClientRect();
         if (r.left < hr.left + 40 || r.right > hr.right - 40 || r.top < hr.top + 10 || r.bottom > hr.bottom - 10) continue;
         const dx = (r.left + r.width / 2 - cx) / (hr.width * 0.3);
-        const dy = (r.top + r.height / 2 - cy) / (hr.height * 0.32);
+        const dy = (r.top + r.height / 2 - cy) / (hr.height * 0.4);
         if (dx * dx + dy * dy < 1.3) continue; // không lấy tên đang nằm sau khu sân khấu
         el = c;
       }
@@ -206,6 +206,7 @@ export default function NameWall({ names, summary, intro }) {
 
         <div className="hall-stage">
           <span className="hall-cone" aria-hidden="true" />
+          <img className="hall-logo" src="/brand/logo-gau-vang.png" alt="" width="900" height="529" loading="lazy" />
           <span className="hall-title">
             <img src={KV.titleGauVang.src} width={KV.titleGauVang.w} height={KV.titleGauVang.h} alt="Gấu Vàng" />
             <span className="shine" aria-hidden="true" />
@@ -214,7 +215,6 @@ export default function NameWall({ names, summary, intro }) {
             <p className="feat-name" ref={featName}>
               {p ? (
                 <span key={feat.key} className="feat-name-in">
-                  <img className="feat-shield" src={KV.shieldIcon.src} width={KV.shieldIcon.w} height={KV.shieldIcon.h} alt="" />
                   <span className="feat-text">{p.fullName}</span>
                 </span>
               ) : '\u00a0'}
