@@ -129,7 +129,7 @@ Codex audit, Claude sửa. Có bộ test tự động đầu tiên (node:test + 
 - Web: 1 lượt mở = 1 lượt xem; BE lỗi → trang "tạm thời chưa tải được" (500) thay vì 404; proxy không cache lỗi; bộ tối ưu ảnh chỉ nhận đúng bucket; neo không bị header che; tab mobile sáng theo khối; chip chuyên mục 44px; breadcrumb không lặp.
 - Chờ chủ dự án duyệt: rate limit dùng chung giữa instance, audit đăng nhập, quyền DB tối thiểu, đổi mật khẩu admin Cloud, unique index Drive, đo RAM upload.
 
-## 23/12/2026 — Góp ý của PR nội bộ (chưa deploy)
+## 23/12/2026 — Bản v18: góp ý của PR nội bộ
 - Danh sách Gấu vàng chỉ còn tên, tạm ẩn thẻ ảnh + vị trí (`SHOW_DETAILS`). Migration 008 đổi câu mô tả mặc định, giữ nguyên câu đã tự sửa.
 - Banner: lịch mọi văn phòng hiện sẵn, đếm ngược nhỏ theo ngày + giờ.
 - Bức tường vinh danh: bỏ khiên trước tên, đặt logo Gấu Vàng trên chữ "GẤU VÀNG".
