@@ -1,63 +1,55 @@
 # 07. Triển khai
 
-## Docker (máy local)
-```
-docker compose up -d --build
-docker compose --profile tools run --rm seed     # lần đầu
-```
-Service: `db` (mysql 8.4, volume db-data), `backend` (cổng `BACKEND_PORT`), `frontend` (cổng `FRONTEND_PORT`), `seed` (profile tools). File upload ở volume `media-data`.
-Máy hiện tại: BE http://localhost:8140 (CMS `/admin`), FE http://localhost:3140 (cổng 8080 đã bị chiếm).
+> **Trạng thái 23/12/2026:** nhánh `Cloudflare` đã chuyển xong code và thử trên bản mô phỏng (`wrangler dev`). **Chưa deploy lên Cloudflare**, chưa tạo tài nguyên nào.
+> Website thật vẫn là bản Cloud Run (v18) ở nhánh `main`; script và tài liệu vận hành Cloud Run nằm ở nhánh đó.
 
-## Biến môi trường (xem `.env.example`)
-| Biến | Ý nghĩa |
-|---|---|
-| PUBLIC_BASE_URL | URL công khai của BE (dùng để dựng link ảnh) |
-| CORS_ORIGINS | Origin của FE, cách nhau dấu phẩy |
-| DB_HOST/PORT/USER/PASSWORD/NAME, DB_SOCKET_PATH | MySQL; Cloud SQL dùng socket `/cloudsql/<instance>` |
-| JWT_SECRET | ≥32 ký tự khi production |
-| STORAGE_DRIVER | `local` hoặc `gcs`; `gcs` cần GCS_BUCKET (tuỳ chọn GCS_PUBLIC_BASE_URL) |
-| MAX_UPLOAD_MB | Mặc định 25 |
-| GOOGLE_API_KEY | Chỉ cần khi nhập cả thư mục Drive. Máy dev: lấy dòng "Google Drive API" trong `D:\API\API.txt`, đã ghi vào `.env`. Cloud Run: đưa vào Secret Manager |
-| ADMIN_EMAIL / ADMIN_PASSWORD | Tài khoản admin đầu tiên do seed tạo |
-| API_INTERNAL_URL (FE) | URL BE mà server Next gọi tới |
-| SITE_URL (FE) | URL công khai của FE (link chia sẻ, ảnh OG). Đọc lúc chạy; không dùng `NEXT_PUBLIC_*` vì Next.js gắn cứng lúc build |
-| INTERNAL_API_TOKEN (FE + BE) | Mã dùng chung ≥32 ký tự. FE render trang gọi API từ máy chủ nên mọi khách chung 1 IP: có mã thì BE không tính giới hạn 300 request/phút cho lượt render; lượt trình duyệt gọi qua proxy `/api/public/*` vẫn bị giới hạn theo IP thật (FE gửi `X-Client-IP` lấy từ phần cuối `X-Forwarded-For`) |
-
-## Cloud Run (đang chạy bản thử)
-- Project `prapplication-479309`, vùng `asia-southeast1`.
-- Website: https://gau-vang-web-ksesady2lq-as.a.run.app — CMS: https://gau-vang-api-ksesady2lq-as.a.run.app/admin
-- Triển khai lại: `.\scripts\deploy-cloudrun.ps1 -Tag vN` (build bằng Cloud Build rồi deploy BE và FE; thêm `-Seed` để chạy job seed).
-- Bản đang chạy: `v18` (2026-12-23, commit ff51b90, revision `gau-vang-api-00019-s5l`, `gau-vang-web-00017-pk6`; migration 008 đã chạy). Quay lại v17: `gcloud run services update-traffic gau-vang-api --to-revisions gau-vang-api-00018-pn6=100` và `gau-vang-web --to-revisions gau-vang-web-00016-htt=100` (migration 008 chỉ đổi 1 câu mô tả, v17 vẫn chạy được). Backup on-demand trước deploy: id `1797983397295`.
-- `/healthz` trên Cloud Run trả 404 của Google (đường dẫn dành riêng của Cloud Run), không phải lỗi app; kiểm tra sống bằng `/readyz`.
-- Bản trước: `v17` (2026-12-18, backup `1797561014343`), `v16` (2026-12-16). Migration chạy tự động khi container BE khởi động (khoá `GET_LOCK`), nên bản v3 không cần `-Seed`.
-
+## Các thành phần
 | Thành phần | Tên | Ghi chú |
 |---|---|---|
-| Cloud SQL | `gau-vang-mysql` (MySQL 8.4, db-f1-micro, 10 GB SSD tự tăng, backup 19:00 UTC) | DB và user `gauvang`. Mật khẩu root chỉ lưu ở `.env.cloudrun` trên máy dev (không commit) |
-| Bucket ảnh | `gs://gau-vang-media-prapplication-479309` | Công khai đọc (allUsers objectViewer), uniform access. Ảnh upload hoặc nhập từ Drive đều được chép vào đây vì Cloud Run không có ổ đĩa lưu lâu dài |
-| Artifact Registry | `gau-vang` (image `api`, `web`) | |
-| Service account | `gau-vang-api` (Cloud SQL client, ghi bucket, đọc secret), `gau-vang-web` (chỉ đọc secret mã nội bộ) | |
-| Secret Manager | `gau-vang-db-password`, `-jwt-secret`, `-admin-email`, `-admin-password`, `-google-api-key`, `-internal-token` | Tài khoản admin trên Cloud giống tài khoản trong `.env` máy dev |
-| Cloud Run | `gau-vang-api` (tối đa 3 instance, giữ số kết nối DB trong giới hạn của f1-micro), `gau-vang-web` (tối đa 10), job `gau-vang-seed` | min-instances 0: không có khách thì không tốn tiền, lượt đầu tiên chờ khởi động vài giây |
+| Worker API + CMS | `gau-vang-api` (`backend/wrangler.jsonc`) | Vào từ `src/worker.mjs`: `/media/*` đọc R2, còn lại là Express. `/admin/*` là file tĩnh do `scripts/build-assets.js` gom (wrangler tự chạy) |
+| Worker website | `gau-vang-web` (`frontend/wrangler.jsonc`) | Next.js qua OpenNext; `worker.js` bọc thêm cache và dự phòng cho ảnh nén. Gọi API bằng service binding `API` (không ra Internet) |
+| Database | D1 `gau-vang` (binding `DB`) | |
+| Kho file | R2 `gau-vang-media` (binding `MEDIA`) | Không cần bật công khai: Worker API phục vụ ở `/media` |
+| Nén ảnh | Cloudflare Images (binding `IMAGES`) | Có hạn mức lượt nén miễn phí mỗi tháng. Hết hạn mức: ảnh tải lên vẫn lưu (bỏ GPS, không nén), website dùng ảnh gốc |
+| Giới hạn API công khai | Rate limit `PUBLIC_LIMITER` | 300 lượt/phút/IP, đếm theo từng cụm máy chủ Cloudflare |
 
-User DB `gauvang` tạo bằng gcloud nên có quyền `cloudsqlsuperuser` trên instance; instance chỉ dùng riêng cho Gấu Vàng nên chấp nhận. Muốn chặt hơn thì GRANT riêng trên database `gauvang`.
+**Cần gói Workers Paid.** Gói Free chỉ cho 10 ms CPU mỗi lượt, trong khi kiểm tra mật khẩu (bcrypt cost 12) tốn khoảng 0,3 giây → không đăng nhập CMS được. Không hạ cost để vừa gói Free.
 
-Chi phí chính là Cloud SQL f1-micro, khoảng 9–10 USD/tháng; Cloud Run và bucket gần như không đáng kể ở lượng truy cập nội bộ.
-Trước ngày lễ nên đặt `--min-instances 1` cho cả 2 service để không ai phải chờ khởi động.
+## Biến cấu hình
+| Biến | Đặt ở đâu | Ý nghĩa |
+|---|---|---|
+| PUBLIC_BASE_URL | `backend/wrangler.jsonc` | Địa chỉ công khai của API (dựng link ảnh) |
+| CORS_ORIGINS | `backend/wrangler.jsonc` | Địa chỉ website, cách nhau dấu phẩy |
+| MEDIA_PUBLIC_BASE_URL | `backend/wrangler.jsonc` | Để trống = `<PUBLIC_BASE_URL>/media`. Chỉ điền khi gắn tên miền riêng cho bucket R2 |
+| JWT_SECRET | secret của backend | ≥ 32 ký tự |
+| INTERNAL_API_TOKEN | secret của CẢ HAI Worker, cùng giá trị | ≥ 32 ký tự. Để API nhận ra lượt gọi từ website: lượt render không tính giới hạn, lượt từ trình duyệt tính theo IP thật |
+| GOOGLE_API_KEY | secret của backend | Chỉ cần khi nhập cả thư mục Drive |
+| SITE_URL, NEXT_PUBLIC_MEDIA_BASE_URL | `frontend/.env.production` | Chốt lúc build. Phần đầu link ảnh phải trùng với link API trả về, nếu lệch thì ảnh không được nén |
 
-## Phục hồi migration chạy dở (003/004)
-Triệu chứng: BE không khởi động, log migrate báo trùng cột/khoá ngoại. Không sửa file migration.
-1. Xem bản ghi: `SELECT name FROM schema_migrations ORDER BY name;` — file lỗi chưa có tên ở đây.
-2. Kiểm trạng thái thật: `SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='event_locations' AND COLUMN_NAME='address';` (003) hoặc cột `posts.thumbnail_media_id` + `information_schema.TABLE_CONSTRAINTS` có `fk_posts_thumbnail` (004).
-3. Chạy tay phần còn thiếu (DDL nào chưa có thì chạy; các câu `UPDATE` trong 003/004 có điều kiện nên chạy lại an toàn).
-4. Ghi nhận: `INSERT INTO schema_migrations (name) VALUES ('003_location_address.sql');` (hoặc 004), rồi khởi động lại BE.
-Nên sao lưu (Cloud SQL backup on-demand) trước bước 3.
+Chạy trên máy: `backend/.dev.vars`, `frontend/.dev.vars`, `backend/.env.tools` (đều không commit). Các bước ở `README.md` gốc.
 
-## Kế hoạch tách quyền tài khoản DB (đã duyệt 17/12/2026, làm sau đợt deploy v17)
-Hiện app và migrate dùng chung user `gauvang` (quyền rộng). Mục tiêu: app chỉ có quyền dữ liệu.
-1. Tách migrate khỏi lúc app khởi động: Cloud Run Job `gau-vang-migrate` chạy `node scripts/migrate.js` trước mỗi lần deploy; app bỏ bước migrate khi start (cờ cấu hình, mặc định giữ hành vi cũ cho local).
-2. Tạo user `gauvang_app`: `GRANT SELECT, INSERT, UPDATE, DELETE ON gauvang.* TO 'gauvang_app'@'%';` (cần thêm `EXECUTE` nếu sau này dùng procedure). `GET_LOCK` không cần quyền riêng.
-3. Mật khẩu mới vào Secret Manager (người có quyền GCP tạo, Claude không xử lý secret); service `gau-vang-api` đổi `DB_USER`/`DB_PASSWORD` sang user mới; job migrate giữ user cũ.
-4. Smoke: đăng nhập CMS, đăng bài, upload, xoá file; log không có `command denied`.
-5. Rollback: trả `DB_USER` của service về user cũ (revision trước).
+## Đưa lên Cloudflare lần đầu
+1. `npx wrangler login`.
+2. Trong `backend/`: `npx wrangler d1 create gau-vang --location apac` → chép `database_id` vào `wrangler.jsonc`; `npx wrangler r2 bucket create gau-vang-media`.
+3. Thay `TEN-TAI-KHOAN` trong `backend/wrangler.jsonc` và `frontend/.env.production` (hoặc dùng tên miền riêng).
+4. Trong `backend/`: `npm run migrate:remote`; `npx wrangler secret put JWT_SECRET`, `INTERNAL_API_TOKEN`, `GOOGLE_API_KEY`; `npm run deploy`. Đặt secret TRƯỚC khi deploy: thiếu JWT_SECRET thì Worker từ chối khởi động.
+5. Chuyển dữ liệu (mục dưới), hoặc `npm run seed -- --remote` nếu muốn bắt đầu bằng dữ liệu mẫu.
+6. Trong `frontend/`: `npx wrangler secret put INTERNAL_API_TOKEN`; `npm run cf:deploy`.
+7. Kiểm tra: `/readyz` của API, đăng nhập CMS, tải 1 ảnh, đăng 1 bài, mở website.
 
+Các lần sau: `npm run deploy` (backend), `npm run cf:deploy` (frontend); có migration mới thì chạy `npm run migrate:remote` trước. Quay lại bản trước: `npx wrangler rollback` trong thư mục tương ứng. Khôi phục dữ liệu: D1 Time Travel (`npx wrangler d1 time-travel`).
+
+Nên gắn tên miền riêng cho website: cache ảnh nén của `frontend/worker.js` không có tác dụng trên `*.workers.dev`.
+
+## Chuyển dữ liệu từ Cloud Run
+Công cụ `backend/scripts/migrate-from-cloudrun.js`. Chuyển hết bài viết, chuyên mục, người đạt giải, album, văn nghệ, địa điểm, cài đặt, tài khoản CMS (mật khẩu cũ dùng tiếp), nhật ký và mọi file; giữ nguyên id và đường dẫn bài; link ảnh trong bài đổi sang kho mới.
+Phía Cloud Run chỉ đọc (giao dịch READ ONLY), web đang chạy không bị ảnh hưởng.
+
+1. Bật Cloud SQL Auth Proxy tới `prapplication-479309:asia-southeast1:gau-vang-mysql` trên máy.
+2. Chép `.env.tools.example` → `.env.tools`, điền tài khoản đọc database.
+3. `npm run transfer -- --dry-run --remote` → xem số lượng, không ghi gì.
+4. `npm run transfer -- --remote`. Cuối cùng công cụ đọc lại từng dòng để so với nguồn và in HOÀN TẤT hoặc danh sách chỗ lệch.
+
+- Đích đã có dữ liệu thì công cụ dừng. `--reset` xoá dữ liệu ở ĐÍCH rồi chuyển lại (file đã chép được bỏ qua).
+- Bài đăng ở bản cũ SAU khi chuyển không tự sang. Lúc chuyển chính thức: ngừng nhập liệu ở CMS cũ → chuyển lại với `--reset` → đổi địa chỉ.
+- Không chuyển phiên đăng nhập và bộ đếm đăng nhập sai: mọi người đăng nhập lại 1 lần.

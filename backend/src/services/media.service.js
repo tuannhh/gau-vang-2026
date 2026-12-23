@@ -10,7 +10,6 @@ const log = require('../common/logger');
 const { optimizeImage } = require('../common/image');
 const config = require('../config');
 const storage = require('../storage');
-const db = require('../repositories/db');
 const media = require('../repositories/media.repo');
 const drive = require('./drive.service');
 const { badRequest, notFound, conflict, tooLarge } = require('../common/errors');
@@ -74,8 +73,8 @@ async function prepare(buffer, { originalName, source, sourceRef, uploadedBy, al
   const opt = await optimizeImage(buffer, type.mime);
   if (opt) {
     buffer = opt.buffer;
-    type = { mime: 'image/webp', ext: '.webp' };
-    originalName = String(originalName || 'anh').replace(/\.[a-z0-9]{2,5}$/i, '') + '.webp';
+    type = { mime: opt.mime, ext: opt.ext };
+    originalName = String(originalName || 'anh').replace(/\.[a-z0-9]{2,5}$/i, '') + opt.ext;
     ({ width, height } = opt);
   } else if (type.mime.startsWith('image/')) {
     try { ({ width, height } = imageSize(buffer)); } catch { /* ảnh lỗi kích thước vẫn cho lưu */ }
@@ -88,13 +87,10 @@ async function prepare(buffer, { originalName, source, sourceRef, uploadedBy, al
 }
 
 /** Tạo bản ghi cho các file đã ở trong kho trong 1 transaction: cả lô cùng hiện ra, hoặc không file nào. */
-function publish(records) {
-  return db.withTransaction(async (tx) => {
-    const ids = [];
-    for (const r of records) ids.push(await media.create(r, tx));
-    const rows = await media.findByIds(ids, tx);
-    return ids.map((id) => toDto(rows.find((m) => m.id === id)));
-  });
+async function publish(records) {
+  const ids = await media.createMany(records);
+  const rows = await media.findByIds(ids);
+  return ids.map((id) => toDto(rows.find((m) => m.id === id)));
 }
 
 /**
@@ -116,18 +112,9 @@ async function discard(keys) {
   }
 }
 
-/** Lưu 1 hay nhiều file (kho + DB): ghi kho từng file, rồi công bố cả lô trong 1 transaction. */
-async function storeMany(items) {
-  const records = [];
+/** Công bố các file đã ghi kho; lỗi DB thì dọn file rồi trả lỗi gốc. */
+async function publishOrDiscard(records) {
   try {
-    for (const { buffer, opts } of items) {
-      try {
-        records.push(await prepare(buffer, opts));
-      } catch (err) {
-        if (items.length > 1 && err.expose) err.message = `${cleanName(opts.originalName)}: ${err.message}`;
-        throw err;
-      }
-    }
     return await publish(records);
   } catch (err) {
     await discard(records.map((r) => r.storageKey));
@@ -135,27 +122,19 @@ async function storeMany(items) {
   }
 }
 
-/** Lưu 1 buffer; dùng chung cho upload, Drive, link ngoài và seed. */
+/** Lưu 1 buffer (kho + DB); dùng cho Drive, link ngoài và seed. */
 async function store(buffer, opts) {
-  return (await storeMany([{ buffer, opts }]))[0];
+  return (await publishOrDiscard([await prepare(buffer, opts)]))[0];
 }
 
-async function upload(file, userId) {
-  return store(file.buffer, { originalName: file.originalname, source: 'upload', uploadedBy: userId });
-}
-
-/**
- * Tải nhiều file trong 1 request: kiểm tra TẤT CẢ trước (1 file sai → không lưu gì, báo đúng file), rồi lưu
- * nguyên tử — file của lô chỉ hiện ra khi cả lô đã lưu xong, nên không ai kịp dùng file sắp bị dọn.
- */
-async function uploadMany(files, userId) {
-  files.forEach((f) => {
-    try { checkStorable(f.buffer, f.originalname); } catch (err) {
-      err.message = `${cleanName(f.originalname)}: ${err.message}`;
-      throw err;
-    }
-  });
-  return storeMany(files.map((f) => ({ buffer: f.buffer, opts: { originalName: f.originalname, source: 'upload', uploadedBy: userId } })));
+/** Bước 1 của tải lên nhiều file: kiểm tra, nén, ghi kho 1 file (chưa có bản ghi). Lỗi báo kèm tên file. */
+async function prepareUpload(buffer, originalName, userId) {
+  try {
+    return await prepare(buffer, { originalName, source: 'upload', uploadedBy: userId });
+  } catch (err) {
+    if (err.expose) err.message = `${cleanName(originalName)}: ${err.message}`;
+    throw err;
+  }
 }
 
 /** Nhập 1 file hoặc cả thư mục Google Drive từ link chia sẻ. */
@@ -229,17 +208,17 @@ async function list({ q, type, page, limit }) {
 }
 
 async function remove(id) {
-  const m = await db.withTransaction(async (tx) => {
-    // Khoá là câu ĐẦU TIÊN: lần đọc nơi dùng ngay sau đó lấy ảnh chụp dữ liệu sau khi có khoá, nên thấy mọi
-    // bài vừa lưu xong (bài đang lưu giữ khoá chia sẻ trên file này → lệnh xoá chờ tới khi bài commit).
-    const row = await media.lockById(tx, id);
-    if (!row) throw notFound('Không tìm thấy file');
-    if ((await media.usage(id, tx)) > 0) throw conflict('File đang được sử dụng (ảnh bìa, ảnh trong nội dung bài, đính kèm, giải thưởng, thư viện...). Gỡ khỏi nơi dùng trước khi xoá.');
-    await media.remove(id, tx);
-    return row;
-  });
-  // Xoá object sau commit. File còn sót trong kho không ảnh hưởng người dùng, nhưng phải để lại dấu vết để dọn
+  const m = await media.findById(id);
+  if (!m) throw notFound('Không tìm thấy file');
+  try {
+    await media.removeIfUnused(id);
+  } catch (err) {
+    if (err.guard === 'media_missing') throw notFound('Không tìm thấy file');
+    if (err.guard === 'media_in_use') throw conflict('File đang được sử dụng (ảnh bìa, ảnh trong nội dung bài, đính kèm, giải thưởng, thư viện...). Gỡ khỏi nơi dùng trước khi xoá.');
+    throw err;
+  }
+  // Xoá object sau khi bản ghi đã xoá. File còn sót trong kho không ảnh hưởng người dùng, nhưng phải để lại dấu vết để dọn
   await storage.remove(m.storageKey).catch((e) => log.warn('Không xoá được file trong kho (file mồ côi)', { key: m.storageKey, error: e.message }));
 }
 
-module.exports = { upload, uploadMany, importFromDrive, importFromUrl, localizeImages, list, remove, store, toDto, detectType };
+module.exports = { prepareUpload, publishUploads: publishOrDiscard, discard, importFromDrive, importFromUrl, localizeImages, list, remove, store, toDto, detectType };

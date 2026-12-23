@@ -473,8 +473,8 @@
   }
 
   /**
-   * Tải file lên thư viện theo lô: ≤10 file (giới hạn API) và ≤24MB mỗi lô (Cloud Run nhận tối đa ~32MB/request).
-   * Ngoại lệ: 1 file lớn hơn 24MB (tối đa 25MB/file) đi riêng 1 lô — vẫn dưới giới hạn ~32MB của Cloud Run.
+   * Tải file lên thư viện theo lô: ≤10 file (giới hạn API) và ≤24MB mỗi lô (giữ mỗi lượt gửi nhỏ, Cloudflare nhận tối đa 100MB/request).
+   * Ngoại lệ: 1 file lớn hơn 24MB (tối đa 25MB/file) đi riêng 1 lô.
    * Mỗi lô là nguyên tử ở máy chủ. Lỗi ở 1 lô: các lô trước đã lưu → gắn vào err.uploaded để nơi gọi vẫn dùng được.
    */
   async function uploadInBatches(files) {

@@ -13,7 +13,7 @@
 - Link thư mục: cần `GOOGLE_API_KEY` (Drive API v3) để liệt kê; chỉ lấy file ngay trong thư mục (không đệ quy thư mục con). Nhận cùng nhóm định dạng với upload thường (ảnh, PDF, MP4, DOCX/XLSX/PPTX). Thư mục con, file Google Docs/Sheets/Slides gốc và file lỗi được trả về trong `skipped` kèm lý do; CMS hiện danh sách này dưới ô dán link. Một file lỗi không làm hỏng cả lô.
 - Đã nhập file Drive đó rồi (trùng `source_ref`) → trả lại bản cũ (`reused: true`).
 - Mọi file (upload hay Drive) đi chung `store()`: kiểm tra magic bytes, giới hạn `MAX_UPLOAD_MB`, đọc kích thước ảnh.
-- Nén ảnh (`common/image.js`, sharp): JPEG/PNG/WebP được xoay đúng chiều EXIF, thu về tối đa 2560px cạnh dài (không phóng to), lưu WebP (chất lượng 80, PNG 90, giữ kênh trong suốt), xoá metadata. GIF giữ nguyên. Nén lỗi hoặc không nhỏ hơn thì giữ file gốc.
+- Nén ảnh (`common/image.js`, Cloudflare Images): JPEG/PNG/WebP được xoay đúng chiều EXIF, thu về tối đa 2560px cạnh dài (không phóng to), lưu WebP (chất lượng 80, PNG 90, giữ kênh trong suốt), xoá metadata. GIF giữ nguyên. Nén không nhỏ hơn và ảnh gốc sạch metadata thì giữ file gốc; dịch vụ nén lỗi thì lưu ảnh gốc đã bỏ metadata.
 
 ## Xoá file
 Không xoá được nếu file đang dùng làm ảnh bìa/icon/ảnh người đạt giải/thư viện, hoặc đang nằm trong nội dung bài (`content_html` chứa `storage_key`).

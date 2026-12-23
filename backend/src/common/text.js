@@ -15,6 +15,16 @@ function slugify(input) {
     .slice(0, 160);
 }
 
+/**
+ * Khoá tìm kiếm: bỏ dấu tiếng Việt + chữ thường, để "nguyen" tìm thấy "Nguyễn" (SQLite không tự làm như MySQL).
+ * Dùng cho cả cột search_text lẫn từ khoá người dùng gõ.
+ */
+function searchKey(...parts) {
+  return parts
+    .map((p) => String(p ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase())
+    .join('\n');
+}
+
 /** Chuỗi ngẫu nhiên khó đoán dùng làm tên file công khai */
 function randomKey(bytes = 16) {
   return crypto.randomBytes(bytes).toString('hex');
@@ -85,4 +95,4 @@ function maskEmail(email) {
   return `${head}***${domain ? `@${domain}` : ''}`.slice(0, 40);
 }
 
-module.exports = { slugify, randomKey, cleanHtml, toEmbedUrl, maskEmail };
+module.exports = { slugify, searchKey, randomKey, cleanHtml, toEmbedUrl, maskEmail };

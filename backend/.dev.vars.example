@@ -1,0 +1,10 @@
+# Chép thành .dev.vars để chạy thử trên máy (wrangler dev). KHÔNG commit file .dev.vars.
+NODE_ENV=development
+PUBLIC_BASE_URL=http://localhost:8787
+CORS_ORIGINS=http://localhost:3140,http://localhost:8788
+# Chuỗi ngẫu nhiên từ 32 ký tự: node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+JWT_SECRET=
+# Cùng giá trị với frontend/.dev.vars
+INTERNAL_API_TOKEN=
+# Chỉ cần khi nhập cả thư mục Google Drive
+GOOGLE_API_KEY=

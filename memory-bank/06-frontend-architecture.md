@@ -11,8 +11,8 @@
 | `/gau-vang` | Toàn bộ danh sách, `?nam=` và `?giai=<slug>` (giải không tồn tại → bỏ qua) |
 | `/api/public/[...path]` | Proxy GET chỉ-đọc (allowlist) cho component phía client |
 
-- Trang `force-dynamic`, fetch phía server tới `API_INTERNAL_URL` (Docker: `http://backend:8080`).
-- Ảnh do BE trả về URL tuyệt đối từ `PUBLIC_BASE_URL` → trình duyệt tải thẳng từ BE/GCS.
+- Trang `force-dynamic`, phía server gọi API qua service binding `env.API` (`lib/api.js`); `next dev` thì gọi `API_INTERNAL_URL` (mặc định http://localhost:8787).
+- Ảnh do BE trả về URL tuyệt đối từ `PUBLIC_BASE_URL` → trình duyệt tải từ `/media` của BE (R2).
 - Hiệu ứng: `components/Hero.jsx` (timeline GSAP, pháo hoa + bụi vàng trên 1 canvas, parallax chuột), `Motion.jsx` (reveal `[data-reveal]` bằng ScrollTrigger.batch), NameWall, marquee giải, lightbox. Tôn trọng `prefers-reduced-motion`.
 
 ## Chữ tiếng Việt không ngắt bừa (`lib/text.js`)
@@ -85,7 +85,7 @@ SPA HTML/JS thuần ở `/admin`: đăng nhập, tổng quan, bài viết, chuy�
 - FE: thẻ trong cột "Đọc tiếp" xếp ảnh trên (trọn 1.91:1), tiêu đề dưới (tối đa 3 dòng); cột không còn sticky. ≤960px: lưới nhiều cột; ≤520px: thẻ ngang ảnh 118px như trang chủ.
 
 ## Ảnh: nén, phóng to, banner (v12)
-- Bộ tối ưu ảnh Next bật lại (`next.config.mjs` → `images.remotePatterns` chỉ cho bucket `storage.googleapis.com/gau-vang-media-*`, WebP, cache 31 ngày). `lib/img.js`: `imgSrc`/`imgSrcSet`/`imgProps` dùng cho thumbnail tin, ảnh đầu bài, album, video, chân dung; ảnh ở host khác (YouTube, máy local) giữ nguyên link.
+- Bộ tối ưu ảnh Next bật lại (`next.config.mjs` → `images.remotePatterns` chỉ cho kho ảnh `lib/media-base.mjs`, WebP; trên Cloudflare do Images xử lý, `worker.js` giữ cache và dự phòng). `lib/img.js`: `imgSrc`/`imgSrcSet`/`imgProps` dùng cho thumbnail tin, ảnh đầu bài, album, video, chân dung; ảnh ở host khác (YouTube, máy local) giữ nguyên link.
 - Ảnh trong nội dung bài: `optimizeProseHtml` đổi `src` sang `/_next/image` + `srcset` (640–1920, không vượt bề rộng gốc), tải lười, giữ ảnh gốc ở `data-full`. BE `publicDetail` gắn `width/height` thật từ bảng media cho ảnh của nhà (`storage.publicBase()`).
 - `components/ArticleLightbox.jsx`: ảnh có bề rộng gốc > 1.15 × khung hiển thị được gắn class `zoomable` (con trỏ kính lúp, Enter/Space mở). Popup nền mờ, ← → chuyển ảnh, Esc/bấm nền đóng, trả focus về ảnh.
 - Banner `.page-hero` (trang bài, tin tức, Gấu vàng): quầng sáng vàng + khiên `shield-v2.webp` mờ (opacity .16, xoay 10°, trôi nhẹ) bên phải. Tiêu đề vàng gradient: `line-height` phải bằng chu kỳ nền 1.2em, lệch là dòng dưới đổi tông.

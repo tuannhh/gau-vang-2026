@@ -79,8 +79,8 @@ test('[P1-2] sửa bài đã có đính kèm + tin liên quan, lỗi DB khi ghi 
   const before = await snapshot();
   assert.deepEqual(before.files, [fa]);
   assert.deepEqual(before.related, [r1]);
-  await h.sql(`CREATE TRIGGER t_fail_rel_upd BEFORE INSERT ON post_related FOR EACH ROW
-    BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'injected'; END`);
+  await h.sql(`CREATE TRIGGER t_fail_rel_upd BEFORE INSERT ON post_related 
+    BEGIN SELECT RAISE(ABORT, 'injected'); END`);
   try {
     const r = await h.api('PUT', `/api/v1/admin/posts/${p}`, {
       cookie: E.cookie, body: { title: 'Bản sửa', contentHtml: '<p>Mới</p>', attachmentIds: [fb], relatedIds: [r2] },
@@ -94,8 +94,8 @@ test('[P1-2] sửa bài đã có đính kèm + tin liên quan, lỗi DB khi ghi 
 
 test('[BUG P1-2] lỗi DB khi ghi tin liên quan: bài, đính kèm, liên quan cùng rollback', async () => {
   const rel = await create({ title: 'Bài để liên kết', status: 'published' });
-  await h.sql(`CREATE TRIGGER t_fail_rel BEFORE INSERT ON post_related FOR EACH ROW
-    BEGIN SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'injected'; END`);
+  await h.sql(`CREATE TRIGGER t_fail_rel BEFORE INSERT ON post_related 
+    BEGIN SELECT RAISE(ABORT, 'injected'); END`);
   try {
     const before = await postCount();
     const r = await create({ title: 'Lỗi giữa chừng', relatedIds: [rel.body.data.id] });

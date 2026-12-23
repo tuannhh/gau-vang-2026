@@ -1,8 +1,8 @@
 'use strict';
 /**
- * Khung chạy test tích hợp: mỗi file test có 1 database riêng (gauvang_t_<tên file>) trên MySQL test
- * (docker-compose.test.yml, cổng 127.0.0.1:3407), migrate từ trống, khởi động app thật trên cổng ngẫu nhiên
- * và gọi HTTP như CMS/FE. File lưu vào thư mục tạm riêng. Không bao giờ chạm DB dev/production.
+ * Khung chạy test tích hợp: mỗi file test có D1, R2, Images, bộ đếm riêng do wrangler mô phỏng trên máy (workerd thật,
+ * dữ liệu trong thư mục tạm), dựng lược đồ từ d1-migrations, khởi động app thật trên cổng ngẫu nhiên và gọi HTTP như CMS/FE.
+ * Không bao giờ chạm tới tài khoản Cloudflare: remoteBindings luôn tắt.
  *
  * PHẢI được require trước mọi module trong src/ (config đọc biến môi trường lúc nạp).
  */
@@ -10,40 +10,17 @@ const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs');
 const crypto = require('node:crypto');
-const mysql = require('mysql2/promise');
 
 const testFile = path.basename(process.argv[1] || 'adhoc', '.js').replace(/\.test$/, '');
-const DB_NAME = `gauvang_t_${testFile.replace(/\W/g, '_')}`.slice(0, 60);
-const TEST_DB = {
-  host: process.env.TEST_DB_HOST || '127.0.0.1',
-  port: Number(process.env.TEST_DB_PORT || 3407),
-  user: process.env.TEST_DB_USER || 'root',
-  password: process.env.TEST_DB_PASSWORD || 'test-only-root',
-};
+const STATE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), `gauvang-${testFile}-`));
 
-// Chốt an toàn: chỉ chạy với MySQL trên máy (hoặc service MySQL của CI), không bao giờ với Cloud SQL.
-if (!['127.0.0.1', 'localhost'].includes(TEST_DB.host)) {
-  throw new Error(`Test chỉ được chạy với MySQL cục bộ, không phải ${TEST_DB.host}`);
-}
-if (process.env.DB_SOCKET_PATH) throw new Error('Không chạy test khi đang trỏ tới Cloud SQL socket');
-
-const STORAGE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), `gauvang-${testFile}-`));
-
-// Xoá mọi biến có thể rò từ shell (khoá Google, tài khoản admin...) rồi đặt cấu hình test.
-for (const k of ['GOOGLE_API_KEY', 'ADMIN_EMAIL', 'ADMIN_PASSWORD', 'GCS_BUCKET', 'GCS_PUBLIC_BASE_URL', 'DB_SOCKET_PATH']) delete process.env[k];
+// Xoá mọi biến có thể rò từ shell (khoá Google...) rồi đặt cấu hình test.
+for (const k of ['GOOGLE_API_KEY', 'MEDIA_PUBLIC_BASE_URL']) delete process.env[k];
 Object.assign(process.env, {
   NODE_ENV: 'test',
-  DB_HOST: TEST_DB.host,
-  DB_PORT: String(TEST_DB.port),
-  DB_USER: TEST_DB.user,
-  DB_PASSWORD: TEST_DB.password,
-  DB_NAME,
-  DB_POOL_SIZE: process.env.DB_POOL_SIZE || '10', // file test có thể thu nhỏ pool (tái hiện cạn kết nối)
   JWT_SECRET: 'test-jwt-secret-only-for-automated-tests-000',
-  STORAGE_DRIVER: 'local',
-  STORAGE_DIR,
   PUBLIC_BASE_URL: 'http://test.local',
-  INTERNAL_API_TOKEN: '',
+  INTERNAL_API_TOKEN: process.env.TEST_INTERNAL_TOKEN || '',
   TRUST_PROXY: '0',
 });
 
@@ -51,22 +28,14 @@ Object.assign(process.env, {
 const log = require('../../src/common/logger');
 if (!process.env.TEST_LOG) log.info = () => {};
 
-const ROOT = path.join(__dirname, '..', '..');
+const { openPlatform, applyMigrations } = require('../../scripts/lib/platform');
+let handle;
 let server;
 let baseUrl;
-let rootConn;
-
-async function resetDatabase() {
-  rootConn = await mysql.createConnection({ ...TEST_DB, multipleStatements: true });
-  await rootConn.query(`DROP DATABASE IF EXISTS \`${DB_NAME}\``);
-  await rootConn.query(`CREATE DATABASE \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci`);
-  await rootConn.query(`USE \`${DB_NAME}\``);
-  const { migrate } = require(path.join(ROOT, 'scripts', 'migrate.js'));
-  await migrate();
-}
 
 async function start() {
-  await resetDatabase();
+  handle = await openPlatform({ persistTo: STATE_DIR });
+  await applyMigrations(handle.env.DB);
   const { createApp } = require('../../src/app');
   const app = createApp();
   await new Promise((resolve) => { server = app.listen(0, '127.0.0.1', resolve); });
@@ -75,19 +44,39 @@ async function start() {
 
 async function stop() {
   if (server) await new Promise((r) => server.close(r));
-  await require('../../src/repositories/db').close().catch(() => {});
-  if (rootConn) {
-    if (!process.env.TEST_KEEP_DB) await rootConn.query(`DROP DATABASE IF EXISTS \`${DB_NAME}\``).catch(() => {});
-    await rootConn.end().catch(() => {});
-  }
-  fs.rmSync(STORAGE_DIR, { recursive: true, force: true });
+  if (handle) await handle.dispose();
+  try { fs.rmSync(STATE_DIR, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch { /* Windows còn giữ file: hệ điều hành tự dọn thư mục tạm */ }
 }
 
 /** Truy vấn trực tiếp DB test (đọc ngược sau thao tác, gắn trigger tiêm lỗi...). */
 async function sql(query, params = []) {
-  const [rows] = await rootConn.query(query, params);
+  const r = await handle.env.DB.prepare(query).bind(...params).all();
+  const rows = r.results || [];
+  rows.insertId = r.meta?.last_row_id;
   return rows;
 }
+
+/**
+ * Chặn lô ghi đầu tiên thoả `match` ngay TRƯỚC khi nó chạy, để thao tác khác chen vào giữa bước kiểm tra và bước ghi
+ * (D1 không có khoá nên đây chính là khoảng hở cần chứng minh là an toàn).
+ * Trả { reached: Promise (lô đã tới chỗ chặn), release(), restore() }.
+ */
+function holdBatch(match) {
+  const db = require('../../src/repositories/db');
+  const original = db.batch;
+  let release;
+  let arrived;
+  const gate = new Promise((r) => { release = r; });
+  const reached = new Promise((r) => { arrived = r; });
+  let used = false;
+  db.batch = async (statements) => {
+    if (!used && match(statements)) { used = true; arrived(); await gate; }
+    return original(statements);
+  };
+  return { reached, release, restore: () => { release(); db.batch = original; } };
+}
+/** Điều kiện hay dùng: lô có câu nào mang tham số chứa chuỗi này. */
+const hasParam = (text) => (statements) => statements.some((s) => s.params.some((p) => typeof p === 'string' && p.includes(text)));
 
 const bcrypt = require('bcryptjs');
 /** Tạo người dùng trực tiếp trong DB (hash cost thấp để test nhanh) và trả cookie phiên đã ký. */
@@ -128,20 +117,24 @@ async function pngBuffer(w = 64, h = 64, color = { r: 200, g: 120, b: 40 }) {
   return sharp({ create: { width: w, height: h, channels: 3, background: color } }).png().toBuffer();
 }
 
-/** Liệt kê file đang có trong kho lưu trữ tạm của test (để phát hiện file mồ côi). */
-function storedFiles() {
+/** Liệt kê file đang có trong kho R2 của test (để phát hiện file mồ côi). */
+async function storedFiles() {
   const out = [];
-  const walk = (d) => {
-    if (!fs.existsSync(d)) return;
-    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
-      const p = path.join(d, e.name);
-      if (e.isDirectory()) walk(p); else out.push(path.relative(path.join(STORAGE_DIR, 'public'), p).replace(/\\/g, '/'));
-    }
-  };
-  walk(path.join(STORAGE_DIR, 'public'));
+  let cursor;
+  do {
+    const page = await handle.env.MEDIA.list({ cursor });
+    out.push(...page.objects.map((o) => o.key));
+    cursor = page.truncated ? page.cursor : undefined;
+  } while (cursor);
   return out;
 }
 
+/** Nội dung file thật trong kho. */
+const readStored = async (key) => Buffer.from(await (await handle.env.MEDIA.get(key)).arrayBuffer());
+
 const uid = () => crypto.randomBytes(4).toString('hex');
 
-module.exports = { start, stop, api, sql, createUser, cookieFor, pngBuffer, storedFiles, uid, DB_NAME, STORAGE_DIR, get baseUrl() { return baseUrl; } };
+module.exports = {
+  start, stop, api, sql, createUser, cookieFor, pngBuffer, storedFiles, readStored, holdBatch, hasParam, uid,
+  get baseUrl() { return baseUrl; }, get env() { return handle.env; },
+};

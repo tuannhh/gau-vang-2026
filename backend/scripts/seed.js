@@ -1,20 +1,18 @@
 'use strict';
 /**
- * Tạo dữ liệu ban đầu — idempotent, chạy lại nhiều lần không nhân bản:
+ * Tạo dữ liệu MẪU cho database trống — idempotent, chạy lại nhiều lần không nhân bản. Chạy sau khi đã dựng bảng (npm run migrate):
+ *   npm run seed                 → bản chạy thử trên máy
+ *   npm run seed -- --remote     → Cloudflare thật (KHÔNG dùng nếu định chuyển dữ liệu từ Cloud Run sang)
  *  - Tài khoản admin đầu tiên (từ ADMIN_EMAIL/ADMIN_PASSWORD) nếu chưa có user nào
  *  - 11 hạng mục giải + biểu tượng, danh sách người đạt giải 2012–2025 (seed/laureates.json)
  *  - Chuyên mục, bài viết mẫu, thư viện ảnh mẫu (ảnh minh hoạ do AI tạo — thay bằng ảnh thật trong CMS)
  */
 const fs = require('fs');
 const path = require('path');
-const config = require('../src/config');
-const db = require('../src/repositories/db');
-const log = require('../src/common/logger');
-const auth = require('../src/services/auth.service');
-const mediaSvc = require('../src/services/media.service');
-const mediaRepo = require('../src/repositories/media.repo');
-const { slugify } = require('../src/common/text');
-const { migrate } = require('./migrate');
+const { openForScript } = require('./lib/platform');
+
+// Nạp trong main() sau khi openForScript() đã đặt biến môi trường
+let db; let log; let auth; let mediaSvc; let mediaRepo; let slugify; let searchKey;
 
 const ASSETS = path.join(__dirname, '..', 'seed', 'assets');
 
@@ -51,12 +49,12 @@ const CATEGORIES = [
 async function ensureAdmin() {
   const { n } = await db.one('SELECT COUNT(*) AS n FROM users');
   if (n > 0) return;
-  if (!config.seed.adminEmail || !config.seed.adminPassword) {
+  if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
     log.warn('Chưa có tài khoản nào và thiếu ADMIN_EMAIL/ADMIN_PASSWORD — bỏ qua tạo admin');
     return;
   }
-  await auth.createUser({ email: config.seed.adminEmail, password: config.seed.adminPassword, displayName: 'Quản trị viên', role: 'admin' });
-  log.info('Đã tạo tài khoản quản trị đầu tiên', { email: config.seed.adminEmail });
+  await auth.createUser({ email: process.env.ADMIN_EMAIL, password: process.env.ADMIN_PASSWORD, displayName: 'Quản trị viên', role: 'admin' });
+  log.info('Đã tạo tài khoản quản trị đầu tiên');
 }
 
 async function ensureAwards() {
@@ -83,14 +81,14 @@ async function ensureLaureates(awardIds) {
   if (n > 0) return;
   const file = path.join(__dirname, '..', 'seed', 'laureates.json');
   const { laureates } = JSON.parse(fs.readFileSync(file, 'utf8'));
-  await db.withTransaction(async (tx) => {
-    for (const l of laureates) {
-      let position = l.position || null;
-      // 2012: cột "chức vụ" của giải Bàn tay vàng ghi tên người thân đạt giải
-      if (l.award === 'Bàn tay vàng' && l.year === 2012 && position && !/\s-\s|nhân viên|trưởng/i.test(position)) position = `Người thân của ${position}`;
-      await tx.query('INSERT INTO laureates (year, award_id, full_name, position, unit, sort_order) VALUES (?,?,?,?,?,?)', [l.year, awardIds[l.award], l.fullName, position, l.unit || null, l.sortOrder]);
-    }
+  const statements = laureates.map((l) => {
+    let position = l.position || null;
+    // 2012: cột "chức vụ" của giải Bàn tay vàng ghi tên người thân đạt giải
+    if (l.award === 'Bàn tay vàng' && l.year === 2012 && position && !/\s-\s|nhân viên|trưởng/i.test(position)) position = `Người thân của ${position}`;
+    return db.stmt('INSERT INTO laureates (year, award_id, full_name, position, unit, sort_order, search_text) VALUES (?,?,?,?,?,?,?)',
+      [l.year, awardIds[l.award], l.fullName, position, l.unit || null, l.sortOrder, searchKey(l.fullName, l.unit, position)]);
   });
+  await db.batch(statements);
   log.info('Đã nhập danh sách người đạt giải', { total: laureates.length });
 }
 
@@ -120,9 +118,9 @@ async function ensurePosts(catIds, awardIds) {
     const coverId = p.cover ? await seedMedia(p.cover, p.title) : null;
     const publishedAt = new Date(now - i * 26 * 3600 * 1000);
     await db.query(
-      `INSERT INTO posts (category_id, title, slug, excerpt, content_html, cover_media_id, status, is_featured, published_at, author_id)
-       VALUES (?,?,?,?,?,?,'published',?,?,?)`,
-      [catIds[p.category], p.title, slugify(p.title), p.excerpt, p.html, coverId, p.featured ? 1 : 0, publishedAt, author ? author.id : null],
+      `INSERT INTO posts (category_id, title, slug, excerpt, content_html, cover_media_id, status, is_featured, published_at, author_id, search_text)
+       VALUES (?,?,?,?,?,?,'published',?,?,?,?)`,
+      [catIds[p.category], p.title, slugify(p.title), p.excerpt, p.html, coverId, p.featured ? 1 : 0, publishedAt, author ? author.id : null, searchKey(p.title, p.excerpt)],
     );
     i++;
   }
@@ -149,8 +147,13 @@ async function ensureGallery() {
   }
 }
 
-async function main() {
-  await migrate();
+async function seed() {
+  db = require('../src/repositories/db');
+  log = require('../src/common/logger');
+  auth = require('../src/services/auth.service');
+  mediaSvc = require('../src/services/media.service');
+  mediaRepo = require('../src/repositories/media.repo');
+  ({ slugify, searchKey } = require('../src/common/text'));
   await ensureAdmin();
   const awardIds = await ensureAwards();
   await ensureLaureates(awardIds);
@@ -160,6 +163,11 @@ async function main() {
   log.info('Seed hoàn tất');
 }
 
-main()
-  .catch((err) => { log.error('Seed thất bại', { error: err.message, stack: err.stack }); process.exitCode = 1; })
-  .finally(() => db.close());
+if (require.main === module) {
+  (async () => {
+    const handle = await openForScript({ remote: process.argv.includes('--remote') });
+    try { await seed(); } finally { await handle.dispose(); }
+  })().catch((err) => { console.error('Seed thất bại:', err); process.exitCode = 1; });
+}
+
+module.exports = { seed };

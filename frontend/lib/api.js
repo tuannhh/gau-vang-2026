@@ -1,14 +1,27 @@
-// Gọi API công khai của BE từ phía server Next.js (mạng nội bộ Docker / Cloud Run).
+// Gọi API công khai của BE từ phía server Next.js.
+// Trên Cloudflare: gọi thẳng Worker API qua service binding (env.API) — không đi vòng ra Internet, không tính thêm lượt gọi.
+// Chạy `next dev` hoặc lúc build (không có binding): gọi qua địa chỉ API_INTERNAL_URL.
 import { cache } from 'react';
-const BASE = (process.env.API_INTERNAL_URL || 'http://localhost:8140').replace(/\/+$/, '');
+import { getCloudflareContext } from '@opennextjs/cloudflare';
 
-const TOKEN = process.env.INTERNAL_API_TOKEN || '';
+const BASE = (process.env.API_INTERNAL_URL || 'http://localhost:8787').replace(/\/+$/, '');
+
+function apiBinding() {
+  try { return getCloudflareContext().env.API; } catch { return undefined; }
+}
+
+/** Gọi BE bằng đường dẫn tương đối, vd "/api/v1/public/site". */
+export function apiFetch(path, init) {
+  const api = apiBinding();
+  return api ? api.fetch(`https://api.internal${path}`, init) : fetch(`${BASE}${path}`, init);
+}
 
 /** Header gửi BE: mã nội bộ (để BE không tính giới hạn lượt render trang) và IP khách khi đi qua proxy. */
 export function internalHeaders(clientIp) {
+  const token = process.env.INTERNAL_API_TOKEN || '';
   const h = {};
-  if (TOKEN) h['X-Internal-Token'] = TOKEN;
-  if (TOKEN && clientIp) h['X-Client-IP'] = clientIp;
+  if (token) h['X-Internal-Token'] = token;
+  if (token && clientIp) h['X-Client-IP'] = clientIp;
   return h;
 }
 
@@ -20,7 +33,7 @@ export function internalHeaders(clientIp) {
 export async function apiGet(path, { allow404 = false, throwOnError = false } = {}) {
   let res;
   try {
-    res = await fetch(`${BASE}/api/v1/public${path}`, { cache: 'no-store', headers: internalHeaders(), signal: AbortSignal.timeout(8000) });
+    res = await apiFetch(`/api/v1/public${path}`, { cache: 'no-store', headers: internalHeaders(), signal: AbortSignal.timeout(8000) });
   } catch (err) {
     if (throwOnError) throw new Error(`API ${path} không phản hồi: ${err.message}`);
     return null; // BE chưa sẵn sàng: trang vẫn hiển thị khung, không sập
@@ -32,8 +45,6 @@ export async function apiGet(path, { allow404 = false, throwOnError = false } = 
   }
   return res.json();
 }
-
-export const apiBase = BASE;
 
 /** Dữ liệu chung của site — gom về 1 lần gọi BE cho mỗi lượt render (metadata + trang dùng chung). */
 export const getSite = cache(async () => {

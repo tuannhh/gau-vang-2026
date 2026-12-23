@@ -140,6 +140,16 @@ Codex audit, Claude sửa. Có bộ test tự động đầu tiên (node:test + 
 - Sửa: đo thời gian CPU của tiến trình, giữ ngưỡng 0,5–2. Gài lại 2 kiểu lỗi cũ thì test vẫn đỏ.
 - Thư mục `test` không nằm trong image nên không cần deploy lại. Trước mỗi lần deploy phải xem CI của đúng commit trên `main`.
 
+## 23/12/2026 — Nhánh `Cloudflare`: chuyển sang Workers + D1 + R2
+- Yêu cầu của chủ dự án. Tách nhánh từ `main` (429366e); bản Cloud Run không đổi. Giao diện, API, CMS giữ nguyên.
+- MySQL → D1: khoá dòng/transaction thay bằng `guard` + `batch`. Các test chen ngang (Codex R2/R3) viết lại, dừng đúng khe giữa kiểm tra và ghi.
+- Cloud Storage → R2, sharp → Cloudflare Images + bộ lọc metadata riêng, Docker → wrangler. Next 16.5.1 → 16.5.3 (OpenNext yêu cầu).
+- Bỏ khỏi nhánh: Dockerfile, docker-compose.yml, script Cloud Run, `server.js`, `migrate.js`, test cạn pool MySQL (không còn pool).
+- Công cụ chuyển dữ liệu: thử với bản chép database trên máy (720 người, 7 bài, 19 file): khớp từng dòng; API công khai trả kết quả giống bản cũ.
+- Khác biệt đã biết: tên gõ bằng dấu tổ hợp rời nay tìm được (bản cũ bỏ sót); gõ "d" cũng ra "đ"; bài tối đa ~1,9 MB; ảnh JPEG cắt cụt bị từ chối (bản cũ cố cứu); `withPhoto` trong danh sách năm là số thay vì chữ.
+- Chưa làm: chưa chạy trên tài khoản Cloudflare thật (Images thật, giới hạn CPU, tốc độ từ Việt Nam cần đo khi có tài khoản).
+- Tồn từ bản cũ, chưa sửa: mỗi lượt xem làm `updated_at` của bài đổi theo.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

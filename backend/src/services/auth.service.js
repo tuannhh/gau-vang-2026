@@ -3,7 +3,6 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const config = require('../config');
 const users = require('../repositories/user.repo');
-const db = require('../repositories/db');
 const { unauthorized, conflict, badRequest, notFound } = require('../common/errors');
 
 /** Cost bcrypt dùng chung cho mọi mật khẩu (form, import Excel, đổi mật khẩu). */
@@ -11,7 +10,9 @@ const BCRYPT_COST = 12;
 const hashPassword = (plain) => bcrypt.hash(plain, BCRYPT_COST);
 
 // Hash giả dùng khi email không tồn tại — giữ thời gian phản hồi tương đương, tránh dò email.
-const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', BCRYPT_COST);
+// Viết sẵn (không phải mật khẩu của ai): Workers không cho tính toán nặng / tạo số ngẫu nhiên lúc khởi động.
+// Phải cùng cost với BCRYPT_COST (test/auth.test.js kiểm tra).
+const DUMMY_HASH = '$2b$12$KQSB7hiVlPEQosuGR6chu.yOUgMtlFtuWbnYyYdcYXRdVCpeiCuYG';
 
 function signToken(user) {
   return jwt.sign({ sub: user.id, role: user.role, tv: user.tokenVersion }, config.auth.jwtSecret, {
@@ -52,20 +53,15 @@ async function createUser({ email, password, displayName, role }) {
 }
 
 async function updateUser(actorId, id, { displayName, role, isActive, password }) {
-  const passwordHash = password ? await hashPassword(password) : null; // bcrypt chậm: tính trước, ngoài transaction
-  await db.withTransaction(async (tx) => {
-    // Khoá tập admin trước (cùng thứ tự id ở mọi lần gọi) rồi mới khoá dòng cần sửa: 2 admin hạ quyền nhau
-    // cùng lúc sẽ chạy lần lượt, lần sau thấy đúng số admin còn lại.
-    const adminIds = await users.lockActiveAdminIds(tx);
-    const current = await users.lockById(tx, id);
-    if (!current) throw notFound('Không tìm thấy người dùng');
-    // Không để hệ thống mất admin cuối cùng
-    const losingAdmin = current.role === 'admin' && current.isActive && (role !== 'admin' || !isActive);
-    if (losingAdmin && adminIds.length <= 1) throw badRequest('Phải còn ít nhất 1 quản trị viên đang hoạt động');
-    if (actorId === id && !isActive) throw badRequest('Không thể tự khoá tài khoản của mình');
-    await users.update(id, { displayName, role, isActive }, tx);
-    if (passwordHash) await users.setPassword(id, passwordHash, tx);
-  });
+  const passwordHash = password ? await hashPassword(password) : null; // bcrypt chậm: tính trước khi mở lô ghi
+  try {
+    await users.update(id, { displayName, role, isActive, passwordHash }, actorId);
+  } catch (err) {
+    if (err.guard === 'user_missing') throw notFound('Không tìm thấy người dùng');
+    if (err.guard === 'last_admin') throw badRequest('Phải còn ít nhất 1 quản trị viên đang hoạt động');
+    if (err.guard === 'self_lock') throw badRequest('Không thể tự khoá tài khoản của mình');
+    throw err;
+  }
   return users.findById(id);
 }
 

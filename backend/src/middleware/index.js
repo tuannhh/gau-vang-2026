@@ -2,7 +2,8 @@
 const crypto = require('crypto');
 const net = require('net');
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
-const { MysqlRateLimitStore } = require('../repositories/rate-limit.store');
+const { D1RateLimitStore } = require('../repositories/rate-limit.store');
+const platform = require('../platform');
 const config = require('../config');
 const log = require('../common/logger');
 const auth = require('../services/auth.service');
@@ -67,17 +68,19 @@ function auditTrail(entity) {
       if (res.statusCode >= 400 || res.locals.skipAudit) return;
       const action = { POST: 'create', PUT: 'update', PATCH: 'update', DELETE: 'delete' }[req.method] || req.method;
       const entityId = req.params.id || res.locals.createdId || null;
-      audit.write(req.user?.id, action, entity, entityId, req.ip).catch((e) => log.warn('audit lỗi', { error: e.message }));
+      platform.background(
+        audit.write(req.user?.id, action, entity, entityId, req.ip).catch((e) => log.warn('audit lỗi', { error: e.message })),
+      );
     });
     next();
   };
 }
 
-// Đăng nhập: bộ đếm trong MySQL, dùng chung giữa các instance (bộ nhớ riêng từng instance cho phép 10 lần × số instance)
+// Đăng nhập: bộ đếm trong D1, dùng chung giữa mọi tiến trình Worker (đếm riêng từng tiến trình thì cho phép 10 lần × số tiến trình)
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
-  store: new MysqlRateLimitStore({ prefix: 'login' }),
+  store: new D1RateLimitStore({ prefix: 'login' }),
   standardHeaders: 'draft-8',
   legacyHeaders: false,
   message: { error: { message: 'Đăng nhập sai quá nhiều lần, vui lòng thử lại sau 15 phút' } },
@@ -99,17 +102,24 @@ function forwardedClientIp(req) {
   return net.isIP(ip) ? ip : '';
 }
 
-const publicLimiter = rateLimit({
-  windowMs: 60 * 1000,
-  limit: 300,
-  standardHeaders: 'draft-8',
-  legacyHeaders: false,
-  // FE render trang (có mã nội bộ, không kèm IP khách): không tính, vì mọi khách xem đều chung IP máy chủ FE.
-  skip: (req) => isInternalCall(req) && !forwardedClientIp(req),
-  // Trình duyệt gọi qua proxy của FE: tính theo IP thật của từng người.
-  keyGenerator: (req) => ipKeyGenerator((isInternalCall(req) && forwardedClientIp(req)) || req.ip),
-  message: { error: { message: 'Quá nhiều yêu cầu, vui lòng thử lại sau' } },
-});
+/**
+ * API công khai: 300 lượt/phút mỗi người (binding Rate Limiting, khai trong wrangler.jsonc). Bộ đếm theo từng cụm máy chủ
+ * Cloudflare, xấp xỉ — đủ để chặn quét dữ liệu. Bộ đếm lỗi thì cho qua: không để website tối vì bộ phận phụ.
+ */
+async function publicLimiter(req, res, next) {
+  const internal = isInternalCall(req);
+  const clientIp = internal ? forwardedClientIp(req) : '';
+  // FE render trang (có mã nội bộ, không kèm IP khách): không tính, vì mọi khách xem đều chung máy chủ FE.
+  if (internal && !clientIp) return next();
+  try {
+    // Trình duyệt gọi qua proxy của FE: tính theo IP thật của từng người.
+    const { success } = await platform.env.PUBLIC_LIMITER.limit({ key: ipKeyGenerator(clientIp || req.ip || '0.0.0.0') });
+    if (!success) return res.status(429).set('Retry-After', '60').json({ error: { message: 'Quá nhiều yêu cầu, vui lòng thử lại sau' } });
+  } catch (e) {
+    log.warn('Bộ đếm giới hạn API công khai lỗi, cho qua', { error: e.message });
+  }
+  return next();
+}
 
 function notFoundHandler(req, res) {
   res.status(404).json({ error: { message: 'Không tìm thấy đường dẫn' } });
@@ -130,7 +140,7 @@ function errorHandler(err, req, res, next) {
   if (err instanceof AppError) {
     return res.status(err.status).json({ error: { message: err.message, ...(err.details ? { details: err.details } : {}) } });
   }
-  if (err.code === 'ER_DUP_ENTRY') return res.status(409).json({ error: { message: 'Dữ liệu bị trùng' } });
+  if (err.code === 'DUPLICATE') return res.status(409).json({ error: { message: 'Dữ liệu bị trùng' } });
   log.error('Lỗi không xử lý', { reqId: req.id, error: err.message, stack: config.isProd ? undefined : err.stack });
   res.status(500).json({ error: { message: 'Hệ thống đang gặp sự cố, vui lòng thử lại sau', reqId: req.id } });
 }

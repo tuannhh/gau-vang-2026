@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Giới hạn đăng nhập sai dùng chung giữa các instance (duyệt 9.2).
- * "Instance thứ 2" = nạp lại toàn bộ mã nguồn (bộ nhớ riêng, pool DB riêng) trên cùng DB test.
+ * "Instance thứ 2" = nạp lại toàn bộ mã nguồn (bộ nhớ riêng) trên cùng D1 test.
  */
 const h = require('./helpers/harness');
 const path = require('node:path');
@@ -13,7 +13,6 @@ let secondUrl;
 before(h.start);
 after(async () => {
   if (second) await new Promise((r) => second.server.close(r));
-  if (second) await second.db.close().catch(() => {});
   await h.stop();
 });
 
@@ -23,17 +22,16 @@ async function startSecondInstance() {
   const saved = {};
   for (const k of Object.keys(require.cache)) if (isSrc(k)) { saved[k] = require.cache[k]; delete require.cache[k]; }
   let app;
-  let db;
   try {
+    require('../src/platform').init({ env: h.env });
     // createApp nạp route/middleware bên trong hàm → phải gọi khi đang dùng bộ module mới
     app = require('../src/app').createApp();
-    db = require('../src/repositories/db');
   } finally {
     for (const k of Object.keys(require.cache)) if (isSrc(k)) delete require.cache[k];
     Object.assign(require.cache, saved); // trả lại module cũ cho instance 1
   }
   const server = await new Promise((r) => { const s = app.listen(0, '127.0.0.1', () => r(s)); });
-  second = { server, db };
+  second = { server };
   secondUrl = `http://127.0.0.1:${server.address().port}`;
 }
 
@@ -51,7 +49,7 @@ test('[BUG 9.2] sai 10 lần ở instance 1 → instance 2 cũng chặn (429)', 
 });
 
 test('hết cửa sổ 15 phút thì đếm lại từ đầu (cho đăng nhập lại)', async () => {
-  await h.sql("UPDATE rate_limits SET reset_at = NOW(3) - INTERVAL 1 SECOND WHERE k LIKE 'login:%'");
+  await h.sql("UPDATE rate_limits SET reset_at = unixepoch() * 1000 - 1000 WHERE k LIKE 'login:%'");
   assert.equal((await loginAt(h.baseUrl, 'flood@test.local')).status, 401);
   assert.equal((await h.sql("SELECT hits FROM rate_limits WHERE k LIKE 'login:%'"))[0].hits, 1);
 });

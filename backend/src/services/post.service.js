@@ -1,10 +1,10 @@
 'use strict';
-const db = require('../repositories/db');
 const posts = require('../repositories/post.repo');
 const categories = require('../repositories/category.repo');
 const mediaRepo = require('../repositories/media.repo');
 const mediaService = require('./media.service');
 const storage = require('../storage');
+const platform = require('../platform');
 const { cleanHtml, slugify, toEmbedUrl } = require('../common/text');
 const { paged, offsetOf } = require('../common/pagination');
 const { notFound, badRequest } = require('../common/errors');
@@ -46,6 +46,8 @@ async function uniqueSlug(base, exceptId) {
   return slug;
 }
 
+const MAX_CONTENT_BYTES = 1_900_000;
+
 async function normalizeInput(input, exceptId = 0, userId = null) {
   if (input.categoryId && !(await categories.findById(input.categoryId))) throw badRequest('Chuyên mục không tồn tại');
   for (const [key, label] of [['coverMediaId', 'Ảnh đầu bài'], ['thumbnailMediaId', 'Ảnh thumbnail']]) {
@@ -57,10 +59,12 @@ async function normalizeInput(input, exceptId = 0, userId = null) {
   const slug = input.slug ? await uniqueSlug(input.slug, exceptId) : await uniqueSlug(input.title, exceptId);
   let publishedAt = input.publishedAt ? new Date(input.publishedAt) : null;
   if (input.status === 'published' && !publishedAt) publishedAt = new Date();
-  // Cột DATETIME làm tròn mili-giây lên giây kế tiếp → bài vừa đăng có thể "ở tương lai" vài trăm ms.
+  // Lưu tròn giây như đồng hồ của D1 (db.NOW) → bài vừa đăng hiện ra ngay, không bị coi là "ở tương lai" vài trăm ms.
   if (publishedAt) publishedAt.setMilliseconds(0);
   // Lọc HTML rồi tải ảnh đang nằm ở trang ngoài về máy chủ (được nén như ảnh tải lên)
   const localized = await mediaService.localizeImages(cleanHtml(input.contentHtml), userId);
+  // D1 giới hạn 2.000.000 byte mỗi dòng (chữ có dấu tốn 2–3 byte) → báo rõ thay vì lỗi hệ thống
+  if (Buffer.byteLength(localized.html) > MAX_CONTENT_BYTES) throw badRequest('Nội dung bài quá dài. Hãy tách thành nhiều bài.');
   return { ...input, slug, contentHtml: localized.html, publishedAt, imageReport: { localized: localized.done, failed: localized.failed } };
 }
 
@@ -74,28 +78,17 @@ async function checkAttachments(ids = []) {
 // Key file trong kho (storage/index.js buildKey): uploads/YYYY/MM/<32 hex>.<đuôi>
 const MEDIA_KEY_RE = /uploads\/\d{4}\/\d{2}\/[0-9a-f]{32}\.[a-z0-9]{2,5}/g;
 
-/**
- * Câu đầu tiên của transaction lưu bài: khoá chia sẻ mọi file bài dùng (ảnh bìa, thumbnail, đính kèm, ảnh trong
- * nội dung) rồi kiểm tra lại chúng còn tồn tại. Xoá file chạy cùng lúc phải chờ (→ 409), hoặc đã xoá xong (→ 400 ở đây).
- * Key đã có sẵn trong nội dung HIỆN HÀNH của bài mà không còn bản ghi (ảnh vỡ từ trước) thì cho qua để vẫn sửa được bài.
- * Nội dung hiện hành phải đọc trong chính transaction này (khoá dòng bài): nội dung đọc từ trước có thể đã cũ —
- * người khác vừa gỡ ảnh X khỏi bài rồi xoá X, dùng bản cũ sẽ ghi lại URL ảnh đã mất.
- */
-async function lockReferencedMedia(tx, data, attachmentIds, postId = 0) {
-  const ids = [...new Set([data.coverMediaId, data.thumbnailMediaId, ...attachmentIds].filter(Boolean))];
-  const keys = [...new Set(String(data.contentHtml || '').match(MEDIA_KEY_RE) || [])];
-  const rows = await mediaRepo.lockForUse(tx, ids, keys);
-  const haveIds = new Set(rows.map((r) => r.id));
-  const haveKeys = new Set(rows.map((r) => r.storageKey));
-  if (ids.some((i) => !haveIds.has(i))) throw badRequest('Ảnh đầu bài, thumbnail hoặc file đính kèm vừa bị xoá khỏi thư viện. Hãy chọn lại rồi lưu.');
-  let currentHtml = '';
-  if (postId) {
-    const current = await posts.lockContent(tx, postId);
-    if (!current) throw notFound('Không tìm thấy bài viết');
-    currentHtml = String(current.contentHtml || '');
-  }
-  if (keys.some((k) => !haveKeys.has(k) && !currentHtml.includes(k))) {
-    throw badRequest('Có ảnh trong nội dung vừa bị xoá khỏi thư viện. Hãy chèn lại ảnh rồi lưu.');
+/** Lưu bài + đính kèm + tin liên quan (cùng ghi hoặc không ghi gì); file bài dùng được kiểm tra lại ngay lúc ghi. */
+async function savePost(id, data, attachmentIds, relatedIds) {
+  const mediaIds = [...new Set([data.coverMediaId, data.thumbnailMediaId, ...attachmentIds].filter(Boolean))];
+  const mediaKeys = [...new Set(String(data.contentHtml || '').match(MEDIA_KEY_RE) || [])];
+  try {
+    return await posts.save(id, data, { attachmentIds, relatedIds, mediaIds, mediaKeys });
+  } catch (err) {
+    if (err.guard === 'media_missing') throw badRequest('Ảnh đầu bài, thumbnail hoặc file đính kèm vừa bị xoá khỏi thư viện. Hãy chọn lại rồi lưu.');
+    if (err.guard === 'post_missing') throw notFound('Không tìm thấy bài viết');
+    if (err.guard === 'media_key_missing') throw badRequest('Có ảnh trong nội dung vừa bị xoá khỏi thư viện. Hãy chèn lại ảnh rồi lưu.');
+    throw err;
   }
 }
 
@@ -172,14 +165,7 @@ module.exports = {
     const related = await checkRelated(0, input.relatedIds);
     const attachments = await checkAttachments(input.attachmentIds);
     const data = await normalizeInput(input, 0, userId);
-    // Bài + đính kèm + tin liên quan: cùng commit hoặc cùng rollback
-    const id = await db.withTransaction(async (tx) => {
-      await lockReferencedMedia(tx, data, attachments);
-      const newId = await posts.create({ ...data, authorId: userId }, tx);
-      await posts.replaceAttachments(tx, newId, attachments);
-      await posts.replaceRelated(tx, newId, related);
-      return newId;
-    });
+    const id = await savePost(0, { ...data, authorId: userId }, attachments, related);
     return { ...(await detail(id)), imageReport: data.imageReport };
   },
   async update(id, input, userId = null) {
@@ -187,12 +173,7 @@ module.exports = {
     const related = await checkRelated(id, input.relatedIds);
     const attachments = await checkAttachments(input.attachmentIds);
     const data = await normalizeInput(input, id, userId);
-    await db.withTransaction(async (tx) => {
-      await lockReferencedMedia(tx, data, attachments, id);
-      await posts.update(id, data, tx);
-      await posts.replaceAttachments(tx, id, attachments);
-      await posts.replaceRelated(tx, id, related);
-    });
+    await savePost(id, data, attachments, related);
     return { ...(await detail(id)), imageReport: data.imageReport };
   },
   async remove(id) {
@@ -215,7 +196,7 @@ module.exports = {
   async publicDetail(slug) {
     const p = await posts.findPublicBySlug(slug);
     if (!p) throw notFound('Không tìm thấy bài viết');
-    posts.incrementView(p.id).catch(() => {});
+    platform.background(posts.incrementView(p.id).catch(() => {}));
     const files = await posts.attachments(p.id);
     // "Đọc tiếp": ưu tiên tin người đăng chọn; bài chưa chọn thì lấy tin mới nhất cùng chuyên mục
     const picked = await posts.relatedPublic(p.id);

@@ -1,12 +1,12 @@
 // Proxy CHỈ ĐỌC từ trình duyệt -> BE (để component phía client không cần biết URL nội bộ BE).
 // Chỉ cho các đường dẫn public đã liệt kê, chỉ phương thức GET.
 import { isIP } from 'node:net';
-import { apiBase, internalHeaders } from '@/lib/api';
+import { apiFetch, internalHeaders } from '@/lib/api';
 
-// IP khách: Cloud Run nối IP thật vào CUỐI X-Forwarded-For (các phần đầu do khách tự gửi, không tin được).
+// IP khách do Cloudflare xác nhận; khách tự gửi header này thì Cloudflare ghi đè.
 function clientIp(req) {
-  const last = (req.headers.get('x-forwarded-for') || '').split(',').pop().trim();
-  return isIP(last) ? last : '';
+  const ip = (req.headers.get('cf-connecting-ip') || '').trim();
+  return isIP(ip) ? ip : '';
 }
 
 const ALLOWED = /^(laureates(\/names)?|gallery|posts)$/;
@@ -17,7 +17,7 @@ export async function GET(req, { params }) {
   if (!ALLOWED.test(p)) return Response.json({ error: { message: 'Không hỗ trợ' } }, { status: 404 });
   const search = new URL(req.url).search;
   try {
-    const res = await fetch(`${apiBase}/api/v1/public/${p}${search}`, {
+    const res = await apiFetch(`/api/v1/public/${p}${search}`, {
       cache: 'no-store',
       // Luôn kèm IP (kể cả rỗng thì BE dùng IP máy chủ FE) để lượt gọi từ trình duyệt vẫn bị giới hạn
       headers: internalHeaders(clientIp(req) || '0.0.0.0'),

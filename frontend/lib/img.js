@@ -1,11 +1,12 @@
-// Ảnh tải lên (Cloud Storage) đi qua bộ tối ưu ảnh của Next (/_next/image, dùng sharp): trả đúng bề rộng cần hiển thị,
+// Ảnh tải lên (R2) đi qua bộ tối ưu ảnh (/_next/image, dịch vụ Cloudflare Images): trả đúng bề rộng cần hiển thị,
 // định dạng WebP, chất lượng 75 → nhẹ hơn nhiều so với ảnh gốc mà vẫn nét. Ảnh ở máy chủ khác (YouTube…) giữ nguyên.
 // Bề rộng phải nằm trong deviceSizes/imageSizes mặc định của Next.
-const OPT_HOSTS = new Set(['storage.googleapis.com']);
+import { MEDIA_BASE_URL } from './media-base.mjs';
+
 const QUALITY = 75;
 
 export function canOptimize(url) {
-  try { return OPT_HOSTS.has(new URL(url).hostname); } catch { return false; }
+  return String(url).startsWith(`${MEDIA_BASE_URL}/`);
 }
 
 /** Link ảnh đã nén ở bề rộng w (không phóng to quá ảnh gốc nếu biết bề rộng gốc). */

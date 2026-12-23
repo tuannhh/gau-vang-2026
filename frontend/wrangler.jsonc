@@ -1,0 +1,16 @@
+{
+  // Website (Next.js qua OpenNext) trên Cloudflare Workers. Hướng dẫn: ../memory-bank/07-deployment-infrastructure.md
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gau-vang-web",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "images": { "binding": "IMAGES" },
+  "services": [
+    { "binding": "WORKER_SELF_REFERENCE", "service": "gau-vang-web" },
+    { "binding": "API", "service": "gau-vang-api" } // phải deploy backend trước
+  ],
+  // Mã dùng chung với backend: `npx wrangler secret put INTERNAL_API_TOKEN`. Địa chỉ web/ảnh: .env.production
+  "observability": { "enabled": true }
+}

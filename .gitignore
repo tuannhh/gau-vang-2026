@@ -9,3 +9,12 @@ _source/
 
 # Google Drive tự sinh trong mọi thư mục được đồng bộ
 desktop.ini
+
+# Cloudflare
+.dev.vars
+.wrangler/
+.assets/
+.open-next/
+.env*.local
+.wrangler-remote-*.json
+.env.tools

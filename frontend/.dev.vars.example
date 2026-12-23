@@ -1,0 +1,3 @@
+# Chép thành .dev.vars để chạy thử trên máy. KHÔNG commit file .dev.vars.
+# Cùng giá trị với backend/.dev.vars
+INTERNAL_API_TOKEN=

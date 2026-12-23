@@ -1,7 +1,6 @@
 'use strict';
 /** API quản trị CMS — mọi route yêu cầu đăng nhập + header CSRF; quyền theo vai trò (admin/editor). */
 const express = require('express');
-const multer = require('multer');
 const config = require('../config');
 const posts = require('../services/post.service');
 const catalog = require('../services/catalog.service');
@@ -19,14 +18,10 @@ const { userCreate, userUpdate } = require('../validators/user');
 const { parse, z, id, optionalId, pageQuery, bool } = require('../common/validate');
 const { badRequest } = require('../common/errors');
 const { concurrencyLimit } = require('../common/concurrency');
+const { mediaUpload, xlsxUpload } = require('../middleware/upload');
 
 const router = express.Router();
 router.use(requireAuth, requireCsrfHeader);
-
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: { fileSize: config.storage.maxUploadMb * 1024 * 1024, files: 10 },
-});
 
 // Upload và nhập Drive nén ảnh trong RAM: giới hạn số request chạy cùng lúc (xem common/concurrency.js)
 const heavyMedia = concurrencyLimit({
@@ -104,9 +99,9 @@ router.get('/media', async (req, res) => {
   const q = parse(pageQuery.extend({ q: text(100).optional(), type: z.enum(['image', 'file']).optional(), limit: z.coerce.number().int().min(1).max(100).default(30) }), req.query);
   res.json(await mediaSvc.list(q));
 });
-router.post('/media', heavyMedia, upload.array('files', 10), async (req, res) => {
+router.post('/media', heavyMedia, mediaUpload, async (req, res) => {
   if (!req.files?.length) throw badRequest('Chưa chọn file');
-  res.status(201).json({ data: await mediaSvc.uploadMany(req.files, req.user.id) });
+  res.status(201).json({ data: await mediaSvc.publishUploads(req.files.map((f) => f.record)) });
 });
 router.post('/media/import-drive', heavyMedia, async (req, res) => {
   const { url } = parse(z.object({ url: text(500).min(10, 'Cần dán link Google Drive') }), req.body);
@@ -222,7 +217,6 @@ router.use('/users', requireRole('admin'), auditTrail('user'));
 router.get('/users', async (req, res) => res.json({ data: await users.list() }));
 router.post('/users', async (req, res) => created(res, await auth.createUser(parse(userCreate, req.body))));
 // Import danh sách tài khoản từ Excel: tải file mẫu → xem trước (không ghi) → tạo
-const xlsxUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 const importFile = (req) => {
   if (!req.file) throw badRequest('Chưa chọn file Excel');
@@ -233,11 +227,11 @@ router.get('/users/import-template', (req, res) => {
   res.set({ 'Content-Type': XLSX_MIME, 'Content-Disposition': 'attachment; filename="mau-import-tai-khoan.xlsx"', 'Cache-Control': 'no-store' });
   res.send(userImport.template());
 });
-router.post('/users/import/preview', xlsxUpload.single('file'), async (req, res) => {
+router.post('/users/import/preview', xlsxUpload, async (req, res) => {
   res.locals.skipAudit = true; // chỉ kiểm tra, không thay đổi dữ liệu
   res.json({ data: await userImport.preview(importFile(req)) });
 });
-router.post('/users/import', xlsxUpload.single('file'), async (req, res) => {
+router.post('/users/import', xlsxUpload, async (req, res) => {
   res.json({ data: await userImport.run(importFile(req)) });
 });
 router.put('/users/:id', async (req, res) => res.json({ data: await auth.updateUser(req.user.id, idParam(req), parse(userUpdate, req.body)) }));

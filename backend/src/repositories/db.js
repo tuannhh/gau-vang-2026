@@ -1,101 +1,85 @@
 'use strict';
-const mysql = require('mysql2/promise');
-const config = require('../config');
-const log = require('../common/logger');
-const { AppError } = require('../common/errors');
+/**
+ * Tầng truy cập D1 (SQLite của Cloudflare).
+ *
+ * D1 không có transaction tương tác (BEGIN … đọc … ghi … COMMIT) và không có khoá dòng như MySQL. Thay vào đó:
+ *  - Nhiều câu ghi phải cùng thành công → batch([...]): chạy lần lượt trong 1 transaction, 1 câu lỗi thì huỷ cả lô.
+ *  - Điều kiện phải còn đúng tại thời điểm ghi (file chưa bị xoá, còn ít nhất 1 admin…) → đặt guard(...) ở đầu lô.
+ *    D1 chạy tuần tự từng lô nên không thao tác nào chen được vào giữa guard và câu ghi.
+ */
+const platform = require('../platform');
 
-let pool;
+/** Thời điểm hiện tại theo đồng hồ D1, cùng định dạng với các cột thời gian. */
+const NOW = "strftime('%Y-%m-%dT%H:%M:%S.000Z','now')";
 
-function getPool() {
-  if (!pool) {
-    pool = mysql.createPool({
-      host: config.db.socketPath ? undefined : config.db.host,
-      port: config.db.socketPath ? undefined : config.db.port,
-      socketPath: config.db.socketPath || undefined,
-      user: config.db.user,
-      password: config.db.password,
-      database: config.db.database,
-      connectionLimit: config.db.connectionLimit,
-      waitForConnections: true,
-      queueLimit: 100,
-      charset: 'utf8mb4',
-      timezone: 'Z',
-      dateStrings: false,
-      connectTimeout: 10000,
-      namedPlaceholders: false,
-      multipleStatements: false,
-    });
+class GuardError extends Error {
+  constructor(guard) {
+    super(`Điều kiện ghi không còn đúng: ${guard}`);
+    this.guard = guard;
   }
-  return pool;
 }
 
-/** Chỉ dùng câu lệnh tham số hoá (?) — không bao giờ nối chuỗi giá trị người dùng vào SQL. */
+/** D1 chỉ nhận chữ, số, null: ngày → ISO, bật/tắt → 1/0. */
+function toParam(v) {
+  if (v === undefined) return null;
+  if (v instanceof Date) return v.toISOString();
+  if (typeof v === 'boolean') return v ? 1 : 0;
+  return v;
+}
+
+/** Chuyển lỗi D1 thành lỗi mà tầng trên hiểu được. */
+function translate(err) {
+  const msg = String(err?.message || err);
+  if (/UNIQUE constraint failed/i.test(msg)) return Object.assign(new Error(msg), { code: 'DUPLICATE' });
+  const g = msg.match(/CHECK constraint failed: (\w+)/i);
+  if (g && GUARDS.has(g[1])) return new GuardError(g[1]);
+  return err;
+}
+
+const GUARDS = new Set([
+  'media_missing', 'media_key_missing', 'media_in_use', 'post_missing',
+  'category_missing', 'category_slug_taken', 'category_parent_missing', 'category_parent_nested', 'category_has_children',
+  'user_missing', 'last_admin', 'self_lock',
+]);
+
+/** Câu lệnh tham số hoá (?) — không bao giờ nối chuỗi giá trị người dùng vào SQL. */
+const stmt = (sql, params = []) => ({ sql, params });
+
+/** Chốt điều kiện: `condition` (biểu thức SQL) sai → cả lô bị huỷ, batch() ném GuardError với mã `code`. */
+function guard(code, condition, params = []) {
+  if (!GUARDS.has(code)) throw new Error(`Mã guard chưa khai báo: ${code}`);
+  return stmt(`INSERT INTO tx_guards (code) SELECT '${code}' WHERE NOT (${condition})`, params);
+}
+
+const prepare = ({ sql, params }) => platform.env.DB.prepare(sql).bind(...params.map(toParam));
+
+/** Kết quả: mảng dòng (SELECT / RETURNING), kèm insertId và affectedRows cho câu ghi. */
+function unwrap(result) {
+  const rows = result.results || [];
+  rows.insertId = result.meta?.last_row_id;
+  rows.affectedRows = result.meta?.changes;
+  return rows;
+}
+
 async function query(sql, params = []) {
-  const [rows] = await getPool().execute(sql, params);
-  return rows;
-}
-
-/** Dùng query (không prepared) cho câu có LIMIT/OFFSET đã ép kiểu số nguyên phía server. */
-async function queryRaw(sql, params = []) {
-  const [rows] = await getPool().query(sql, params);
-  return rows;
+  try {
+    return unwrap(await prepare({ sql, params }).all());
+  } catch (err) {
+    throw translate(err);
+  }
 }
 
 async function one(sql, params = []) {
-  const rows = await query(sql, params);
-  return rows[0] || null;
+  return (await query(sql, params))[0] || null;
 }
 
-/** Chạy fn(tx) trong transaction trên kết nối conn đã lấy sẵn; lỗi => rollback toàn bộ. */
-async function runTransaction(conn, fn) {
-  await conn.beginTransaction();
+/** Chạy nhiều câu trong 1 transaction: tất cả cùng ghi hoặc không câu nào được ghi. */
+async function batch(statements) {
+  if (!statements.length) return [];
   try {
-    const tx = {
-      query: async (sql, params = []) => (await conn.execute(sql, params))[0],
-    };
-    const result = await fn(tx);
-    await conn.commit();
-    return result;
+    return (await platform.env.DB.batch(statements.map(prepare))).map(unwrap);
   } catch (err) {
-    // Giữ lỗi gốc; lỗi rollback chỉ ghi log (kết nối hỏng thì MySQL tự huỷ transaction)
-    await conn.rollback().catch((e) => log.warn('Rollback lỗi', { error: e.message }));
-    throw err;
-  }
-}
-
-/** Chạy callback trong transaction; lỗi => rollback toàn bộ. */
-async function withTransaction(fn) {
-  const conn = await getPool().getConnection();
-  try {
-    return await runTransaction(conn, fn);
-  } finally {
-    conn.release();
-  }
-}
-
-/**
- * Giữ khoá tên (GET_LOCK) rồi chạy transaction fn(tx) trên CÙNG 1 kết nối; khoá nhả sau commit/rollback.
- * Dùng để tuần tự hoá thao tác không có sẵn dòng nào để khoá (cấp số thứ tự, sửa cấu trúc cây).
- * Không được giữ khoá trên 1 kết nối rồi xin thêm kết nối khác: N request giữ đủ N kết nối của pool sẽ chờ nhau mãi.
- */
-async function withLockedTransaction(name, fn, timeoutSec = 10) {
-  const conn = await getPool().getConnection();
-  let locked = false;
-  let healthy = true;
-  try {
-    const [[{ ok }]] = await conn.query('SELECT GET_LOCK(?, ?) AS ok', [name, timeoutSec]);
-    if (ok !== 1) throw new AppError(503, 'Hệ thống đang bận xử lý thao tác khác, vui lòng thử lại');
-    locked = true;
-    return await runTransaction(conn, fn);
-  } finally {
-    if (locked) {
-      await conn.query('SELECT RELEASE_LOCK(?)', [name]).catch((e) => {
-        healthy = false;
-        log.warn('Không nhả được khoá tên', { name, error: e.message });
-      });
-    }
-    // Không trả về pool 1 kết nối có thể vẫn giữ khoá: huỷ nó để MySQL tự nhả khoá theo phiên
-    if (healthy) conn.release(); else conn.destroy();
+    throw translate(err);
   }
 }
 
@@ -103,9 +87,4 @@ async function ping() {
   await query('SELECT 1');
 }
 
-async function close() {
-  if (pool) await pool.end();
-  pool = undefined;
-}
-
-module.exports = { getPool, query, queryRaw, one, withTransaction, withLockedTransaction, ping, close };
+module.exports = { NOW, GuardError, stmt, guard, query, one, batch, ping };

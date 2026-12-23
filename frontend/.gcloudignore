@@ -1,5 +1,0 @@
-# Cloud Build: bỏ các thư mục nặng/sinh ra lúc chạy, giống .dockerignore
-node_modules
-.next
-npm-debug.log*
-.env*

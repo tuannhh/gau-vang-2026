@@ -1,6 +1,13 @@
 # 03. Cơ sở dữ liệu
 
-Migration: `backend/migrations/*.sql`, chạy bởi `scripts/migrate.js` (khoá `GET_LOCK` để nhiều instance khởi động cùng lúc không đụng nhau; bảng `schema_migrations` ghi file đã chạy). Container BE chạy migrate trước khi start.
+D1 (SQLite). Lược đồ: `backend/d1-migrations/*.sql`, chạy bằng `npm run migrate` (trên máy) / `npm run migrate:remote` (Cloudflare). wrangler ghi file đã chạy vào bảng `d1_migrations`.
+`0001_init.sql` gộp 8 migration MySQL cũ. `backend/migrations/` (MySQL) giữ nguyên để đối chiếu và để test công cụ chuyển dữ liệu — không chạy trên Cloudflare. Các mục "Migration 00x" bên dưới là lịch sử của bản MySQL.
+
+## Khác MySQL
+- **Ngày giờ** là chữ ISO UTC `2026-12-23T03:00:00.000Z`. `updated_at` do câu UPDATE của app đặt (`db.NOW`); SQLite không tự cập nhật.
+- **Tìm không dấu**: cột `search_text` (posts, media, laureates) = `searchKey(...)`, app tự ghi mỗi lần thêm/sửa. Ghi thẳng SQL mà quên cột này thì tìm không ra.
+- **Không có khoá dòng/transaction tương tác**: xem mục "Ghi có điều kiện" ở `11-coding-rules.md`. Bảng `tx_guards` phục vụ việc đó và luôn rỗng.
+- **Giới hạn D1**: 100 tham số mỗi câu (danh sách truyền qua `json_each(?)`), 2.000.000 byte mỗi dòng (nội dung bài tối đa ~1,9 MB, CMS báo lỗi rõ), mẫu LIKE 50 byte (dùng `instr`).
 
 | Bảng | Vai trò | Ghi chú |
 |---|---|---|
@@ -15,15 +22,15 @@ Migration: `backend/migrations/*.sql`, chạy bởi `scripts/migrate.js` (khoá 
 | site_settings | Cấu hình dạng key-value | Chỉ nhận key trong `SETTING_DEFAULTS` (catalog.service.js) |
 | audit_logs | Nhật ký thao tác ghi | user, action, entity, ip |
 
-Mọi thời gian lưu UTC (`timezone: 'Z'` trong pool). FE hiển thị theo Asia/Ho_Chi_Minh.
+Mọi thời gian lưu UTC. FE hiển thị theo Asia/Ho_Chi_Minh.
 
 ## Bảng thêm ở migration 002
 - `event_locations`: lễ trao giải theo từng địa điểm (name, venue = nơi tổ chức, `address` = địa chỉ (migration 003), `event_at` DATETIME **UTC**, `banner_media_id` → media, sort_order, is_visible). Bảng rỗng thì seed 1 dòng Hà Nội 2027-01-14 11:00 UTC (18:00 giờ VN; giờ là giả định). Migration 003 điền Hà Nội: Nhà hát Quân đội – 130 đường Hồ Tùng Mậu, Phú Diễn, Hà Nội (chỉ khi còn trống).
 - `performances`: video văn nghệ (title, video_url, provider youtube/vimeo, video_id, `thumbnail_media_id` → media, provider_thumb_url, year, sort_order, is_visible).
-- `media.usage()` tính cả 2 khoá ngoại trên để chặn xoá file đang dùng.
+- `media.removeIfUnused()` tính cả 2 khoá ngoại trên để chặn xoá file đang dùng.
 
 ## Seed (`npm run seed`, idempotent)
-`docker compose --profile tools run --rm seed`: tạo admin từ `ADMIN_EMAIL/ADMIN_PASSWORD`, 11 giải kèm icon, 720 người đạt giải, 4 chuyên mục, 7 bài mẫu, 7 ảnh thư viện (chú thích "ảnh minh hoạ"). Bài và ảnh mẫu là ảnh AI — cần thay bằng ảnh thật.
+Chạy trong `backend/`, cấu hình ở `.env.tools`: tạo admin từ `ADMIN_EMAIL/ADMIN_PASSWORD`, 11 giải kèm icon, 720 người đạt giải, 4 chuyên mục, 7 bài mẫu, 7 ảnh thư viện (chú thích "ảnh minh hoạ"). Bài và ảnh mẫu là ảnh AI — cần thay bằng ảnh thật.
 
 Không nhập mã nhân viên và cờ "đã nghỉ việc" từ file Excel (dữ liệu nhân sự, không cần cho trang công khai).
 
@@ -38,4 +45,4 @@ Không nhập mã nhân viên và cờ "đã nghỉ việc" từ file Excel (d�
 ## Migration 007
 | Bảng | Mục đích | Ghi chú |
 |---|---|---|
-| rate_limits | Bộ đếm giới hạn tần suất dùng chung giữa các instance (đăng nhập sai) | `k` = `login:<ip>`, `hits`, `reset_at` (DATETIME(3), giờ DB); dòng hết hạn hơn 1 ngày tự dọn dần. `CREATE TABLE IF NOT EXISTS` nên chạy lại an toàn |
+| rate_limits | Bộ đếm giới hạn tần suất dùng chung giữa các instance (đăng nhập sai) | `k` = `login:<ip>`, `hits`, `reset_at` (mili-giây Unix); dòng hết hạn hơn 1 ngày tự dọn dần. `CREATE TABLE IF NOT EXISTS` nên chạy lại an toàn |

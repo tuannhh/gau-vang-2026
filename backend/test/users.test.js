@@ -59,7 +59,7 @@ test('hạ quyền khi chỉ còn 1 admin bị chặn', async () => {
     assert.equal(r.status, 400);
     assert.equal(await activeAdmins(), 1);
   } finally {
-    await h.sql('UPDATE users SET is_active=1, role="admin" WHERE id IN (?,?)', [A.id, B.id]);
+    await h.sql("UPDATE users SET is_active=1, role='admin' WHERE id IN (?,?)", [A.id, B.id]);
   }
 });
 
@@ -91,12 +91,29 @@ test('[BUG P1-1] hai admin hạ quyền nhau cùng lúc vẫn phải còn ít nh
   }
 });
 
+test('[BUG P1-1] A hạ quyền B chen vào đúng lúc B sắp hạ quyền A: lệnh sau bị từ chối 400 ngay tại bước ghi', async () => {
+  await h.sql("UPDATE users SET role='editor' WHERE role='admin' AND id NOT IN (?,?)", [A.id, B.id]);
+  const fresh = async (u) => ({ cookie: h.cookieFor((await h.sql('SELECT id, role, token_version AS tokenVersion FROM users WHERE id=?', [u.id]))[0]) });
+  const [ca, cb] = [await fresh(A), await fresh(B)];
+  const hold = h.holdBatch(h.hasParam('A bị hạ'));
+  try {
+    const second = put(cb, A, { displayName: 'A bị hạ', role: 'editor', isActive: true });
+    await hold.reached; // đã qua kiểm tra quyền khi vẫn còn 2 admin
+    assert.equal((await put(ca, B, { displayName: 'B', role: 'editor', isActive: true })).status, 200);
+    hold.release();
+    assert.equal((await second).status, 400);
+    assert.equal(await activeAdmins(), 1);
+  } finally {
+    hold.restore();
+    await h.sql("UPDATE users SET role='admin', is_active=1 WHERE id IN (?,?)", [A.id, B.id]);
+  }
+});
+
 test('[BUG P1-1] đổi hồ sơ + mật khẩu là một thao tác: mật khẩu lỗi thì hồ sơ không đổi', async () => {
   const u = await h.createUser({ email: 'atomic@test.local', displayName: 'Tên cũ' });
   // Tiêm lỗi ở bước ghi mật khẩu bằng trigger chỉ có trong DB test
-  await h.sql(`CREATE TRIGGER t_fail_pw BEFORE UPDATE ON users FOR EACH ROW
-    BEGIN IF NEW.password_hash <> OLD.password_hash AND OLD.email = 'atomic@test.local' THEN
-      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'injected'; END IF; END`);
+  await h.sql(`CREATE TRIGGER t_fail_pw BEFORE UPDATE ON users WHEN NEW.password_hash <> OLD.password_hash AND OLD.email = 'atomic@test.local'
+    BEGIN SELECT RAISE(ABORT, 'injected'); END`);
   try {
     const r = await put(A, u, { displayName: 'Tên mới', role: 'editor', isActive: true, password: 'Brand-new-pass-1' });
     assert.equal(r.status, 500);

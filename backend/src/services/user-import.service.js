@@ -132,7 +132,7 @@ async function run(buffer) {
       r.status = 'created';
       r.message = 'Đã tạo';
     } catch (e) {
-      if (e.code === 'ER_DUP_ENTRY') { r.status = 'exists'; r.message = 'Email đã có tài khoản — bỏ qua'; continue; }
+      if (e.code === 'DUPLICATE') { r.status = 'exists'; r.message = 'Email đã có tài khoản — bỏ qua'; continue; }
       log.warn('import tài khoản lỗi', { row: r.row, error: e.message });
       r.status = 'error';
       r.message = 'Lỗi khi tạo tài khoản';

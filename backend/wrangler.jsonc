@@ -1,0 +1,32 @@
+{
+  // API + CMS trên Cloudflare Workers. Hướng dẫn: ../memory-bank/07-deployment-infrastructure.md
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gau-vang-api",
+  "main": "src/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  // Cần gói Workers Paid: băm mật khẩu (bcrypt) tốn ~0,3 giây CPU mỗi lần đăng nhập, gói Free chỉ cho 10 mili-giây.
+  // 5 phút: đủ cho nhập 200 tài khoản từ Excel trong 1 lần.
+  "limits": { "cpu_ms": 300000 },
+
+  "build": { "command": "node scripts/build-assets.js", "watch_dir": "admin" },
+  "assets": { "directory": ".assets", "binding": "ASSETS" },
+
+  "d1_databases": [
+    // Sau khi chạy `npx wrangler d1 create gau-vang`, thêm dòng "database_id": "…" mà lệnh in ra vào đây.
+    { "binding": "DB", "database_name": "gau-vang", "migrations_dir": "d1-migrations" }
+  ],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "gau-vang-media" }],
+  "images": { "binding": "IMAGES" },
+  "ratelimits": [{ "name": "PUBLIC_LIMITER", "namespace_id": "2026", "simple": { "limit": 300, "period": 60 } }],
+
+  // Biến nhạy cảm KHÔNG để ở đây: `npx wrangler secret put JWT_SECRET` (và INTERNAL_API_TOKEN, GOOGLE_API_KEY)
+  "vars": {
+    "NODE_ENV": "production",
+    "PUBLIC_BASE_URL": "https://gau-vang-api.TEN-TAI-KHOAN.workers.dev",
+    "CORS_ORIGINS": "https://gau-vang-web.TEN-TAI-KHOAN.workers.dev",
+    "MEDIA_PUBLIC_BASE_URL": ""
+  },
+  "observability": { "enabled": true }
+}

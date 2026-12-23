@@ -21,7 +21,7 @@ const locations = {
   },
   update: (id, l) =>
     db.query(
-      'UPDATE event_locations SET name=?, venue=?, address=?, event_at=?, banner_media_id=?, sort_order=?, is_visible=? WHERE id=?',
+      `UPDATE event_locations SET name=?, venue=?, address=?, event_at=?, banner_media_id=?, sort_order=?, is_visible=?, updated_at=${db.NOW} WHERE id=?`,
       [l.name, l.venue ?? null, l.address ?? null, l.eventAt, l.bannerMediaId ?? null, l.sortOrder, l.isVisible ? 1 : 0, id],
     ),
   remove: (id) => db.query('DELETE FROM event_locations WHERE id = ?', [id]),
@@ -48,8 +48,8 @@ const performances = {
   },
   update: (id, p) =>
     db.query(
-      `UPDATE performances SET title=?, video_url=?, provider=?, video_id=?, thumbnail_media_id=?, provider_thumb_url=?, year=?, sort_order=?, is_visible=?
-       WHERE id=?`,
+      `UPDATE performances SET title=?, video_url=?, provider=?, video_id=?, thumbnail_media_id=?, provider_thumb_url=?, year=?, sort_order=?, is_visible=?,
+       updated_at=${db.NOW} WHERE id=?`,
       [p.title, p.videoUrl, p.provider, p.videoId, p.thumbnailMediaId ?? null, p.providerThumbUrl ?? null, p.year ?? null, p.sortOrder, p.isVisible ? 1 : 0, id],
     ),
   remove: (id) => db.query('DELETE FROM performances WHERE id = ?', [id]),

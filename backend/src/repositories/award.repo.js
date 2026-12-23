@@ -16,7 +16,7 @@ module.exports = {
     return r.insertId;
   },
   update: (id, a) =>
-    db.query('UPDATE awards SET name=?, slug=?, description=?, icon_media_id=?, sort_order=? WHERE id=?', [a.name, a.slug, a.description ?? null, a.iconMediaId ?? null, a.sortOrder, id]),
+    db.query(`UPDATE awards SET name=?, slug=?, description=?, icon_media_id=?, sort_order=?, updated_at=${db.NOW} WHERE id=?`, [a.name, a.slug, a.description ?? null, a.iconMediaId ?? null, a.sortOrder, id]),
   remove: (id) => db.query('DELETE FROM awards WHERE id = ?', [id]),
   countLaureates: async (id) => (await db.one('SELECT COUNT(*) AS n FROM laureates WHERE award_id = ?', [id])).n,
 };

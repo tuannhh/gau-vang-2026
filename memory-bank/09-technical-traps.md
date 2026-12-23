@@ -1,5 +1,19 @@
 # 09. Bẫy kỹ thuật đã gặp
 
+## Cloudflare (nhánh này)
+| Hiện tượng | Nguyên nhân | Cách xử lý |
+|---|---|---|
+| Lỗi "Cannot perform I/O on behalf of a different request" hoặc request treo | Trên Workers, request này không được đánh thức request khác (Promise dùng chung, hàng đợi gọi nhau) | Request đang chờ tự hỏi lại theo giờ của mình (`common/concurrency.js`) |
+| Worker không khởi động | Tính toán nặng, tạo số ngẫu nhiên hoặc gọi mạng ở ngoài hàm xử lý request | Không làm ở cấp module; hash giả của đăng nhập là hằng số viết sẵn |
+| Nhật ký ghi sau khi trả lời bị mất | Worker dừng ngay khi trả lời xong | Bọc bằng `platform.background(promise)` |
+| Tên file tiếng Việt bị vỡ dấu (`áº¢nh`) | multer mặc định đọc tên file theo latin1. **Bản Cloud Run (`main`) cũng đang bị** | `defParamCharset: 'utf8'` trong `middleware/upload.js` |
+| Ảnh trên web vỡ khi dịch vụ nén lỗi/hết hạn mức | OpenNext trả 500, không có dự phòng | `frontend/worker.js` chuyển sang ảnh gốc |
+| Website local không gọi được API (502) | 2 `wrangler dev` cùng tên `gau-vang-api` giành chỗ nhau trong danh sách dịch vụ trên máy | Test runtime chạy với `--name gau-vang-api-test` |
+| Script Node trên `wrangler` đọc nhầm cấu hình máy | `getPlatformProxy`/`wrangler dev` tự nạp `.dev.vars` | `envFiles: []` hoặc `--env-file` riêng |
+| Test chạy trong Node xanh nhưng Worker lỗi | Runtime khác Node | Luôn chạy thêm `npm run test:worker` |
+
+## Chung (một số dòng về MySQL, sharp, Docker, Cloud Run chỉ còn đúng với nhánh `main`)
+
 | Hiện tượng | Nguyên nhân | Cách xử lý |
 |---|---|---|
 | Logo/khiên bị méo | Ảnh có thuộc tính `height` cố định, CSS chỉ đổi `width` | Global `img { height: auto }`; luôn ghi đúng width/height gốc (lib/kv.js); ảnh bị khống chế cả 2 chiều thì dùng `object-fit: contain` |
