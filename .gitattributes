@@ -1,0 +1,2 @@
+# Gói dữ liệu phải giữ nguyên từng byte, không đổi ký tự xuống dòng
+backend/data/** -text

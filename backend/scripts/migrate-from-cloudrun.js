@@ -53,6 +53,20 @@ async function readSource(connection) {
   }
 }
 
+/**
+ * Bản cũ đọc tên file tải từ máy tính theo latin1 ("Ảnh" thành "áº¢nh"); ảnh cắt lại nhiều lần thì vỡ chồng nhiều lớp.
+ * Gỡ từng lớp, chỉ khi chắc chắn là lỗi này.
+ */
+function repairName(name) {
+  let out = name;
+  while (/[\u0080-\u00ff]/.test(out) && !/[^\u0000-\u00ff]/.test(out)) {
+    const fixed = Buffer.from(out, 'latin1').toString('utf8');
+    if (fixed.includes('\ufffd')) break;
+    out = fixed;
+  }
+  return out;
+}
+
 /** Đổi 1 dòng MySQL sang dạng của D1: ngày giờ ISO, cột tìm kiếm không dấu, link ảnh sang kho mới. */
 function convertRow(table, row, { sourceBases, targetBase, searchKey }) {
   const out = {};
@@ -60,7 +74,8 @@ function convertRow(table, row, { sourceBases, targetBase, searchKey }) {
   for (const col of table.links || []) {
     if (out[col]) for (const base of sourceBases) out[col] = out[col].replaceAll(`${base}/uploads/`, `${targetBase}uploads/`);
   }
-  if (table.search) out.search_text = searchKey(...table.search(row));
+  if (table.name === 'media') out.original_name = repairName(out.original_name);
+  if (table.search) out.search_text = searchKey(...table.search(out));
   return out;
 }
 
@@ -72,16 +87,21 @@ async function each(items, limit, fn) {
   await Promise.all(Array.from({ length: limit }, async () => { while (queue.length) await fn(queue.shift()); }));
 }
 
+/** Tải 1 file từ kho cũ qua link công khai. */
+const downloadFrom = (base) => async (key) => {
+  const res = await fetch(`${base}/${key}`, { signal: AbortSignal.timeout(120_000) });
+  if (!res.ok) throw new Error(`máy chủ nguồn trả lỗi ${res.status}`);
+  return Buffer.from(await res.arrayBuffer());
+};
+
 /** Chép file sang R2; file đã có đúng dung lượng thì bỏ qua (chạy lại không tải lại từ đầu). */
-async function copyFiles(media, { bucket, sourceBase, log }) {
+async function copyFiles(media, { bucket, readFile, log }) {
   const result = { copied: 0, skipped: 0, bytes: 0, failed: [] };
   await each(media, 4, async (m) => {
     try {
       const existing = await bucket.head(m.storage_key);
       if (existing && existing.size === m.size_bytes) { result.skipped++; return; }
-      const res = await fetch(`${sourceBase}/${m.storage_key}`, { signal: AbortSignal.timeout(120_000) });
-      if (!res.ok) throw new Error(`máy chủ nguồn trả lỗi ${res.status}`);
-      const data = Buffer.from(await res.arrayBuffer());
+      const data = await readFile(m.storage_key);
       if (data.length !== m.size_bytes) throw new Error(`dung lượng ${data.length} khác ${m.size_bytes} trong database`);
       await bucket.put(m.storage_key, data, { httpMetadata: { contentType: m.mime_type, cacheControl: 'public, max-age=31536000, immutable' } });
       result.copied++;
@@ -131,12 +151,16 @@ async function verify(DB, rowsByTable) {
   return problems;
 }
 
-async function transfer({ env, source, sourceBases, targetBase, dryRun = false, reset = false, log = console.log }) {
+/**
+ * Ghi dữ liệu vào D1 + R2 rồi đối chiếu. Nguồn là `source` (kết nối MySQL) hoặc gói đã xuất: `data` (các bảng) + `readFile`
+ * (xem scripts/data-package.js).
+ */
+async function transfer({ env, source, data: packaged, readFile, sourceBases, targetBase, dryRun = false, reset = false, log = console.log }) {
   const { searchKey } = require('../src/common/text');
   const { DB, MEDIA } = env;
 
   log('1. Đọc dữ liệu nguồn (chỉ đọc)');
-  const data = await readSource(source);
+  const data = packaged || await readSource(source);
   const rows = {};
   for (const t of TABLES) {
     rows[t.name] = data[t.name].map((r) => convertRow(t, r, { sourceBases, targetBase, searchKey }));
@@ -163,7 +187,7 @@ async function transfer({ env, source, sourceBases, targetBase, dryRun = false, 
   }
   if (existing.length && !reset) throw new Error(`Đích đã có dữ liệu (${existing.join(', ')}). Thêm --reset nếu chắc chắn muốn XOÁ dữ liệu ở đích rồi chuyển lại.`);
 
-  const files = await copyFiles(rows.media, { bucket: MEDIA, sourceBase: sourceBases[0], log });
+  const files = await copyFiles(rows.media, { bucket: MEDIA, readFile: readFile || downloadFrom(sourceBases[0]), log });
   log(`   chép mới ${files.copied}, đã có sẵn ${files.skipped}, lỗi ${files.failed.length}`);
 
   log('3. Ghi database');
@@ -181,21 +205,32 @@ function required(name) {
   return v;
 }
 
-async function main() {
-  const flags = new Set(process.argv.slice(2));
-  const unknown = [...flags].filter((f) => !['--remote', '--reset', '--dry-run'].includes(f));
-  if (unknown.length) throw new Error(`Không hiểu tuỳ chọn: ${unknown.join(' ')}`);
-  const source = {
-    host: required('SOURCE_DB_HOST'), port: Number(process.env.SOURCE_DB_PORT || 3306),
-    user: required('SOURCE_DB_USER'), password: required('SOURCE_DB_PASSWORD'), database: required('SOURCE_DB_NAME'),
+/** Kết nối MySQL và link kho ảnh cũ, đọc từ .env.tools. */
+function sourceFromEnv() {
+  return {
+    source: {
+      host: required('SOURCE_DB_HOST'), port: Number(process.env.SOURCE_DB_PORT || 3306),
+      user: required('SOURCE_DB_USER'), password: required('SOURCE_DB_PASSWORD'), database: required('SOURCE_DB_NAME'),
+    },
+    sourceBases: required('SOURCE_MEDIA_BASE_URL').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean),
   };
-  const sourceBases = required('SOURCE_MEDIA_BASE_URL').split(',').map((s) => s.trim().replace(/\/+$/, '')).filter(Boolean);
+}
+
+function readFlags(argv, allowed) {
+  const unknown = argv.filter((f) => !allowed.includes(f));
+  if (unknown.length) throw new Error(`Không hiểu tuỳ chọn: ${unknown.join(' ')}`);
+  return new Set(argv);
+}
+
+/** Mở đích (máy này hoặc Cloudflare), nạp dữ liệu, in kết quả. `input`: nguồn truyền cho transfer(). */
+async function runTransfer(flags, input) {
   const remote = flags.has('--remote');
   const handle = await openForScript({ remote });
   try {
     const targetBase = require('../src/storage').publicBase();
+    if (remote && /TEN-TAI-KHOAN/.test(targetBase)) throw new Error('Chưa thay TEN-TAI-KHOAN trong wrangler.jsonc: link ảnh trong bài sẽ sai');
     console.log(`Đích: ${remote ? 'CLOUDFLARE THẬT' : 'bản chạy thử trên máy'}, link ảnh mới bắt đầu bằng ${targetBase}`);
-    const r = await transfer({ env: handle.env, source, sourceBases, targetBase, dryRun: flags.has('--dry-run'), reset: flags.has('--reset') });
+    const r = await transfer({ env: handle.env, ...input, targetBase, dryRun: flags.has('--dry-run'), reset: flags.has('--reset') });
     if (r.dryRun) return;
     for (const f of r.files.failed) console.warn(`  ! File chưa chép được: #${f.id} ${f.name} (${f.reason})`);
     for (const p of r.problems.slice(0, 20)) console.error(`  ! Lệch dữ liệu: ${p}`);
@@ -208,6 +243,9 @@ async function main() {
   }
 }
 
-if (require.main === module) main().catch((err) => { console.error(`Dừng: ${err.message}`); process.exitCode = 1; });
+if (require.main === module) {
+  (async () => runTransfer(readFlags(process.argv.slice(2), ['--remote', '--reset', '--dry-run']), sourceFromEnv()))()
+    .catch((err) => { console.error(`Dừng: ${err.message}`); process.exitCode = 1; });
+}
 
-module.exports = { transfer };
+module.exports = { transfer, readSource, downloadFrom, runTransfer, readFlags, sourceFromEnv, TABLES };

@@ -1,0 +1,6 @@
+[
+{"id":1,"parent_id":null,"name":"Sự kiện 2026","slug":"su-kien-2026","description":"Tin tức về Lễ trao giải Gấu Vàng 2026","layout":"news","sort_order":1,"is_visible":1,"show_on_home":1,"created_at":"2026-12-14 11:04:09","updated_at":"2026-12-14 11:04:09"},
+{"id":2,"parent_id":null,"name":"Tin tức","slug":"tin-tuc","description":"Tin bài về giải thưởng Gấu vàng MISA","layout":"news","sort_order":2,"is_visible":1,"show_on_home":1,"created_at":"2026-12-14 11:04:09","updated_at":"2026-12-14 11:04:09"},
+{"id":3,"parent_id":null,"name":"Câu chuyện Gấu vàng","slug":"cau-chuyen-gau-vang","description":"Hành trình và những người truyền cảm hứng","layout":"story","sort_order":3,"is_visible":1,"show_on_home":1,"created_at":"2026-12-14 11:04:09","updated_at":"2026-12-14 11:04:09"},
+{"id":4,"parent_id":null,"name":"Văn nghệ Gấu vàng","slug":"van-nghe-gau-vang","description":"Tiết mục văn nghệ, khoảnh khắc sân khấu","layout":"video","sort_order":4,"is_visible":1,"show_on_home":1,"created_at":"2026-12-14 11:04:09","updated_at":"2026-12-14 11:04:09"}
+]

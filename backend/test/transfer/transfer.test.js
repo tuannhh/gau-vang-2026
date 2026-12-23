@@ -109,6 +109,37 @@ test('đích đã có dữ liệu: từ chối nếu không có --reset; có --r
   assert.equal((await h.sql("SELECT COUNT(*) AS n FROM posts WHERE title='Bài mới'"))[0].n, 0);
 });
 
+test('gói dữ liệu: xuất ra thư mục rồi nạp lại cho kết quả đúng như chuyển trực tiếp; tài khoản nằm riêng ở private', async () => {
+  const { exportPackage, readPackage } = require('../../scripts/data-package');
+  const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(), 'gauvang-goi-'));
+  try {
+    await db.query('UPDATE media SET original_name=? WHERE id=12', [Buffer.from(Buffer.from('Kế hoạch.pdf').toString('latin1')).toString('latin1')]); // tên bị bản cũ làm vỡ dấu 2 lần
+    const out = await exportPackage({ source: { ...server, database }, sourceBases: [base], dir, log: LOG });
+    assert.deepEqual(out.problems, []);
+    const inGit = fs.readdirSync(dir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile() && !f.parentPath.includes('private'))
+      .map((f) => fs.readFileSync(path.join(f.parentPath, f.name), 'latin1')).join();
+    assert.ok(!inGit.includes('bien.tap@test.local') && !inGit.includes('$2'), 'email hoặc mật khẩu băm lọt vào phần đưa lên git');
+
+    requests = 0;
+    const load = (pkg) => transfer({ env: h.env, ...pkg, targetBase: 'http://test.local/media/', reset: true, log: LOG });
+    await h.env.MEDIA.delete(Object.keys(FILES));
+    const r = await load(readPackage({ dir }));
+    assert.deepEqual([r.problems, r.files.failed, r.files.copied, requests], [[], [], 2, 0]);
+    assert.equal((await h.api('POST', '/api/v1/auth/login', { body: { email: 'bien.tap@test.local', password: 'Mat-khau-cu-2026' } })).status, 200);
+    assert.equal((await h.sql('SELECT original_name AS n FROM media WHERE id=12'))[0].n, 'Kế hoạch.pdf');
+    assert.equal((await h.sql('SELECT original_name AS n FROM media WHERE id=11'))[0].n, 'Ảnh lễ.webp');
+
+    // Người triển khai chỉ có phần trong git
+    fs.rmSync(path.join(dir, 'private'), { recursive: true });
+    assert.throws(() => readPackage({ dir }), /--no-accounts/);
+    assert.deepEqual((await load(readPackage({ dir, accounts: false }))).problems, []);
+    assert.equal((await h.sql('SELECT COUNT(*) AS n FROM users'))[0].n, 0);
+    assert.equal((await h.api('GET', '/api/v1/public/posts/dem-hoi')).status, 200);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('file nguồn bị mất hoặc sai dung lượng: báo rõ file nào, dữ liệu còn lại vẫn chuyển', async () => {
   await db.query("INSERT INTO media (id, storage_key, original_name, mime_type, size_bytes, source) VALUES (13, 'uploads/2026/12/mat.webp', 'mat.webp', 'image/webp', 5, 'upload')");
   const r = await run({ reset: true });

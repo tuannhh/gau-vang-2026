@@ -1,0 +1,22 @@
+{
+  "exportedAt": "2026-12-23T04:18:38.704Z",
+  "sourceBases": [
+    "https://storage.googleapis.com/gau-vang-media-prapplication-479309"
+  ],
+  "counts": {
+    "users": 5,
+    "media": 31,
+    "categories": 4,
+    "posts": 2,
+    "post_attachments": 0,
+    "post_related": 0,
+    "awards": 11,
+    "laureates": 720,
+    "gallery_items": 7,
+    "event_locations": 5,
+    "performances": 8,
+    "site_settings": 19,
+    "audit_logs": 63
+  },
+  "fileBytes": 5024772
+}

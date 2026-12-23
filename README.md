@@ -25,8 +25,8 @@ design/gen/  brief và ảnh do Codex / Antigravity tạo
    rồi trong `frontend/`: `npm run cf:build` và `npm run cf:preview` → http://localhost:8788
    (xoá file này trước khi build để đưa lên Cloudflare).
 
-## Đưa lên Cloudflare, chuyển dữ liệu từ Cloud Run
-Xem [memory-bank/07-deployment-infrastructure.md](memory-bank/07-deployment-infrastructure.md).
+## Đưa lên Cloudflare, nạp dữ liệu thật
+Dữ liệu web Cloud Run đã xuất sẵn ở `backend/data/cloudrun/` (tài khoản CMS được gửi riêng). Các bước triển khai và lệnh nạp: [memory-bank/07-deployment-infrastructure.md](memory-bank/07-deployment-infrastructure.md).
 
 ## Dùng CMS
 - **Bài viết**: chọn chuyên mục, ảnh bìa, đính kèm file, gắn video YouTube/Drive, đặt giờ đăng.

@@ -18,3 +18,6 @@ desktop.ini
 .env*.local
 .wrangler-remote-*.json
 .env.tools
+
+# Tài khoản CMS và nhật ký trong gói dữ liệu: gửi riêng cho người triển khai
+/backend/data/*/private/

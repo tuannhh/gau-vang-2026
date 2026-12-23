@@ -33,7 +33,7 @@ Chạy trên máy: `backend/.dev.vars`, `frontend/.dev.vars`, `backend/.env.tool
 2. Trong `backend/`: `npx wrangler d1 create gau-vang --location apac` → chép `database_id` vào `wrangler.jsonc`; `npx wrangler r2 bucket create gau-vang-media`.
 3. Thay `TEN-TAI-KHOAN` trong `backend/wrangler.jsonc` và `frontend/.env.production` (hoặc dùng tên miền riêng).
 4. Trong `backend/`: `npm run migrate:remote`; `npx wrangler secret put JWT_SECRET`, `INTERNAL_API_TOKEN`, `GOOGLE_API_KEY`; `npm run deploy`. Đặt secret TRƯỚC khi deploy: thiếu JWT_SECRET thì Worker từ chối khởi động.
-5. Chuyển dữ liệu (mục dưới), hoặc `npm run seed -- --remote` nếu muốn bắt đầu bằng dữ liệu mẫu.
+5. Trong `backend/`: nạp dữ liệu thật từ gói có sẵn trong git (mục "Nạp gói dữ liệu"). Chỉ dùng `npm run seed -- --remote` nếu muốn bắt đầu bằng dữ liệu mẫu.
 6. Trong `frontend/`: `npx wrangler secret put INTERNAL_API_TOKEN`; `npm run cf:deploy`.
 7. Kiểm tra: `/readyz` của API, đăng nhập CMS, tải 1 ảnh, đăng 1 bài, mở website.
 
@@ -41,7 +41,26 @@ Các lần sau: `npm run deploy` (backend), `npm run cf:deploy` (frontend); có 
 
 Nên gắn tên miền riêng cho website: cache ảnh nén của `frontend/worker.js` không có tác dụng trên `*.workers.dev`.
 
-## Chuyển dữ liệu từ Cloud Run
+## Nạp gói dữ liệu (cách dành cho devops, không cần quyền Google Cloud)
+Gói `backend/data/cloudrun/` là bản chụp dữ liệu web Cloud Run; thời điểm chụp và số dòng từng bảng ở `manifest.json`.
+
+| Phần | Nội dung | Có trong git |
+|---|---|---|
+| `tables/` | bài viết, chuyên mục, người đạt giải, album, văn nghệ, địa điểm, cài đặt | có |
+| `files/` | ảnh và file | có |
+| `private/` | tài khoản CMS (email, mật khẩu đã băm), nhật ký (địa chỉ IP) | **không** — chủ dự án gửi riêng, chép vào đúng `backend/data/cloudrun/private/` |
+
+Làm sau bước 1–4 ở trên (đã có D1, R2, đã thay `TEN-TAI-KHOAN`, đã chạy `migrate:remote`). Trong `backend/`, sau `npm ci`:
+1. `npm run data:import -- --remote --dry-run` → chỉ báo số lượng, không ghi gì.
+2. Nạp:
+   - Có thư mục `private/`: `npm run data:import -- --remote`. Mọi người đăng nhập bằng mật khẩu đang dùng.
+   - Không có: `npm run data:import -- --remote --no-accounts`, rồi điền `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `.env.tools` và chạy `npm run seed -- --remote --admin-only` để có tài khoản quản trị đầu tiên.
+3. Phải thấy dòng HOÀN TẤT (công cụ đọc lại từng dòng để so với gói). Link ảnh trong bài tự đổi theo `PUBLIC_BASE_URL`; đổi tên miền API sau khi nạp thì nạp lại với `--reset`.
+
+Đích đã có dữ liệu thì công cụ dừng; `--reset` **xoá dữ liệu ở đích** rồi nạp lại.
+Nội dung nhập ở CMS Cloud Run sau thời điểm chụp không có trong gói. Trước khi chuyển chính thức: ngừng nhập liệu → xuất lại (`npm run data:export`, cấu hình nguồn như mục dưới) → nạp với `--reset`.
+
+## Chuyển thẳng từ Cloud Run (cần quyền vào Cloud SQL)
 Công cụ `backend/scripts/migrate-from-cloudrun.js`. Chuyển hết bài viết, chuyên mục, người đạt giải, album, văn nghệ, địa điểm, cài đặt, tài khoản CMS (mật khẩu cũ dùng tiếp), nhật ký và mọi file; giữ nguyên id và đường dẫn bài; link ảnh trong bài đổi sang kho mới.
 Phía Cloud Run chỉ đọc (giao dịch READ ONLY), web đang chạy không bị ảnh hưởng.
 

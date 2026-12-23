@@ -12,6 +12,7 @@
 - **Ảnh tải lên** (JPEG/PNG/WebP): nén bằng Cloudflare Images rồi luôn lọc lại metadata bằng `common/image-metadata.js` (chỉ giữ phần cần để hiển thị). Chỉ giữ file gốc khi gốc không có metadata và bản nén không nhỏ hơn. Dịch vụ nén lỗi/hết hạn mức → lưu ảnh gốc đã bỏ metadata (giữ hướng xoay). Ảnh sai cấu trúc, hoặc cắt cụt mà dịch vụ không đọc được → 400. GIF giữ nguyên (metadata GIF chưa xử lý). Ảnh HEIF/AVIF không bị nhận nhầm là MP4.
 - **File công khai `/media`**: chỉ trả key bắt đầu bằng `uploads/`, kèm `nosniff`.
 - **Excel**: `common/xlsx.js` quét XML tuyến tính (không regex lồng) — file 2–3 KB độc hại trước làm treo CPU 5–16 giây.
+- **Gói dữ liệu trong git** (`backend/data/cloudrun`): chỉ có nội dung website. Tài khoản CMS và nhật ký nằm ở `private/`, bị `.gitignore` chặn: mật khẩu băm và IP đã vào lịch sử git thì không rút lại được.
 - **Bí mật**: chỉ ở `.dev.vars` / `.env.tools` (gitignore) hoặc secret của Worker; không log mật khẩu/token.
 
 ## Tải ảnh từ link ngoài (v12) — chống SSRF

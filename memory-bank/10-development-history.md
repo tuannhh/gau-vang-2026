@@ -150,6 +150,12 @@ Codex audit, Claude sửa. Có bộ test tự động đầu tiên (node:test + 
 - Chưa làm: chưa chạy trên tài khoản Cloudflare thật (Images thật, giới hạn CPU, tốc độ từ Việt Nam cần đo khi có tài khoản).
 - Tồn từ bản cũ, chưa sửa: mỗi lượt xem làm `updated_at` của bài đổi theo.
 
+## 23/12/2026 — Gói dữ liệu Cloud Run trong nhánh `Cloudflare`
+- Chủ dự án yêu cầu đưa dữ liệu lên GitHub để devops MISA tự triển khai. Thêm `npm run data:export` / `data:import`, `seed --admin-only`.
+- Chụp 23/12/2026 11:18 (giờ VN): 720 người đạt giải, 2 bài, 31 file. Nạp thử trên máy khớp từng dòng; 20 danh sách API công khai giống web thật.
+- Tài khoản CMS và nhật ký không đưa vào git (xem 08), giao riêng.
+- Tên file bị vỡ dấu từ bản cũ được sửa lại khi nạp.
+
 ## Quyết định mặc định (người dùng chưa chỉ định)
 - Xác thực JWT cookie, 2 vai trò admin/editor.
 - Lưu file qua lớp storage `local`/`gcs` để chuyển Cloud Run không phải sửa code.

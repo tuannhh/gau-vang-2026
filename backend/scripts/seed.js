@@ -3,6 +3,7 @@
  * Tạo dữ liệu MẪU cho database trống — idempotent, chạy lại nhiều lần không nhân bản. Chạy sau khi đã dựng bảng (npm run migrate):
  *   npm run seed                 → bản chạy thử trên máy
  *   npm run seed -- --remote     → Cloudflare thật (KHÔNG dùng nếu định chuyển dữ liệu từ Cloud Run sang)
+ *   thêm --admin-only            → chỉ tạo tài khoản quản trị đầu tiên, không thêm dữ liệu mẫu
  *  - Tài khoản admin đầu tiên (từ ADMIN_EMAIL/ADMIN_PASSWORD) nếu chưa có user nào
  *  - 11 hạng mục giải + biểu tượng, danh sách người đạt giải 2012–2025 (seed/laureates.json)
  *  - Chuyên mục, bài viết mẫu, thư viện ảnh mẫu (ảnh minh hoạ do AI tạo — thay bằng ảnh thật trong CMS)
@@ -147,7 +148,7 @@ async function ensureGallery() {
   }
 }
 
-async function seed() {
+async function seed({ adminOnly = false } = {}) {
   db = require('../src/repositories/db');
   log = require('../src/common/logger');
   auth = require('../src/services/auth.service');
@@ -155,6 +156,7 @@ async function seed() {
   mediaRepo = require('../src/repositories/media.repo');
   ({ slugify, searchKey } = require('../src/common/text'));
   await ensureAdmin();
+  if (adminOnly) return;
   const awardIds = await ensureAwards();
   await ensureLaureates(awardIds);
   const catIds = await ensureCategories();
@@ -166,7 +168,7 @@ async function seed() {
 if (require.main === module) {
   (async () => {
     const handle = await openForScript({ remote: process.argv.includes('--remote') });
-    try { await seed(); } finally { await handle.dispose(); }
+    try { await seed({ adminOnly: process.argv.includes('--admin-only') }); } finally { await handle.dispose(); }
   })().catch((err) => { console.error('Seed thất bại:', err); process.exitCode = 1; });
 }
 

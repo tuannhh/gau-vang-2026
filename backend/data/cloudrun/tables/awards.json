@@ -1,0 +1,13 @@
+[
+{"id":1,"name":"Huy chương sáng tạo","slug":"huy-chuong-sang-tao","description":null,"icon_media_id":1,"sort_order":1,"created_at":"2026-12-14 11:04:06","updated_at":"2026-12-14 11:04:06"},
+{"id":2,"name":"Ấn kiếm Ngọc","slug":"an-kiem-ngoc","description":null,"icon_media_id":2,"sort_order":2,"created_at":"2026-12-14 11:04:06","updated_at":"2026-12-14 11:04:06"},
+{"id":3,"name":"Ấn kiếm vàng","slug":"an-kiem-vang","description":null,"icon_media_id":3,"sort_order":3,"created_at":"2026-12-14 11:04:06","updated_at":"2026-12-14 11:04:06"},
+{"id":4,"name":"Bút nghiên vàng","slug":"but-nghien-vang","description":null,"icon_media_id":4,"sort_order":4,"created_at":"2026-12-14 11:04:06","updated_at":"2026-12-14 11:04:06"},
+{"id":5,"name":"Tinh kỳ vàng","slug":"tinh-ky-vang","description":null,"icon_media_id":5,"sort_order":5,"created_at":"2026-12-14 11:04:06","updated_at":"2026-12-14 11:04:06"},
+{"id":6,"name":"Thanh kiếm vàng","slug":"thanh-kiem-vang","description":null,"icon_media_id":6,"sort_order":6,"created_at":"2026-12-14 11:04:07","updated_at":"2026-12-14 11:04:07"},
+{"id":7,"name":"Mũi tên vàng","slug":"mui-ten-vang","description":null,"icon_media_id":7,"sort_order":7,"created_at":"2026-12-14 11:04:07","updated_at":"2026-12-14 11:04:07"},
+{"id":8,"name":"Chiến binh vàng","slug":"chien-binh-vang","description":null,"icon_media_id":8,"sort_order":8,"created_at":"2026-12-14 11:04:07","updated_at":"2026-12-14 11:04:07"},
+{"id":9,"name":"Sản phẩm vàng","slug":"san-pham-vang","description":null,"icon_media_id":9,"sort_order":9,"created_at":"2026-12-14 11:04:07","updated_at":"2026-12-14 11:04:07"},
+{"id":10,"name":"Cây kèn vàng","slug":"cay-ken-vang","description":null,"icon_media_id":10,"sort_order":10,"created_at":"2026-12-14 11:04:07","updated_at":"2026-12-14 11:04:07"},
+{"id":11,"name":"Bàn tay vàng","slug":"ban-tay-vang","description":null,"icon_media_id":11,"sort_order":11,"created_at":"2026-12-14 11:04:07","updated_at":"2026-12-14 11:04:07"}
+]

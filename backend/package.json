@@ -15,6 +15,8 @@
     "deploy": "wrangler deploy",
     "seed": "node --env-file-if-exists=.env.tools scripts/seed.js",
     "transfer": "node --env-file-if-exists=.env.tools scripts/migrate-from-cloudrun.js",
+    "data:export": "node --env-file-if-exists=.env.tools scripts/data-package.js export",
+    "data:import": "node scripts/data-package.js import",
     "test": "node --test --test-concurrency=4 \"test/*.test.js\"",
     "test:worker": "node --test test/worker/worker.test.js",
     "test:transfer": "node --test test/transfer/transfer.test.js"
